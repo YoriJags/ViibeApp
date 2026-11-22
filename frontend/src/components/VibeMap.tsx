@@ -11,7 +11,7 @@
  *  - User location dot
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { asEnergyState } from '../theme/energy';
 import { energy as tokenEnergy } from '../theme/tokens';
@@ -660,6 +660,7 @@ export default function VibeMap({
         if (venue) onVenuePress(venue);
       }
       if (msg.type === 'map_error') {
+        console.warn(`[VibeMap] ${msg.where}: ${msg.message}`);
         setMapError(`${msg.where}: ${msg.message}`);
       }
     } catch {}
@@ -682,8 +683,25 @@ export default function VibeMap({
   return (
     <View style={styles.container}>
       {mapError ? (
-        <View style={styles.errorBanner}>
-          <Text style={styles.errorText} numberOfLines={2}>Map: {mapError}</Text>
+        // A person sees what to do; the technical reason goes to the log.
+        <View style={styles.errorOverlay}>
+          <Text style={styles.fallbackTitle}>
+            {/fetch|net::|internet|network|webview failed|offline|timed out/i.test(mapError)
+              ? 'No connection'
+              : "The map didn't load"}
+          </Text>
+          <Text style={styles.fallbackBody}>
+            {/fetch|net::|internet|network|webview failed|offline|timed out/i.test(mapError)
+              ? 'The map needs the internet. Everything else still works.'
+              : 'Something went wrong drawing the map. Try again in a moment.'}
+          </Text>
+          <TouchableOpacity
+            style={styles.retry}
+            onPress={() => { setMapError(null); webRef.current?.reload(); }}
+            accessibilityRole="button"
+          >
+            <Text style={styles.retryText}>Try again</Text>
+          </TouchableOpacity>
         </View>
       ) : null}
       {demoNote && !mapError ? (
@@ -722,11 +740,15 @@ const styles = StyleSheet.create({
   fallback: { alignItems: 'center', justifyContent: 'center', padding: 28, backgroundColor: '#0A0A0F' },
   fallbackTitle: { color: '#F4EFE6', fontSize: 16, fontWeight: '700', marginBottom: 8 },
   fallbackBody: { color: '#A89B8C', fontSize: 13, textAlign: 'center', lineHeight: 19 },
-  errorBanner: {
-    position: 'absolute', top: 8, left: 8, right: 8, zIndex: 10,
-    backgroundColor: 'rgba(255,77,0,0.92)', borderRadius: 8, paddingVertical: 6, paddingHorizontal: 10,
+  errorOverlay: {
+    ...StyleSheet.absoluteFillObject, zIndex: 10, alignItems: 'center', justifyContent: 'center',
+    padding: 28, backgroundColor: 'rgba(10,9,13,0.94)',
   },
-  errorText: { color: '#0B0908', fontSize: 11, fontWeight: '700' },
+  retry: {
+    marginTop: 14, paddingHorizontal: 18, height: 38, borderRadius: 999, justifyContent: 'center',
+    backgroundColor: '#FF3366',
+  },
+  retryText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   demoBadge: {
     position: 'absolute', top: 8, left: 8, zIndex: 10, maxWidth: '70%',
     backgroundColor: 'rgba(10,10,20,0.88)', borderRadius: 8, borderWidth: 1,

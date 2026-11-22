@@ -370,31 +370,7 @@ export default function IntelScreen() {
         </View>
 
 
-        {/* ── SCENE MODE ── */}
-        <View style={s.section}>
-          <SectionLabel label="SCENE MODE" sub="How you experience VIIBE" />
-          <View style={s.modeRow}>
-            {[
-              { key: 'scout',   emoji: '📡', title: 'Scout Mode',   desc: 'Clout, ratings, leaderboards, crew action.' },
-              { key: 'insider', emoji: '🔭', title: 'Insider Mode', desc: 'Clean Intel feed. Scene summaries, pure signal.' },
-            ].map(mode => {
-              const isActive = (userMode ?? 'scout') === mode.key;
-              return (
-                <TouchableOpacity
-                  key={mode.key}
-                  style={[s.modeCard, isActive && s.modeCardActive]}
-                  onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setUserMode(mode.key as any); }}
-                  activeOpacity={0.8}
-                >
-                  <Text style={s.modeEmoji}>{mode.emoji}</Text>
-                  <Text style={[s.modeTitle, isActive && { color: '#FF3366' }]}>{mode.title}</Text>
-                  <Text style={s.modeDesc}>{mode.desc}</Text>
-                  {isActive && <View style={s.modeActivePill}><View style={s.modeActivePillDot} /></View>}
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
+        {/* Scout or Insider mode is switched from the pill on home, not here. */}
 
         <View style={{ height: 120 }} />
       </ScrollView>
