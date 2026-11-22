@@ -358,7 +358,7 @@ const idxSt = StyleSheet.create({
 
 // ─── Main Export ──────────────────────────────────────────────────────────────
 
-export default function VibeMarket({ venues, cityName, cityScore = 50, cityLabel = 'QUIET', onVenuePress }: Props) {
+export default function VibeMarket({ venues, cityName, cityScore, cityLabel = 'QUIET', onVenuePress }: Props) {
   const [fullscreen, setFullscreen] = useState(false);
   const insets = useSafeAreaInsets();
 
@@ -396,9 +396,12 @@ export default function VibeMarket({ venues, cityName, cityScore = 50, cityLabel
     return (liveScores[b.id] ?? b.current_vibe_score) - (liveScores[a.id] ?? a.current_vibe_score);
   });
 
-  const liveCityScore = Math.round(
+  // One number for the city on any screen: the city's reading when the caller
+  // has it, otherwise the average of the top five rooms.
+  const topFive = Math.round(
     sorted.slice(0, 5).reduce((s, v) => s + (liveScores[v.id] ?? v.current_vibe_score), 0) / Math.min(5, sorted.length)
   );
+  const liveCityScore = cityScore && cityScore > 0 ? cityScore : topFive;
 
   // Nothing measures the city's change over the night yet, so live mode shows
   // no figure. The demo previews one, matched to the city's state.

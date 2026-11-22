@@ -1,13 +1,11 @@
 /**
  * Intel Screen — VIIBE's scene intelligence hub.
  *
- * Products:
- *   City Zones      — area-level heat map, which neighbourhoods are alive
- *   Dark Horse      — AI-spotted venues heating under the radar
- *   Scout Leaderboard — top scouts in your city this week
- *   Scene Planner   — Claude AI night planning
- *   Vibe DNA        — your rating-derived taste profile
- *   Scene Mode      — Scout ↔ Insider toggle
+ * Understand the city (screen plan G2, PLAN.md):
+ *   City zones         which areas are alive, from scout readings only
+ *   The night so far   insight cards (moved from Tonight), rooms with readings only
+ *   Dark horses        venues heating up before the crowd arrives
+ *   Scout leaderboard  the app's one leaderboard (last 24 hours); tap a scout for their profile
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -27,6 +25,8 @@ import { useVibeStore } from '../../src/store/vibeStore';
 import analytics, { EVENT } from '../../src/services/analytics';
 import VibePlusModal from '../../src/components/VibePlusModal';
 import ErrorBoundary from '../../src/components/ErrorBoundary';
+import VibeIntelCarousel from '../../src/components/VibeIntelCarousel';
+import ScoutProfileSheet, { ScoutRef } from '../../src/components/ScoutProfileSheet';
 import {
   DEMO_VENUES,
   DEMO_ORACLE_PREDICTIONS,
@@ -221,7 +221,7 @@ function DarkHorse({ venues, isDemoMode, onVenuePress, vibeDNA }: {
 
 // ─── Scout Leaderboard ────────────────────────────────────────────────────────
 
-function ScoutLeaderboard({ city, isDemoMode }: { city: string; isDemoMode: boolean }) {
+function ScoutLeaderboard({ city, isDemoMode, onScoutPress }: { city: string; isDemoMode: boolean; onScoutPress: (s: ScoutRef) => void }) {
   const [scouts, setScouts] = useState<any[]>([]);
   const [scoutsLoaded, setScoutsLoaded] = useState(false);
 
@@ -242,7 +242,7 @@ function ScoutLeaderboard({ city, isDemoMode }: { city: string; isDemoMode: bool
       .then(r => r.json())
       .then(d => {
         setScouts((d?.scouts ?? []).map((x: any) => ({
-          username: x.username, clout_points: x.clout_points ?? 0,
+          user_id: x.user_id, username: x.username, clout_points: x.clout_points ?? 0,
           scout_status: x.tier, ratings_count: x.check_count, city,
         })));
         setScoutsLoaded(true);
@@ -261,24 +261,26 @@ function ScoutLeaderboard({ city, isDemoMode }: { city: string; isDemoMode: bool
       {scouts.map((scout, i) => {
         const tierColor = scoutTierColor(scout.scout_status);
         return (
-          <View key={scout.username} style={s.scoutRow}>
+          <TouchableOpacity key={scout.username} style={s.scoutRow} activeOpacity={0.8} accessibilityRole="button"
+            onPress={() => onScoutPress({ user_id: scout.user_id, username: scout.username,
+              clout_points: scout.clout_points, tier: scout.scout_status })}>
             <Text style={[s.scoutRank, i === 0 && { color: '#FFD700' }]}>#{i + 1}</Text>
             <View style={[s.scoutAvatar, { backgroundColor: tierColor + '20' }]}>
               <Text style={{ fontSize: 14 }}>{scoutTierEmoji(scout.scout_status)}</Text>
             </View>
             <View style={s.scoutInfo}>
               <Text style={s.scoutName}>{scout.username}</Text>
-              <Text style={s.scoutMeta}>{scout.ratings_count} ratings · {scout.city}</Text>
+              <Text style={s.scoutMeta}>{scout.ratings_count} readings · {scout.city}</Text>
             </View>
             <View style={s.scoutClout}>
               <Text style={[s.scoutCloutNum, { color: tierColor }]}>{scout.clout_points.toLocaleString()}</Text>
               <Text style={s.scoutCloutLabel}>CLOUT</Text>
             </View>
-          </View>
+          </TouchableOpacity>
         );
       })}
       <View style={s.leaderboardFooter}>
-        <Text style={s.leaderboardFooterText}>Resets every Monday · Based on verified ratings</Text>
+        <Text style={s.leaderboardFooterText}>Last 24 hours · real readings only · tap a scout</Text>
       </View>
     </View>
   );
@@ -299,6 +301,9 @@ export default function IntelScreen() {
 
   const [showPlanner,  setShowPlanner]  = useState(false);
   const [showVibePlus, setShowVibePlus] = useState(false);
+  const [scout, setScout] = useState<ScoutRef | null>(null);
+  // Rooms with a real reading, for the insight cards (scouts live, anything in the demo).
+  const [readRooms, setReadRooms] = useState<any[]>([]);
 
   const city = (selectedCity as string) ?? 'lagos';
 
@@ -307,6 +312,15 @@ export default function IntelScreen() {
     const now = new Date();
     return !!(user?.is_vibe_plus && (!user?.vibe_plus_expires_at || new Date(user.vibe_plus_expires_at) > now));
   };
+
+  useEffect(() => {
+    if (isDemoMode) { setReadRooms(require('../../src/data/demoData').DEMO_TRENDING.venues); return; }
+    fetch(`${API_URL}/api/trending/${city}`)
+      .then((r) => r.json())
+      .then((d) => setReadRooms((d?.venues ?? []).filter((t: any) =>
+        t.venue?.energy_source === 'scouts' && (t.venue?.current_vibe_score ?? 0) > 0)))
+      .catch(() => setReadRooms([]));
+  }, [city, isDemoMode]);
 
   const goVenue = (id: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -346,6 +360,16 @@ export default function IntelScreen() {
           </ErrorBoundary>
         </View>
 
+        {/* ── THE NIGHT SO FAR (moved from Tonight) ── */}
+        {readRooms.length > 0 ? (
+          <View style={s.section}>
+            <SectionLabel label="THE NIGHT SO FAR" sub="What the readings say" />
+            <ErrorBoundary label="VibeIntelCarousel">
+              <VibeIntelCarousel venues={readRooms} city={city} isWeekend={[5, 6].includes(new Date().getDay())} />
+            </ErrorBoundary>
+          </View>
+        ) : null}
+
         {/* ── DARK HORSE ── */}
         <View style={s.section}>
           <SectionLabel
@@ -362,10 +386,10 @@ export default function IntelScreen() {
         <View style={s.section}>
           <SectionLabel
             label="SCOUT LEADERBOARD"
-            sub="Most active scouts in your city this week"
+            sub="Most active scouts in your city, last 24 hours"
           />
           <ErrorBoundary label="ScoutLeaderboard">
-            <ScoutLeaderboard city={city} isDemoMode={isDemoMode} />
+            <ScoutLeaderboard city={city} isDemoMode={isDemoMode} onScoutPress={setScout} />
           </ErrorBoundary>
         </View>
 
@@ -374,6 +398,8 @@ export default function IntelScreen() {
 
         <View style={{ height: 120 }} />
       </ScrollView>
+
+      <ScoutProfileSheet scout={scout} onClose={() => setScout(null)} />
 
       <VibePlusModal
         visible={showVibePlus}
