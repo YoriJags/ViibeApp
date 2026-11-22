@@ -139,8 +139,35 @@ energy badge (score held high for 90 days) keeps its name; they are separate thi
 - [ ] F2 Live end-to-end on the real server: submit an event and a place, approve,
       certify, "I'm here", a crew check-in push. Needs the new APK (the phone has none
       of these screens)
-- [ ] F3 One APK to a closed beta (founder says when)
+- [ ] F3 One APK to a closed beta (founder says when). Test APK built 22 Nov (216d454b),
+      installed on the Redmi
 - [ ] F4 Phone number verification (SMS provider) before opening to everyone
+- [ ] F5 Social media agent for VIIBE's Instagram: drafts posts from real readings
+      (where Lagos is tonight, quiet-night honesty, room reports, polls then reveal,
+      Scout of the Night, when to leave, Monday recap). Founder approves every post;
+      never a reading that did not happen; demo labelled; venue/artist permission first
+
+### G. Arrange every screen, then the aesthetics (founder, 22 Nov)
+Order first (one job per screen, nothing duplicated, every feature kept), then the
+Editorial Night look screen by screen. Done so far: home (F0).
+
+- [ ] G1 Tonight ("where to go, ranked"): ranked list (Viibe Exchange) first, Sponsored
+      as one labelled card in the list, the energy guide as a one-line legend, the Intel
+      carousel moves to Intel, Top scouts moves to Intel (Tonight links to it)
+- [ ] G2 Intel ("understand the city"): city zones, then the Intel carousel (from
+      Tonight), dark horses, scout leaderboard (one leaderboard in the app, not two).
+      Scout/Insider picker removed (done)
+- [ ] G3 Crew ("my people tonight"): radar first (who is out, where), then tonight's
+      plans and the vote, members, invite code last. Create/join stays for no crew
+- [ ] G4 Profile ("me"): header with Direction 2 rings (clout, streak, accuracy) replacing
+      the stats grid and progress card; then heat, achievements, night debrief, put it on
+      the map; the crew card becomes a link to Crew; settings (auto check-in, prompts,
+      tutorial, floors) grouped at the bottom
+- [ ] G5 Venue page: one shell (hero, live status, when to leave, stories) with a scene
+      module per type: club, lounge, rave, concert, festival, block party; tabs below
+- [ ] G6 Scene hub (new route): the chips and tiles on home open a page per scene
+- [ ] G7 Launch screen and onboarding in the new style
+- [ ] G8 Aesthetics pass on each screen against the Direction 1 mockups, verified on the phone
 
 ---
 
