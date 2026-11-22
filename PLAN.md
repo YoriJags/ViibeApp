@@ -151,15 +151,15 @@ energy badge (score held high for 90 days) keeps its name; they are separate thi
 Order first (one job per screen, nothing duplicated, every feature kept), then the
 Editorial Night look screen by screen. Done so far: home (F0).
 
-- [ ] G1 Tonight ("where to go, ranked"): ranked list (Viibe Exchange) first, Sponsored
+- [x] G1 Tonight ("where to go, ranked"): ranked list (Viibe Exchange) first, Sponsored
       as one labelled card in the list, the energy guide as a one-line legend, the Intel
       carousel moves to Intel, Top scouts moves to Intel (Tonight links to it)
-- [ ] G2 Intel ("understand the city"): city zones, then the Intel carousel (from
+- [x] G2 Intel ("understand the city"): city zones, then the Intel carousel (from
       Tonight), dark horses, scout leaderboard (one leaderboard in the app, not two).
       Scout/Insider picker removed (done)
-- [ ] G3 Crew ("my people tonight"): radar first (who is out, where), then tonight's
+- [x] G3 Crew ("my people tonight"): radar first (who is out, where), then tonight's
       plans and the vote, members, invite code last. Create/join stays for no crew
-- [ ] G4 Profile ("me"): header with Direction 2 rings (clout, streak, accuracy) replacing
+- [x] G4 Profile ("me"): header with Direction 2 rings (clout, streak, accuracy) replacing
       the stats grid and progress card; then heat, achievements, night debrief, put it on
       the map; the crew card becomes a link to Crew; settings (auto check-in, prompts,
       tutorial, floors) grouped at the bottom
