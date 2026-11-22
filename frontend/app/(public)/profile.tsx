@@ -15,6 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import PutOnMapCard from '../../src/components/submit/PutOnMapCard';
+import ProfileRings from '../../src/components/ProfileRings';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useVibeStore } from '../../src/store/vibeStore';
@@ -28,11 +29,10 @@ import AfterHours from '../../src/components/AfterHours';
 import AvatarBuilder from '../../src/components/AvatarBuilder';
 import AvatarDisplay from '../../src/components/AvatarDisplay';
 import AchievementBadge, { Badge } from '../../src/components/AchievementBadge';
-import CrewCard from '../../src/components/CrewCard';
 import HeatLevelUp from '../../src/components/HeatLevelUp';
 import analytics, { EVENT } from '../../src/services/analytics';
 import { getZodiacSign } from '../../src/config/zodiac';
-import { DEMO_BADGES, DEMO_CREW } from '../../src/data/demoData';
+import { DEMO_BADGES, DEMO_CREW, DEMO_STREAK } from '../../src/data/demoData';
 
 const { width: W } = Dimensions.get('window');
 
@@ -518,44 +518,17 @@ export default function ProfileScreen() {
         </View>
 
 
-        {/* Stats Grid */}
-        <View style={styles.statsGrid}>
-          <View style={styles.statCard}>
-            <Ionicons name="flame" size={28} color="#FF3366" />
-            <Text style={styles.statValue}>{user?.clout_points || 0}</Text>
-            <Text style={styles.statLabel}>Clout Points</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Ionicons name="star" size={28} color="#FFD700" />
-            <Text style={styles.statValue}>{user?.total_ratings || 0}</Text>
-            <Text style={styles.statLabel}>Ratings</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Ionicons name="analytics" size={28} color="#4CAF50" />
-            <Text style={styles.statValue}>
-              {Math.round(user?.rating_accuracy_score || 0)}%
-            </Text>
-            <Text style={styles.statLabel}>Accuracy</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Ionicons name="ribbon" size={28} color="#9C27B0" />
-            <Text style={styles.statValue}>{user?.scout_status || 'newbie'}</Text>
-            <Text style={styles.statLabel}>Status</Text>
-          </View>
-        </View>
+        {/* Clout, level, streak, accuracy (Direction 2 rings) */}
+        <ProfileRings
+          clout={user?.clout_points || 0}
+          ratings={user?.total_ratings || 0}
+          accuracy={user?.rating_accuracy_score || 0}
+          status={user?.scout_status || 'newbie'}
+          streak={isDemoMode ? DEMO_STREAK.current_streak : ((user as any)?.current_streak ?? (user as any)?.streak_days ?? 0)}
+        />
 
         {/* Tonight's Heat */}
         <ScoutHeatCard isDemoMode={isDemoMode} />
-
-        {/* Auto check-in: the phone notices when you walk into a venue */}
-        {!isDemoMode && <AutoPresenceToggle />}
-
-        {/* How often VIIBE asks while you are inside a venue */}
-        {!isDemoMode && (
-          <PromptCadencePicker
-            getAuthHeaders={() => useVibeStore.getState().getAuthHeaders()}
-          />
-        )}
 
         {/* Vibe Tap History */}
         <VibeTapCard isDemoMode={isDemoMode} />
@@ -565,20 +538,6 @@ export default function ProfileScreen() {
 
         {/* Put it on the map: events and places, reviewed before they go live */}
         <PutOnMapCard />
-
-        {/* Crew */}
-        {(isDemoMode ? DEMO_CREW : crew) && (
-          <View style={styles.crewSection}>
-            <Text style={styles.crewSectionLabel}>YOUR CREW</Text>
-            <CrewCard
-              name={isDemoMode ? DEMO_CREW.name : (crew as any).name}
-              members={isDemoMode ? DEMO_CREW.member_details : ((crew as any).member_details || [])}
-              inviteCode={isDemoMode ? DEMO_CREW.invite_code : ((crew as any).invite_code || '')}
-              isCaptain={isDemoMode ? DEMO_CREW.is_captain : ((crew as any).is_captain || false)}
-              onPress={() => router.push('/(public)/crew' as any)}
-            />
-          </View>
-        )}
 
         {/* Night Summary card — always visible, locks behind Viibe+ */}
         {(isDemoMode || isFeatureEnabled('night_debrief')) && (
@@ -640,6 +599,35 @@ export default function ProfileScreen() {
               </View>
             </TouchableOpacity>
           )
+        )}
+
+        {/* Crew: one link; the crew itself lives on the Crew tab */}
+        {(isDemoMode ? DEMO_CREW : crew) && (
+          <TouchableOpacity style={styles.crewLink} onPress={() => router.push('/(public)/crew' as any)} activeOpacity={0.85}>
+            <Ionicons name="people-outline" size={18} color="#C9C2D6" />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.crewLinkTitle}>{isDemoMode ? DEMO_CREW.name : (crew as any).name}</Text>
+              <Text style={styles.crewLinkSub}>
+                {(() => {
+                  const m: any[] = isDemoMode ? DEMO_CREW.member_details : ((crew as any).member_details || []);
+                  return `${m.filter((x) => x.checked_in).length} of ${m.length} out tonight`;
+                })()}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color="#8F889E" />
+          </TouchableOpacity>
+        )}
+
+        {/* Settings */}
+        <Text style={styles.settingsLabel}>SETTINGS</Text>
+        {/* Auto check-in: the phone notices when you walk into a venue */}
+        {!isDemoMode && <AutoPresenceToggle />}
+
+        {/* How often VIIBE asks while you are inside a venue */}
+        {!isDemoMode && (
+          <PromptCadencePicker
+            getAuthHeaders={() => useVibeStore.getState().getAuthHeaders()}
+          />
         )}
 
         {/* Replay app tutorial */}
@@ -706,76 +694,20 @@ export default function ProfileScreen() {
         )}
 
 
-        {/* Scout Progress */}
-        <View style={styles.progressCard}>
-          <Text style={styles.progressTitle}>Scout Progress</Text>
-          <View style={styles.progressLevels}>
-            {['newbie', 'regular', 'scout', 'elite'].map((level, index) => (
-              <View key={level} style={styles.progressLevel}>
-                <View
-                  style={[
-                    styles.progressDot,
-                    {
-                      backgroundColor:
-                        ['newbie', 'regular', 'scout', 'elite'].indexOf(
-                          user?.scout_status || 'newbie'
-                        ) >= index
-                          ? getStatusColor(level)
-                          : '#333',
-                    },
-                  ]}
-                >
-                  <Ionicons
-                    name={getStatusIcon(level) as any}
-                    size={16}
-                    color="#FFF"
-                  />
-                </View>
-                <Text style={styles.progressLevelText}>{level}</Text>
-              </View>
-            ))}
-          </View>
-          <View style={styles.progressBar}>
-            <View
-              style={[
-                styles.progressFill,
-                {
-                  width: `${Math.min(
-                    (['newbie', 'regular', 'scout', 'elite'].indexOf(
-                      user?.scout_status || 'newbie'
-                    ) +
-                      1) *
-                      25,
-                    100
-                  )}%`,
-                },
-              ]}
-            />
-          </View>
-        </View>
 
-        {/* Info Cards */}
+        {/* How levels work (the same rule the server applies) */}
         <View style={styles.infoSection}>
           <View style={styles.infoCard}>
             <Ionicons name="information-circle" size={24} color="#2196F3" />
             <View style={styles.infoContent}>
               <Text style={styles.infoTitle}>How to level up</Text>
               <Text style={styles.infoText}>
-                Rate venues accurately to earn Clout and become a Scout!
-              </Text>
-            </View>
-          </View>
-          <View style={styles.infoCard}>
-            <Ionicons name="shield-checkmark" size={24} color="#4CAF50" />
-            <View style={styles.infoContent}>
-              <Text style={styles.infoTitle}>Scout Benefits</Text>
-              <Text style={styles.infoText}>
-                Scouts get Fast Lane passes for priority entry at venues.
+                Read the rooms you are in. 10 readings make you a Regular; 20 at 70% accuracy, a Scout; 50 at 80%, Elite.
+                Accurate readings also earn more clout.
               </Text>
             </View>
           </View>
         </View>
-
 
         <View style={{ height: 100 }} />
       </ScrollView>
@@ -1594,6 +1526,15 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '900',
     letterSpacing: 0.8,
+  },
+  crewLink: {
+    flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginTop: 16, padding: 16,
+    borderRadius: 16, backgroundColor: '#141218', borderWidth: 1, borderColor: 'rgba(255,245,222,0.10)',
+  },
+  crewLinkTitle: { color: '#FFF5DE', fontSize: 15, fontWeight: '600' },
+  crewLinkSub: { color: '#8F889E', fontSize: 12, marginTop: 2 },
+  settingsLabel: {
+    color: '#8F889E', fontSize: 11, fontWeight: '700', letterSpacing: 1.6, marginHorizontal: 20, marginTop: 32, marginBottom: 4,
   },
   crewSection: {
     marginHorizontal: 16,

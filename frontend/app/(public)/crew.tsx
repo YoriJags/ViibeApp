@@ -338,6 +338,25 @@ export default function CrewScreen() {
         </ErrorBoundary>
 
 
+        {/* Order: who is out first, then what we are doing, then who we are (G3). */}
+        {/* Crew Radar */}
+        <View style={styles.section} onLayout={(e) => { radarY.current = e.nativeEvent.layout.y; }}>
+          <View style={styles.sectionLabelRow}>
+            <View style={[styles.sectionDot, { backgroundColor: '#00E676' }]} />
+            <Text style={styles.sectionLabel}>CREW RADAR</Text>
+            <Text style={styles.sectionSub}> · live squad positions</Text>
+          </View>
+          <View style={styles.radarWrap}>
+            <ErrorBoundary label="Radar">
+              <CrewRadarMap
+                crewId={crew.id}
+                crewSize={crew.members?.length || crew.member_details?.length || 1}
+                height={260}
+              />
+            </ErrorBoundary>
+          </View>
+        </View>
+
         {/* Night Confirmed — squad readiness */}
         <View style={styles.section}>
           <View style={styles.sectionLabelRow}>
@@ -375,88 +394,6 @@ export default function CrewScreen() {
               </Text>
             </View>
           )}
-        </View>
-
-        {/* Invite code card */}
-        <TouchableOpacity onPress={handleCopyCode} activeOpacity={0.8}>
-          <LinearGradient
-            colors={['#1A0A2E', '#110A22']}
-            style={styles.codeCard}
-          >
-            <View style={styles.codeLabelRow}>
-              <View style={styles.codeLiveDot} />
-              <Text style={styles.codeCardLabel}>INVITE CODE</Text>
-            </View>
-            <Text style={styles.codeValue}>{crew.invite_code}</Text>
-            <View style={styles.codeCopyRow}>
-              <Ionicons
-                name={codeCopied ? 'checkmark-circle' : 'copy-outline'}
-                size={14}
-                color={codeCopied ? '#00E676' : '#555'}
-              />
-              <Text style={[styles.codeCopyText, codeCopied && { color: '#00E676' }]}>
-                {codeCopied ? 'Copied!' : 'Tap to copy · Share with friends'}
-              </Text>
-            </View>
-          </LinearGradient>
-        </TouchableOpacity>
-
-        {/* Members */}
-        <View style={styles.section}>
-          <View style={styles.sectionLabelRow}>
-            <View style={styles.sectionDot} />
-            <Text style={styles.sectionLabel}>MEMBERS</Text>
-          </View>
-
-          {(crew.member_details ?? []).map((member: any) => {
-            const isLive = member.checked_in;
-            const isCaptain = member.user_id === crew.captain_id;
-            return (
-              <View key={member.user_id} style={[styles.memberCard, isLive && styles.memberCardLive]}>
-                <AvatarDisplay
-                  config={member.avatar_config || null}
-                  username={member.username}
-                  size={40}
-                  showBorder={isLive}
-                  borderColor="#00E676"
-                />
-                <View style={styles.memberInfo}>
-                  <View style={styles.memberNameRow}>
-                    <Text style={styles.memberName}>{member.username}</Text>
-                    {isCaptain && (
-                      <View style={styles.captainBadge}>
-                        <Text style={styles.captainBadgeText}>CAPTAIN</Text>
-                      </View>
-                    )}
-                  </View>
-                  {isLive && member.venue_name ? (
-                    <Text style={styles.memberVenue}>📍 {member.venue_name}</Text>
-                  ) : (
-                    <Text style={styles.memberOffline}>Not out yet</Text>
-                  )}
-                </View>
-                {isLive && <View style={styles.livePulse} />}
-              </View>
-            );
-          })}
-        </View>
-
-        {/* Crew Radar */}
-        <View style={styles.section} onLayout={(e) => { radarY.current = e.nativeEvent.layout.y; }}>
-          <View style={styles.sectionLabelRow}>
-            <View style={[styles.sectionDot, { backgroundColor: '#00E676' }]} />
-            <Text style={styles.sectionLabel}>CREW RADAR</Text>
-            <Text style={styles.sectionSub}> · live squad positions</Text>
-          </View>
-          <View style={styles.radarWrap}>
-            <ErrorBoundary label="Radar">
-              <CrewRadarMap
-                crewId={crew.id}
-                crewSize={crew.members?.length || crew.member_details?.length || 1}
-                height={260}
-              />
-            </ErrorBoundary>
-          </View>
         </View>
 
         {/* Active Vote */}
@@ -546,6 +483,70 @@ export default function CrewScreen() {
             )}
           </View>
         )}
+
+        {/* Members */}
+        <View style={styles.section}>
+          <View style={styles.sectionLabelRow}>
+            <View style={styles.sectionDot} />
+            <Text style={styles.sectionLabel}>MEMBERS</Text>
+          </View>
+
+          {(crew.member_details ?? []).map((member: any) => {
+            const isLive = member.checked_in;
+            const isCaptain = member.user_id === crew.captain_id;
+            return (
+              <View key={member.user_id} style={[styles.memberCard, isLive && styles.memberCardLive]}>
+                <AvatarDisplay
+                  config={member.avatar_config || null}
+                  username={member.username}
+                  size={40}
+                  showBorder={isLive}
+                  borderColor="#00E676"
+                />
+                <View style={styles.memberInfo}>
+                  <View style={styles.memberNameRow}>
+                    <Text style={styles.memberName}>{member.username}</Text>
+                    {isCaptain && (
+                      <View style={styles.captainBadge}>
+                        <Text style={styles.captainBadgeText}>CAPTAIN</Text>
+                      </View>
+                    )}
+                  </View>
+                  {isLive && member.venue_name ? (
+                    <Text style={styles.memberVenue}>📍 {member.venue_name}</Text>
+                  ) : (
+                    <Text style={styles.memberOffline}>Not out yet</Text>
+                  )}
+                </View>
+                {isLive && <View style={styles.livePulse} />}
+              </View>
+            );
+          })}
+        </View>
+
+        {/* Invite code card */}
+        <TouchableOpacity onPress={handleCopyCode} activeOpacity={0.8}>
+          <LinearGradient
+            colors={['#1A0A2E', '#110A22']}
+            style={styles.codeCard}
+          >
+            <View style={styles.codeLabelRow}>
+              <View style={styles.codeLiveDot} />
+              <Text style={styles.codeCardLabel}>INVITE CODE</Text>
+            </View>
+            <Text style={styles.codeValue}>{crew.invite_code}</Text>
+            <View style={styles.codeCopyRow}>
+              <Ionicons
+                name={codeCopied ? 'checkmark-circle' : 'copy-outline'}
+                size={14}
+                color={codeCopied ? '#00E676' : '#555'}
+              />
+              <Text style={[styles.codeCopyText, codeCopied && { color: '#00E676' }]}>
+                {codeCopied ? 'Copied!' : 'Tap to copy · Share with friends'}
+              </Text>
+            </View>
+          </LinearGradient>
+        </TouchableOpacity>
 
         <View style={{ height: 120 }} />
       </ScrollView>
