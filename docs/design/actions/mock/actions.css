@@ -85,3 +85,10 @@
 .stage.orbstage { height: 200px; }
 .orbrow .chip { min-width: 0; padding: 0 14px; font-size: 13.5px; height: 46px; }
 .orblabel { font-size: 12.5px; }
+/* C: the orb wears the room's energy, not pink */
+.orb.gloss.e-peak    { background: linear-gradient(180deg, #FFE3A3 0%, #FFBE3B 52%, #E59A12 100%); box-shadow: 0 12px 30px -10px rgba(255,190,59,.8), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -3px 8px rgba(120,70,0,.35); }
+.orb.gloss.e-lit     { background: linear-gradient(180deg, #FFA27A 0%, #FF5A1F 52%, #D9420B 100%); box-shadow: 0 12px 30px -10px rgba(255,90,31,.8), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -3px 8px rgba(110,30,0,.35); }
+.orb.gloss.e-charged { background: linear-gradient(180deg, #FF8A97 0%, #E23B4E 52%, #B82536 100%); box-shadow: 0 12px 30px -10px rgba(226,59,78,.8), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -3px 8px rgba(90,0,15,.35); }
+.orb.gloss.e-warming { background: linear-gradient(180deg, #E268A6 0%, #B3216B 52%, #8A1350 100%); box-shadow: 0 12px 30px -10px rgba(179,33,107,.8), inset 0 1px 0 rgba(255,255,255,.5), inset 0 -3px 8px rgba(60,0,30,.35); }
+.orb.gloss.e-chill   { background: linear-gradient(180deg, #9A6CE0 0%, #5B2A9E 52%, #431D7A 100%); box-shadow: 0 12px 30px -10px rgba(91,42,158,.85), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 8px rgba(30,0,60,.4); }
+.orb.gloss.e-quiet   { background: linear-gradient(180deg, #7D72A0 0%, #4A3F66 52%, #362E4D 100%); box-shadow: 0 12px 30px -10px rgba(74,63,102,.85), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -3px 8px rgba(20,10,40,.4); }

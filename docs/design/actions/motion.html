@@ -1,0 +1,139 @@
+<!doctype html><html><head><meta charset="utf-8"><title>VIIBE venue footer: in motion</title>
+<link rel="stylesheet" href="../v2/mock/base.css"><link rel="stylesheet" href="../v2/mock/d1.css"><link rel="stylesheet" href="mock/actions.css">
+<script src="mock/actions.js"></script>
+<style>
+  body { margin: 0; background: #050407; color: #FFF5DE; font-family: var(--text); padding: 36px 32px 60px; }
+  h1 { font: 700 34px/1.05 var(--display); letter-spacing: -1.2px; margin: 0; }
+  .lead { color: rgba(255,245,222,.7); max-width: 760px; margin: 10px 0 0; font-size: 15px; line-height: 1.5; }
+  .bar { display: flex; gap: 12px; align-items: center; margin: 22px 0 26px; }
+  .bar button { font: 700 14px var(--display); color: #FFF5DE; background: #1D1A23; border: 1px solid rgba(255,255,255,.1); border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+  .bar .step { font: 500 14px var(--text); color: rgba(255,245,222,.75); margin-left: 8px; }
+  .stage3 { display: flex; gap: 28px; flex-wrap: wrap; }
+  .col h2 { font: 700 20px var(--display); margin: 0 0 4px; }
+  .col p { font-size: 13px; color: rgba(255,245,222,.55); margin: 0 0 12px; max-width: 390px; }
+  .phone { border-radius: 36px; border: 1px solid rgba(255,255,255,.08); }
+
+  /* Motion vocabulary, as it would ship */
+  :root { --press: 100ms; --confirm: 420ms; --reveal: 900ms; --ease-out: cubic-bezier(.2,.8,.2,1); --ease-spring: cubic-bezier(.34,1.56,.64,1); }
+  .foot > div, [data-slot] > * { transition: opacity 180ms ease; }
+  .swap { opacity: 0; }
+  .meter i { transform-origin: bottom; animation: grow 520ms var(--ease-spring) both; }
+  .meter i:nth-child(2) { animation-delay: 70ms; } .meter i:nth-child(3) { animation-delay: 140ms; }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .ring > svg circle + circle { animation: fill var(--reveal) var(--ease-out) both; animation-delay: 150ms; }
+  @keyframes fill { from { stroke-dasharray: 0 999; } }
+  .gloss::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; transform: skewX(-20deg);
+    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.35), rgba(255,255,255,0)); pointer-events: none; }
+  .sheen.gloss::after, .sheen .gloss::after { animation: sheen 900ms var(--ease-out) 1; }
+  @keyframes sheen { to { left: 130%; } }
+  .gloss, .glass, .chip { transition: transform var(--press) ease, box-shadow var(--press) ease, filter var(--press) ease; }
+  .is-pressed { transform: translateY(1px) scale(.97); filter: brightness(.94); }
+  .radar { overflow: visible; }
+  .radar .ping { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #4BE08A; animation: ping 700ms var(--ease-out) both; }
+  @keyframes ping { from { transform: scale(1); opacity: .8; } to { transform: scale(3); opacity: 0; } }
+  .shake { animation: shake 360ms ease both; }
+  @keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+  .tap { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(255,255,255,.35); pointer-events: none; z-index: 9; animation: tap 500ms ease-out both; }
+  @keyframes tap { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+  .rsheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; background: #141218; border-radius: 26px 26px 0 0; padding: 22px 20px 34px;
+    transform: translateY(105%); transition: transform 380ms var(--ease-out); box-shadow: 0 -20px 40px rgba(0,0,0,.5); }
+  .rsheet.open { transform: none; }
+  .rsheet .t { font: 700 24px var(--display); letter-spacing: -.5px; }
+  .rsheet .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .rsheet .o { height: 54px; border-radius: 14px; background: #1D1A23; display: flex; align-items: center; justify-content: center; font: 700 14px var(--display); }
+  .rsheet .o.pick { background: var(--peak-f); color: #0A090D; transform: scale(1.04); transition: transform 200ms var(--ease-spring), background 150ms; }
+  .scrimx { position: absolute; inset: 0; background: rgba(0,0,0,0); transition: background 300ms; z-index: 7; pointer-events: none; }
+  .scrimx.on { background: rgba(0,0,0,.45); }
+  .toast { position: absolute; left: 50%; top: 60px; z-index: 10; transform: translate(-50%, -20px); opacity: 0; background: #1D1A23; border: 1px solid rgba(255,255,255,.1);
+    border-radius: 999px; padding: 10px 16px; font: 600 13px var(--text); white-space: nowrap; transition: transform 320ms var(--ease-spring), opacity 200ms; }
+  .toast.on { transform: translate(-50%, 0); opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style></head><body>
+<h1>The pulse orb, in motion</h1>
+<p class="lead">No pink: the orb wears the room's own energy colour, so it tells you how alive the room is before you read a number. The same room at three levels plays the same thirteen seconds: the page opens, you check in, you give a reading, then the cooldown and a blocked tap. The white circle shows where a finger presses.</p>
+<div class="bar"><button id="replay">Replay</button><button id="pause">Pause</button><span class="step" id="step"></span></div>
+<div class="stage3">
+  <div class="col"><h2>Peak, 94</h2><p>Gold, with a dark meter for contrast.</p><div class="phone" id="pA"><div data-venue data-level="94"></div><div data-slot></div></div></div>
+  <div class="col"><h2>Lit, 72</h2><p>Orange.</p><div class="phone" id="pB"><div data-venue data-level="72"></div><div data-slot></div></div></div>
+  <div class="col"><h2>Chill, 31</h2><p>Purple: a quiet room still gets a button, just a calmer one.</p><div class="phone" id="pC"><div data-venue data-level="31"></div><div data-slot></div></div></div>
+</div>
+<script>
+(function () {
+  const dirs = ['A', 'B', 'C'];
+  const LEVEL = { A: 94, B: 72, C: 31 };
+  const steps = [];
+  let timers = [], paused = false;
+  const $ = (id) => document.getElementById(id);
+  const slot = (d) => $('p' + d).querySelector('[data-slot]');
+  const phone = (d) => $('p' + d);
+
+  function render(d, state, cls) {
+    const s = slot(d);
+    s.innerHTML = VA.C(state, false, LEVEL[d]);
+    if (cls) s.classList.add(cls);
+  }
+  function swap(d, state) {
+    const s = slot(d);
+    s.classList.add('swap');
+    setTimeout(() => { s.innerHTML = VA.C(state, false, LEVEL[d]); s.classList.remove('swap'); }, 180);
+  }
+  // Finds the check-in side and the reading side in each design.
+  const hereEl = (d) => slot(d).querySelector('.chip');
+  const readEl = (d) => slot(d).querySelector('.orb');
+  function tap(d, el) {
+    const p = phone(d).getBoundingClientRect(), r = el.getBoundingClientRect();
+    const t = document.createElement('div'); t.className = 'tap';
+    t.style.left = (r.left - p.left + r.width / 2) + 'px'; t.style.top = (r.top - p.top + r.height / 2) + 'px';
+    phone(d).appendChild(t); setTimeout(() => t.remove(), 520);
+    el.classList.add('is-pressed'); setTimeout(() => el.classList.remove('is-pressed'), 140);
+  }
+  function ensureExtras(d) {
+    const p = phone(d);
+    if (!p.querySelector('.rsheet')) {
+      p.insertAdjacentHTML('beforeend', `<div class="scrimx"></div><div class="rsheet"><div class="t">How is the room?</div>
+        <div class="opts">${['Quiet','Chill','Warming','Charged','Lit','Peak'].map((w) => `<div class="o" data-w="${w}">${w}</div>`).join('')}</div></div><div class="toast"></div>`);
+    }
+  }
+  const toast = (d, text) => { const t = phone(d).querySelector('.toast'); t.textContent = text; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1500); };
+
+  const at = (ms, label, fn) => steps.push({ ms, label, fn });
+  at(0, 'The page opens: the meter rises, the ring fills to 94, one sweep of light', (d) => {
+    ensureExtras(d); render(d, 'ready');
+    setTimeout(() => slot(d).classList.add('sheen'), 900);
+  });
+  at(2300, "Tap I'm here", (d) => { slot(d).classList.remove('sheen'); tap(d, hereEl(d)); });
+  at(2450, 'Checking you in', (d) => swap(d, 'checking'));
+  at(3300, "You're in: one green ping, haptic success", (d) => {
+    swap(d, 'in');
+    setTimeout(() => { const r = slot(d).querySelector('.radar'); if (r) r.insertAdjacentHTML('beforeend', '<span class="ping"></span>'); }, 200);
+  });
+  at(4900, 'Tap Read the room', (d) => tap(d, readEl(d)));
+  at(5050, 'The reading sheet rises', (d) => { phone(d).querySelector('.scrimx').classList.add('on'); phone(d).querySelector('.rsheet').classList.add('open'); });
+  at(6300, 'Pick what the room feels like', (d) => { const w = { A: 'Peak', B: 'Lit', C: 'Chill' }[d]; const o = phone(d).querySelector(`.o[data-w="${w}"]`);
+    tap(d, o); o.classList.add('pick'); o.style.background = `var(--${w.toLowerCase()}-f)`; o.style.color = w === 'Chill' ? '#fff' : '#0A090D'; });
+  at(6900, 'Sheet closes, the reading is in', (d) => {
+    phone(d).querySelector('.scrimx').classList.remove('on'); phone(d).querySelector('.rsheet').classList.remove('open');
+    setTimeout(() => toast(d, `Reading in. Escape reads ${LEVEL[d]}.`), 250);
+  });
+  at(7700, 'Cooldown: the button goes matte, the ring drains', (d) => {
+    { const o = phone(d).querySelector('.o.pick'); if (o) { o.classList.remove('pick'); o.style.background = ''; o.style.color = ''; } } swap(d, 'cooldown+in');
+  });
+  at(9600, 'Tap while cooling down: a shake, haptic warn', (d) => { const el = readEl(d); tap(d, el); setTimeout(() => el.classList.add('shake'), 60); setTimeout(() => el.classList.remove('shake'), 460); });
+  at(10200, '', (d) => toast(d, 'Next reading in 18 min'));
+  at(13000, '', null);
+
+  function play() {
+    timers.forEach(clearTimeout); timers = [];
+    steps.forEach((s, i) => {
+      timers.push(setTimeout(() => {
+        if (s.label) $('step').textContent = s.label;
+        if (s.fn) dirs.forEach((d) => s.fn(d)); else if (!paused) play();
+      }, s.ms));
+    });
+  }
+  $('replay').onclick = () => { paused = false; $('pause').textContent = 'Pause'; play(); };
+  $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Loop' : 'Pause'; if (!paused) play(); };
+  document.addEventListener('DOMContentLoaded', () => setTimeout(play, 300));
+})();
+</script>
+</body></html>

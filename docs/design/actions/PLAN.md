@@ -63,3 +63,13 @@ matte glass with the reason as its label, so the button never promises what it c
   top-half gradient (white 28% to 0) for the specular band, `shadowColor: pink`.
 - The meter icon is a tiny `react-native-svg` component, `LevelBars({ level })`.
 - Labels from the table above; one component `VenueActions` replaces the inline footer.
+
+## Decision (4 December 2026)
+
+The founder chose **C, the pulse orb**, and asked for **no pink**. The orb now wears the
+room's own energy colour from the ladder (gold at Peak, orange at Lit, down to the quiet
+grey-violet), with a dark meter on gold and orange for contrast. The ring fills to the
+reading. Blocked states stay matte glass. The moving preview is motion.html: the same room
+at Peak 94, Lit 72 and Chill 31, playing open, check in, read, cooldown, blocked tap.
+The venue page's other answers (the set, crowd, door) move with the level in the mock so a
+screen never tells two stories.

@@ -4,17 +4,22 @@
   const IMG = 'https://images.unsplash.com/photo-1566737236500-c8ac43014a67?w=900&q=80';
   const PEAK = '#FFBE3B';
 
-  const venue = () => `
+  const venue = (level = 94) => { const lv = levelOf(level); const word = level >= 85 ? 'Peak, heating up' : lv[2];
+    // The room's other answers move with its level, so one screen tells one story.
+    const room = level >= 85 ? { set: 'Killing it', bars: 3, crowd: 'Packed', door: 'Short queue' }
+      : level >= 50 ? { set: 'Good set', bars: 2, crowd: 'Busy', door: 'Walk in' }
+      : { set: 'Mellow', bars: 1, crowd: 'Thin', door: 'Walk in' };
+    return `
     <div class="vhero"><img src="${IMG}"><div class="scrim"></div>
       <div class="vmeta"><div class="scene">Club &nbsp;<span style="color:rgba(255,255,255,.7);font-weight:500">Victoria Island</span></div>
       <div class="vname">Escape Nightclub</div></div></div>
-    <div class="reading"><div class="n">94</div><div><div class="s">Peak, heating up</div><div class="s2">7 of 11 scouts, last 90 min</div></div>
+    <div class="reading"><div class="n" style="color:var(--${lv[1]})">${level}</div><div><div class="s" style="color:var(--${lv[1]})">${word}</div><div class="s2">7 of 11 scouts, last 90 min</div></div>
       <div style="margin-left:auto;text-align:right"><div style="font:700 22px var(--display);color:#FFF5DE">8</div><div class="s2" style="margin-top:0">here now</div></div></div>
-    <div class="card"><div class="t">The set</div><div class="lvl"><span></span><span></span><span></span></div>
-      <div class="cap">Killing it, say 7 of 11 scouts</div></div>
+    <div class="card"><div class="t">The set</div><div class="lvl">${[1,2,3].map((n) => `<span style="background:${n <= room.bars ? `var(--${lv[1]}-f)` : 'rgba(255,245,222,.1)'}"></span>`).join('')}</div>
+      <div class="cap">${room.set}, say 7 of 11 scouts</div></div>
     <div style="display:flex;gap:10px;margin:12px 16px 0">
-      <div class="card" style="margin:0;flex:1;padding:14px 16px"><div class="cap" style="margin:0">Crowd</div><div class="t" style="font-size:17px;margin-top:4px">Packed</div></div>
-      <div class="card" style="margin:0;flex:1;padding:14px 16px"><div class="cap" style="margin:0">Door</div><div class="t" style="font-size:17px;margin-top:4px">Short queue</div></div></div>`;
+      <div class="card" style="margin:0;flex:1;padding:14px 16px"><div class="cap" style="margin:0">Crowd</div><div class="t" style="font-size:17px;margin-top:4px">${room.crowd}</div></div>
+      <div class="card" style="margin:0;flex:1;padding:14px 16px"><div class="cap" style="margin:0">Door</div><div class="t" style="font-size:17px;margin-top:4px">${room.door}</div></div></div>`; };
 
   const meter = (level) => {
     const k = Math.max(.4, level / 100);
@@ -56,28 +61,36 @@
       ${frac > 0 ? '' : '<!--'}<circle cx="46" cy="46" r="${R}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"
         stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 46 46)"/>${frac > 0 ? '' : '-->'}</svg>`;
   };
-  const C = (s, press) => {
+  // The energy ladder (src/theme/tokens.ts): the orb wears the room's own level.
+  const LADDER = [[85,'peak','Peak'],[65,'lit','Lit'],[50,'charged','Charged'],[35,'warming','Warming'],[20,'chill','Chill'],[0,'quiet','Quiet']];
+  const levelOf = (v) => LADDER.find(([min]) => v >= min);
+  const C = (s, press, level = 94) => {
+    const lv = levelOf(level);
+    // "cooldown+in": still checked in while the next reading cools down.
+    const checked = s.endsWith('+in'); s = s.replace('+in', '');
     const r = read(s);
+    if (r.on) { r.sub = `Escape reads ${level}`; }
     // The orb row has room for short chips only; Go is always on the right.
-    const h = s === 'checking' ? ['<span class="spin"></span>', 'Checking', ''] : s === 'in' ? ['<span class="radar in"></span>', "You're in", ''] : ['<span class="radar"></span>', "I'm here", ''];
+    const h = s === 'checking' ? ['<span class="spin"></span>', 'Checking', ''] : s === 'in' || checked ? ['<span class="radar in"></span>', "You're in", ''] : ['<span class="radar"></span>', "I'm here", ''];
     const left = s === 'nocheckin' ? '<span style="min-width:92px"></span>' : null;
-    const frac = s === 'cooldown' ? .3 : r.on ? .94 : 0;
-    const col = s === 'cooldown' ? 'rgba(255,245,222,.5)' : PEAK;
-    const orbIcon = r.on ? `<span style="color:#fff;transform:scale(1.35)">${meter(94)}</span>` : `<span style="color:#FFF5DE">${r.icon}</span>`;
+    const frac = s === 'cooldown' ? .3 : r.on ? level / 100 : 0;
+    const col = s === 'cooldown' ? 'rgba(255,245,222,.5)' : `var(--${lv[1]})`;
+    const dark = lv[1] === 'peak' || lv[1] === 'lit';
+    const orbIcon = r.on ? `<span style="color:${dark ? '#1A1206' : '#fff'};transform:scale(1.35)">${meter(level)}</span>` : `<span style="color:#FFF5DE">${r.icon}</span>`;
     return `<div class="orbfoot"></div>
       <div class="orbrow">
         ${left || `<div class="chip glass">${h[0]}<span>${h[1]}</span></div>`}
         <div class="chip glass">${go}<span>Go</span></div>
       </div>
-      <div class="orbwrap"><div class="ring">${ring(frac, col)}<div class="orb ${r.on ? 'gloss' : 'glass'} ${press ? 'pressed' : ''}">${orbIcon}</div></div>
+      <div class="orbwrap"><div class="ring">${ring(frac, col)}<div class="orb ${r.on ? 'gloss e-' + lv[1] : 'glass'} ${press ? 'pressed' : ''}">${orbIcon}</div></div>
         <div class="orblabel">${r.l}<span class="sub">${r.sub || '&nbsp;'}</span></div></div>`;
   };
 
   window.VA = { venue, A, B, C };
   document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-venue]').forEach((el) => { el.innerHTML = venue(); });
+    document.querySelectorAll('[data-venue]').forEach((el) => { el.innerHTML = venue(Number(el.dataset.level) || 94); });
     document.querySelectorAll('[data-dir]').forEach((el) => {
-      el.innerHTML = window.VA[el.dataset.dir](el.dataset.state || 'ready', el.hasAttribute('data-press'));
+      el.innerHTML = window.VA[el.dataset.dir](el.dataset.state || 'ready', el.hasAttribute('data-press'), Number(el.dataset.level) || 94);
     });
   });
 })();
