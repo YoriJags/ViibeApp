@@ -7,8 +7,13 @@ Afterglow routes (services/afterglow.py, PLAN.md section H).
   GET  /afterglow/trending?city=           most loved and best in memory, last 7 days
   GET  /me/missed?city=                    nights you cared about, missed, that went off
   GET  /organiser/events/{id}/afterglow    the organiser's report, with attendees' lines
+
+Wrapped (services/wrapped.py, PLAN.md H7):
+  GET  /me/wrapped?night=YYYY-MM-DD | ?year=  your night or your year
+  GET  /organiser/events/{id}/wrapped?key=    the organiser's event, start to finish
+  GET  /wrapped/city?city=&period=week|year   the city's week or year
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pymongo.errors import DuplicateKeyError
@@ -23,6 +28,7 @@ from app.services.afterglow import (
     validate_verdict,
 )
 from app.services.auth import require_auth
+from app.services import wrapped as wr
 from app.services.events import KIND_EVENT, is_held
 
 router = APIRouter(tags=["afterglow"])
@@ -93,3 +99,30 @@ async def organiser_afterglow(event_id: str, key: str = Query(...)):
         {"event_id": event_id, "text": {"$ne": None}}, {"_id": 0, "text": 1, "overall": 1},
     ).sort("created_at", -1).to_list(200)
     return {"summary": await event_summary(db, event), "lines": lines}
+
+
+@router.get("/me/wrapped")
+async def my_wrapped(night: str | None = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$"),
+                     year: int | None = Query(None, ge=2024, le=2100),
+                     user: dict = Depends(require_auth)):
+    if night:
+        start, end = wr.night_bounds(night)
+    else:
+        start, end = wr.year_bounds(year or datetime.now(timezone.utc).year)
+    return await wr.attendee_wrapped(db, user["id"], start, end)
+
+
+@router.get("/organiser/events/{event_id}/wrapped")
+async def organiser_wrapped(event_id: str, key: str = Query(...)):
+    from app.routes.events import _event_for_key
+    return await wr.event_wrapped(db, await _event_for_key(event_id, key))
+
+
+@router.get("/wrapped/city")
+async def city_wrapped(city: str = Query("lagos"), period: str = Query("week", pattern="^(week|year)$")):
+    now = datetime.now(timezone.utc)
+    if period == "year":
+        start, end = wr.year_bounds(now.year)
+    else:
+        start, end = now - timedelta(days=7), now
+    return await wr.city_wrapped(db, city, start, end)

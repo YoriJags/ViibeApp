@@ -200,7 +200,7 @@ truth; people who were not there see what they missed.
       (viewed the event, follow the organiser, set an alert, were nearby) see the night as
       it really went: the peak, the moment, the verdict, and the next date. One a night,
       true numbers only
-- [ ] H7 Wrapped: attendee (per night, per year, shareable cards), organiser (per event:
+- [x] H7 (server; screens in H8) Wrapped: attendee (per night, per year, shareable cards), organiser (per event:
       arrival curve, gate, peak, live energy, verdict, afterglow), city (weekly, yearly)
 - [ ] H8 Screens designed to the G8 bar and signed off before code
 

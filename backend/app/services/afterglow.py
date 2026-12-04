@@ -46,20 +46,31 @@ def verdict_open(event: dict, now: datetime | None = None) -> bool:
     return bool(w) and w[1] <= now <= w[1] + OPEN_FOR
 
 
+def real_visit(checkin: dict, until: datetime | None = None) -> bool:
+    """
+    Someone was really there: not a walk-past, and an automatic visit had a
+    verified position and outlasted a walk-past. A manual check-in passed the
+    geofence when it was made. `until` stands in for a visit still open.
+    """
+    created = _aware(checkin.get("created_at"))
+    if created is None or checkin.get("pass_through") is True:
+        return False
+    if str(checkin.get("user_id", "")).startswith(DEMO_PREFIX):
+        return False
+    if checkin.get("source") == SOURCE_AUTO:
+        if checkin.get("verified") is not True:
+            return False
+        left = _aware(checkin.get("left_at")) or until or datetime.now(timezone.utc)
+        return (left - created).total_seconds() / 60 >= PASS_THROUGH_MINUTES
+    return True
+
+
 def counts_as_inside(checkin: dict, start: datetime, end: datetime) -> bool:
     """A real visit during the event: not a walk-past, not before or after it."""
     created = _aware(checkin.get("created_at"))
     if created is None or not (start - EARLY_ARRIVAL <= created <= end):
         return False
-    if checkin.get("pass_through") is True:
-        return False
-    if checkin.get("source") == SOURCE_AUTO:
-        if checkin.get("verified") is not True:
-            return False
-        left = _aware(checkin.get("left_at"))
-        stayed = ((left or end) - created).total_seconds() / 60
-        return stayed >= PASS_THROUGH_MINUTES
-    return True   # a manual check-in passed the geofence when it was made
+    return real_visit(checkin, until=end)
 
 
 async def was_inside(db, user_id: str, event: dict) -> bool:
