@@ -180,7 +180,7 @@ Editorial Night look screen by screen. Done so far: home (F0).
 not inside feel what they missed")
 Verdicts only from people who were there; the city, organisers and attendees see the
 truth; people who were not there see what they missed.
-- [ ] H1 Eligibility: a verified visit inside the event's grounds during its window
+- [x] H1 Eligibility: a verified visit inside the event's grounds during its window
       (check-ins, auto presence with a verified position, not a walk-past), or a
       scan-bound verdict code (below). One verdict per person per event
 - [ ] H2 (DEFERRED, founder 4 Dec: verified-inside is enough for now) Scan-bound verdict
@@ -188,15 +188,15 @@ truth; people who were not there see what they missed.
       single-use code per ticket scanned at the door and sends VIIBE only its hash (the
       partner rule stays: no names, emails or ticket ids); the attendee redeems it from the
       partner's after-event email
-- [ ] H3 The afterglow prompt: the morning after (10am Lagos), one push to each eligible
+- [x] H3 The afterglow prompt: the morning after (10am Lagos), one push to each eligible
       attendee; open 72 hours. A few feelings (sound, crowd, worth the money, would go
       again) and an optional line; demo walks the same flow
-- [ ] H4 Afterglow score: the next-day verdict against the live readings during the event.
+- [x] H4 Afterglow score: the next-day verdict against the live readings during the event.
       "Better in memory", "Held up", "Didn't hold up"; shown only with 5+ verdicts and live
       readings behind it
-- [ ] H5 Trending: "Most loved last weekend" and "Best in memory" by city, verified
+- [x] H5 Trending: "Most loved last weekend" and "Best in memory" by city, verified
       verdicts only
-- [ ] H6 What you missed: the morning after, people who showed interest but were not inside
+- [x] H6 What you missed: the morning after, people who showed interest but were not inside
       (viewed the event, follow the organiser, set an alert, were nearby) see the night as
       it really went: the peak, the moment, the verdict, and the next date. One a night,
       true numbers only

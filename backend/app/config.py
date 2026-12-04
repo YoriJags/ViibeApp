@@ -98,6 +98,8 @@ async def ensure_indexes():
     # Unique so two simultaneous events cannot both send; kept 14 days.
     await db.push_log.create_index("key", unique=True)
     await db.push_log.create_index("at", expireAfterSeconds=14 * 24 * 3600)
+    # afterglow verdicts: one per person per event (routes/afterglow.py)
+    await db.event_verdicts.create_index([("event_id", 1), ("user_id", 1)], unique=True)
 
     # users: login/signup lookups + leaderboard sorting
     await db.users.create_index("id", unique=True)
