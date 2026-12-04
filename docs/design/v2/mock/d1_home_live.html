@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="d1.css">
+<style>
+.hero { position: relative; height: 330px; overflow: hidden; }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; filter: brightness(.55) saturate(.8); }
+.hero .sc { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,9,13,.6) 0%, rgba(10,9,13,.2) 30%, rgba(10,9,13,.75) 72%, #0A090D 100%); }
+.hero .top { position: absolute; top: 52px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center; }
+.wordmark { font: 700 20px var(--display); letter-spacing: 3px; text-shadow: 0 0 18px rgba(255,51,102,.8); }
+.hero .body { position: absolute; left: 20px; right: 20px; bottom: 18px; }
+.ring { width: 44px; height: 44px; border-radius: 50%; border: 2px dashed rgba(154,143,179,.7); display: grid; place-items: center; color: var(--quiet); font-size: 20px; flex: none; }
+.first { margin: 16px 20px 0; padding: 16px; display: flex; gap: 14px; align-items: center; background: linear-gradient(135deg, rgba(255,51,102,.16), rgba(255,107,53,.08)); border: 1px solid rgba(255,51,102,.28); }
+.arc { margin: 12px 20px 0; padding: 16px; display: flex; align-items: center; gap: 14px; }
+.arc .steps { display: flex; gap: 6px; margin-top: 10px; }
+.arc .st { flex: 1; height: 4px; border-radius: 2px; background: var(--s3); }
+.arc .st.on { background: var(--pink); }
+.streak { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: rgba(255,90,31,.14); color: var(--lit); font: 700 13px var(--text); }
+.ev { width: 244px; flex: none; }
+.ev .im { height: 136px; border-radius: var(--r2); overflow: hidden; position: relative; }
+.ev .im img { width: 100%; height: 100%; object-fit: cover; }
+.ev .when { position: absolute; left: 10px; top: 10px; background: rgba(0,0,0,.6); backdrop-filter: blur(8px); border-radius: 8px; padding: 6px 8px; text-align: center; }
+.vrow { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
+.vrow + .vrow { border-top: 1px solid var(--line); }
+.vrow img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; }
+.hollow { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--quiet); }
+</style></head><body>
+<div class="phone" data-tab="home" data-time="21:12">
+  <div class="hero tex-lounge">
+    <img src="../img/lounge.jpg" class="img-lounge">
+    <div class="sc"></div>
+    <div class="top">
+      <div class="row" style="gap:10px"><span class="wordmark">VIIBE</span></div>
+      <div class="row" style="gap:8px"><span class="iconbtn glass"><i data-i="search"></i></span><span class="iconbtn glass"><i data-i="map"></i></span></div>
+    </div>
+    <div class="body">
+      <div class="t11 ink2">Tuesday · 9:12pm</div>
+      <div class="t44" style="margin-top:6px">Lagos is just getting started.</div>
+      <div class="row" style="gap:12px;margin-top:12px">
+        <span class="ring"><i data-i="moon"></i></span>
+        <div><div class="t15" style="font-weight:600">No readings yet tonight</div><div class="t13 ink2">Scores appear the moment a scout taps in.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="first surface">
+    <div style="flex:1"><div class="t11" style="color:var(--pink)">First Scout bonus</div><div class="t15" style="font-weight:600;margin-top:2px">Be the first reading in Lagos tonight</div><div class="t13 ink2">Out already? Tap in and put the city on the map.</div></div>
+    <span class="btn primary" style="height:40px;padding:0 16px;font-size:13px">Tap in</span>
+  </div>
+
+  <div class="arc surface">
+    <div style="flex:1"><div class="t11 ink3">Tonight's Arc · 1 of 5</div><div class="t15" style="font-weight:600;margin-top:2px">Next: Explore</div>
+      <div class="steps"><div class="st on"></div><div class="st"></div><div class="st"></div><div class="st"></div><div class="st"></div></div></div>
+    <span class="streak"><i data-i="flame"></i>3 nights</span>
+  </div>
+
+  <div class="chips" style="margin-top:20px">
+    <span class="chip on">All</span><span class="chip"><i data-i="music"></i>Clubs</span><span class="chip"><i data-i="wine"></i>Lounges</span><span class="chip"><i data-i="speaker"></i>Raves</span><span class="chip"><i data-i="tent"></i>Festivals</span>
+  </div>
+
+  <div class="shelf" style="margin-top:24px">
+    <div class="shelf-h"><span class="t20">On this week</span><span class="more">All events</span></div>
+    <div class="scroller pad">
+      <div class="ev"><div class="im"><img src="../img/concert.jpg" class="img-concert"><div class="when"><div class="t11" style="color:var(--pink)">Sat</div><div class="num t20">29</div></div></div>
+        <div class="row" style="gap:6px;margin-top:10px"><span class="badge-official" style="height:20px;font-size:11px">Official</span><span class="t13 ink3">National Theatre</span></div>
+        <div class="t15" style="font-weight:700;margin-top:4px">Lagos Live: The Homecoming</div></div>
+      <div class="ev"><div class="im"><img src="../img/rave.jpg" class="img-rave"><div class="when"><div class="t11" style="color:var(--pink)">Fri</div><div class="num t20">28</div></div></div>
+        <div class="row" style="gap:6px;margin-top:10px"><span class="badge-community" style="height:20px">Community listing</span></div>
+        <div class="t15" style="font-weight:700;margin-top:4px">Night Shift Warehouse</div></div>
+    </div>
+  </div>
+
+  <div class="shelf" style="margin-top:28px">
+    <div class="shelf-h"><span class="t20">Usually first to fill</span><span class="more">From past Tuesdays</span></div>
+    <div class="pad">
+      <div class="vrow"><img src="../img/club.jpg" class="img-club"><div style="flex:1"><div class="t15" style="font-weight:600">Quilox Nightclub</div><div class="t13 ink3">Victoria Island · busy from 11pm</div></div><span class="row t13 ink3" style="gap:6px"><span class="hollow"></span>No reading</span></div>
+    </div>
+  </div>
+</div>
+<script src="chrome.js"></script><script src="icons.js"></script>
+</body></html>

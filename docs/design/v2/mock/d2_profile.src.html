@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="d2.css">
+<style>
+.ambient { background: radial-gradient(70% 40% at 50% 12%, rgba(255,51,102,.32), transparent 70%), radial-gradient(50% 30% at 10% 30%, rgba(255,90,31,.18), transparent 70%); }
+.top { padding: 56px 16px 0; display: flex; justify-content: space-between; align-items: center; }
+.hero { display: flex; justify-content: center; margin-top: 8px; }
+.av2 { width: 76px; height: 76px; border-radius: 50%; background: var(--brand-grad); display: grid; place-items: center; font: 700 28px var(--display); }
+.legend3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 16px 0; }
+.legend3 .glass { padding: 12px; border-radius: var(--r1); }
+.legend3 .k { display: flex; align-items: center; gap: 6px; }
+.legend3 .sw { width: 8px; height: 8px; border-radius: 50%; }
+.plus { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px; background: linear-gradient(135deg,#F5C542,#E0A82E); color: #1A1206; font: 800 11px var(--text); letter-spacing: .6px; }
+.medals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 6px; padding: 16px 8px; }
+.medal { text-align: center; }
+.medal .m { width: 58px; height: 58px; margin: 0 auto; border-radius: 18px; display: grid; place-items: center; font-size: 24px; color: #1A1206; transform: rotate(45deg); }
+.medal .m i { transform: rotate(-45deg); }
+.gold { background: linear-gradient(135deg, #FFF1B8, #F5C542 50%, #A8761A); box-shadow: 0 0 20px rgba(245,197,66,.45); }
+.silver { background: linear-gradient(135deg, #FFFFFF, #C9CCD6 50%, #6E7383); box-shadow: 0 0 18px rgba(201,204,214,.35); }
+.bronze { background: linear-gradient(135deg, #FFD9B8, #CD7F45 50%, #7A4320); box-shadow: 0 0 18px rgba(205,127,69,.4); }
+.diamond { background: linear-gradient(135deg, #FFFFFF, #9FE7FF 45%, #7A5CFF); box-shadow: 0 0 22px rgba(159,231,255,.5); }
+.locked .m { background: rgba(255,255,255,.05); border: 1.5px dashed rgba(255,255,255,.25); color: var(--ink3); box-shadow: none; }
+.medal .lbl { font: 600 11px var(--text); margin-top: 14px; color: var(--ink2); }
+.wrapped { margin: 0 16px; padding: 18px; border-radius: var(--r2); position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(255,51,102,.28), rgba(255,90,31,.12)); border: 1px solid rgba(255,51,102,.35); }
+</style></head><body>
+<!--TALL--><div class="phone" data-tab="profile">
+  <div class="ambient"></div>
+  <div class="content">
+  <div class="top"><div><div class="t28">VibeDemo</div><div class="row" style="gap:8px;margin-top:4px"><span class="t11" style="color:var(--pink)">Elite Scout</span><span class="plus"><i data-i="star" data-fill></i>VIIBE+</span></div></div><div class="row" style="gap:8px"><span class="demo-tag"><i data-i="play"></i>DEMO</span><span class="iconbtn"><i data-i="edit"></i></span></div></div>
+
+  <div class="hero">
+    <div data-rings='[[85,"#FF3366","#FF6B9A"],[50,"#FF5A1F","#FFB089"],[92,"#FFFFFF","#D9D2EA"]]' data-size="208" data-stroke="16" data-gap="5" data-glow><div class="av2">V</div></div>
+  </div>
+  <div class="legend3">
+    <div class="glass"><div class="k"><span class="sw" style="background:var(--pink)"></span><span class="t11 ink3">Clout</span></div><div class="t20" style="margin-top:4px">4,250</div><div class="t13 ink3">750 to Diamond</div></div>
+    <div class="glass"><div class="k"><span class="sw b-lit"></span><span class="t11 ink3">Streak</span></div><div class="t20" style="margin-top:4px">7 nights</div><div class="t13 e-lit">1.5x · bonus 14</div></div>
+    <div class="glass"><div class="k"><span class="sw" style="background:#fff"></span><span class="t11 ink3">Accuracy</span></div><div class="t20" style="margin-top:4px">92%</div><div class="t13 ink3">187 ratings</div></div>
+  </div>
+
+  <div class="glass" style="margin:10px 16px 0;padding:14px 16px;display:flex;align-items:center;gap:12px">
+    <i data-i="coins" style="font-size:22px;color:#F5C542"></i><div style="flex:1"><div class="t15" style="font-weight:600">1,240 Vibe Coins</div><div class="t13 ink3">Spend on perks and Pulse boosts</div></div><span class="btn ghost" style="height:34px;padding:0 14px;font-size:13px">Cash out</span>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="t20">Badges</span><span class="more">6 of 8</span></div>
+    <div class="glass" style="margin:0 16px">
+      <div class="medals">
+        <div class="medal"><div class="m gold"><i data-i="moon"></i></div><div class="lbl">Night Owl</div></div>
+        <div class="medal"><div class="m silver"><i data-i="flame"></i></div><div class="lbl">Trailblazer</div></div>
+        <div class="medal"><div class="m gold"><i data-i="star"></i></div><div class="lbl">Socialite</div></div>
+        <div class="medal"><div class="m bronze"><i data-i="zap"></i></div><div class="lbl">7-Day Streak</div></div>
+        <div class="medal"><div class="m diamond"><i data-i="gem"></i></div><div class="lbl">Elite Scout</div></div>
+        <div class="medal"><div class="m bronze"><i data-i="users"></i></div><div class="lbl">Squad Up</div></div>
+        <div class="medal locked"><div class="m"><i data-i="lock"></i></div><div class="lbl">30-Day 47%</div></div>
+        <div class="medal locked"><div class="m"><i data-i="target"></i></div><div class="lbl">Centurion 87%</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="t20">AfterHours</span><span class="more">Last night</span></div>
+    <div class="wrapped">
+      <div class="t11" style="color:#fff;opacity:.8">Heat level reached</div>
+      <div class="between" style="align-items:flex-end"><div class="t56" style="color:#fff">On Fire</div><div style="text-align:right"><div class="t28">12</div><div class="t13 ink2">hot nights</div></div></div>
+      <div class="row t13 ink2" style="gap:14px;margin-top:10px"><span>2 check-ins</span><span>3 ratings</span><span>17 bolts</span></div>
+    </div>
+  </div>
+
+  <div class="sec" style="padding-bottom:110px">
+    <div class="glass" style="margin:0 16px;padding:14px 16px;display:flex;align-items:center;gap:12px">
+      <div class="avs"><span class="av" style="background:#FF3366">V</span><span class="av" style="background:#C9452E">A</span><span class="av" style="background:#2E6B4F">T</span><span class="av" style="background:#3A3550">C</span></div>
+      <div style="flex:1"><div class="t15" style="font-weight:600">Lagos Night Owls</div><div class="t13 ink3">4 members · 2 out tonight</div></div><i data-i="right" class="ink3"></i>
+    </div>
+  </div>
+  </div>
+</div>
+<script src="chrome.js"></script><script src="icons.js"></script><script src="viz.js"></script>
+</body></html>

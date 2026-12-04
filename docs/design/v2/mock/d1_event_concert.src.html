@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="d1.css">
+<style>
+.hero { position: relative; height: 448px; overflow: hidden; }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.hero .sc { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,9,13,.55), rgba(10,9,13,0) 25%, rgba(10,9,13,.5) 60%, #0A090D); }
+.top { position: absolute; top: 52px; left: 16px; right: 16px; display: flex; justify-content: space-between; z-index: 5; }
+.body { position: absolute; left: 20px; right: 20px; bottom: 14px; }
+.artist { font: 700 44px/0.95 var(--display); letter-spacing: -1.8px; }
+.org { margin: 0 20px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
+.org .lg { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg,#3B2F22,#6B5536); display: grid; place-items: center; font: 700 15px var(--display); color: var(--s-concert); }
+.times { margin: 0 20px; display: flex; }
+.times > div { flex: 1; position: relative; padding-top: 18px; }
+.times > div::before { content: ''; position: absolute; top: 5px; left: 0; right: 0; height: 2px; background: var(--s3); }
+.times > div::after { content: ''; position: absolute; top: 0; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--s3); }
+.times > div.done::before, .times > div.done::after { background: var(--s-concert); }
+.times > div.now::after { background: var(--pink); box-shadow: 0 0 0 5px rgba(255,51,102,.22); }
+.leave { margin: 0 20px; padding: 18px; border-radius: var(--r2); background: linear-gradient(135deg, #1F1A14, #141218); border: 1px solid rgba(255,241,214,.14); }
+.lbar { position: relative; height: 8px; border-radius: 4px; margin: 16px 0 8px; background: linear-gradient(90deg, var(--lit-f), var(--peak-f) 45%, var(--peak-f) 70%, var(--lit-f) 85%, var(--warming-f)); }
+.lbar .mk { position: absolute; top: -6px; width: 3px; height: 20px; border-radius: 2px; background: #fff; }
+.foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 30px; display: flex; gap: 10px; background: rgba(10,9,13,.9); backdrop-filter: blur(20px); border-top: 1px solid var(--line); }
+.foot .btn { flex: 1; }
+.homeind2 { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.85); }
+</style></head><body>
+<!--TALL--><div class="phone" data-time="22:18">
+  <div class="hero tex-concert">
+    <img src="../img/concert.jpg" class="img-concert">
+    <div class="sc"></div>
+    <div class="top"><span class="iconbtn glass"><i data-i="left"></i></span><div class="row" style="gap:8px"><span class="iconbtn glass"><i data-i="share"></i></span><span class="iconbtn glass"><i data-i="bookmark"></i></span></div></div>
+    <div class="body">
+      <div class="row" style="gap:8px"><span class="stag" style="color:var(--s-concert)"><i data-i="mic"></i>Concert</span><span class="badge-official">Official</span></div>
+      <div class="t13 ink2" style="margin-top:12px">Lagos Live: The Homecoming</div>
+      <div class="artist" style="margin-top:4px">Kemi Adé</div>
+      <div class="row" style="gap:10px;margin-top:10px"><span class="num t28 e-peak">91</span><span class="epill e-peak"><span class="dot b-peak"></span>Peak · crowd going off</span></div>
+      <div class="t13 ink2" style="margin-top:6px">National Theatre, Iganmu · Sat 29 Nov</div>
+    </div>
+  </div>
+
+  <div class="org surface">
+    <span class="lg">ES</span>
+    <div style="flex:1"><div class="t13 ink3">Organised by</div><div class="row t15" style="font-weight:700;gap:6px">Eko Sound Co. <i data-i="check" style="color:var(--pink)"></i></div></div>
+    <span class="t11" style="color:var(--pink)">VIIBE Certified</span>
+  </div>
+
+  <div class="shelf" style="margin-top:24px">
+    <div class="shelf-h"><span class="t20">Tonight's running order</span></div>
+    <div class="times">
+      <div class="done"><div class="t13 ink3">Doors</div><div class="t15" style="font-weight:700">7:00pm</div></div>
+      <div class="done"><div class="t13 ink3">Support</div><div class="t15" style="font-weight:700">8:30pm</div></div>
+      <div class="now"><div class="t13" style="color:var(--pink)">On stage</div><div class="t15" style="font-weight:700">9:45pm</div></div>
+      <div><div class="t13 ink3">Curfew</div><div class="t15" style="font-weight:700">11:30pm</div></div>
+    </div>
+  </div>
+
+  <div class="shelf" style="margin-top:24px">
+    <div class="leave">
+      <div class="between"><span class="t11" style="color:var(--s-concert)">When to leave</span><span class="t13 ink3">From 74 readings</span></div>
+      <div class="t28" style="margin-top:8px">Leave at 11:10pm</div>
+      <div class="t13 ink2" style="margin-top:4px">Beat the gate rush. The encore lands at 11:05, exits jam by 11:20.</div>
+      <div class="lbar"><span class="mk" style="left:72%"></span></div>
+      <div class="between t13 ink3"><span>9:45</span><span>Now 10:18</span><span>11:30</span></div>
+    </div>
+  </div>
+
+  <div class="shelf" style="margin-top:16px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px">
+      <div class="surface" style="padding:14px"><div class="t11" style="color:var(--s-concert)">The gate</div><div class="t20" style="margin-top:6px">Locked</div><div class="t13 ink3">Sold out, no re-entry</div></div>
+      <div class="surface" style="padding:14px"><div class="t11" style="color:var(--s-concert)">Crowd response</div><div class="t20" style="margin-top:6px">Going off</div><div class="t13 ink3">61 of 74 scouts</div></div>
+    </div>
+  </div>
+<!--BELOW:d1-->
+  <div class="foot">
+    <span class="btn ghost"><i data-i="nav"></i>Get there</span>
+    <span class="btn primary"><i data-i="zap"></i>Rate the Viibe</span>
+    <div class="homeind2"></div>
+  </div>
+</div>
+<script src="chrome.js"></script><script src="icons.js"></script>
+</body></html>

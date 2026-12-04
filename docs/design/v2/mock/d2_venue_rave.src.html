@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="d2.css">
+<style>
+.phone { background: #050505; }
+.backdrop { position: absolute; left: 0; right: 0; top: 0; height: 400px; overflow: hidden; z-index: 0; }
+.backdrop img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.4) brightness(.55); }
+.backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,5,.2), #050505 96%); }
+.top { padding: 52px 16px 0; display: flex; justify-content: space-between; }
+.glass { border-radius: var(--r1); }
+.raw { font: 700 44px/0.92 var(--display); letter-spacing: -1px; text-transform: uppercase; }
+.acid { color: var(--s-rave); }
+.meter { display: flex; gap: 3px; align-items: flex-end; height: 44px; }
+.meter b { flex: 1; border-radius: 2px; }
+.set { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; }
+.set + .set { border-top: 1px solid rgba(255,255,255,.08); }
+.set .tm { font: 600 13px var(--text); font-variant-numeric: tabular-nums; color: var(--ink3); }
+.now { background: rgba(200,255,60,.07); box-shadow: inset 3px 0 0 var(--s-rave); }
+.now .tm { color: var(--s-rave); }
+.scan { display: flex; gap: 4px; margin-top: 10px; }
+.scan b { flex: 1; height: 18px; border-radius: 3px; background: rgba(200,255,60,.14); }
+.scan b.on { background: var(--s-rave); box-shadow: 0 0 8px rgba(200,255,60,.6); }
+</style></head><body>
+<!--TALL--><div class="phone" data-time="23:52">
+  <div class="backdrop tex-rave"><img src="../img/rave.jpg"></div>
+  <div class="content">
+  <div class="top"><span class="iconbtn"><i data-i="left"></i></span><div class="row" style="gap:8px"><span class="iconbtn"><i data-i="share"></i></span><span class="iconbtn"><i data-i="bookmark"></i></span></div></div>
+  <div style="padding:120px 16px 0">
+    <div class="row" style="gap:8px"><span class="stag acid"><i data-i="speaker"></i>Rave</span><span class="badge-community">Community listing</span></div>
+    <div class="raw" style="margin-top:10px">Night Shift<br><span class="acid" style="text-shadow:0 0 24px rgba(200,255,60,.55)">Warehouse</span></div>
+    <div class="t13 ink2" style="margin-top:8px">Old rail yard, Ebute Metta · borrowed ground · till sunrise</div>
+  </div>
+
+  <div class="glass" style="margin:18px 16px 0;padding:16px;display:flex;gap:16px;align-items:center">
+    <div><div class="t11 ink3">Energy</div><div class="row" style="gap:8px;margin-top:2px"><span class="t56 e-charged" style="text-shadow:0 0 24px rgba(226,59,78,.7)">62</span></div><div class="epill e-charged"><span class="dot b-charged"></span>Charged · full room</div></div>
+    <div style="flex:1"><div class="meter"><b class="b-chill" style="height:20%"></b><b class="b-chill" style="height:28%"></b><b class="b-warming" style="height:40%"></b><b class="b-warming" style="height:46%"></b><b class="b-charged" style="height:55%"></b><b class="b-charged" style="height:58%"></b><b class="b-charged" style="height:62%;box-shadow:0 0 10px var(--charged-f)"></b></div><div class="t13 ink3" style="margin-top:6px;text-align:right">last 90 min</div></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="t20">Lineup</span><span class="more">The set: Building</span></div>
+    <div class="glass" style="margin:0 16px;overflow:hidden">
+      <div class="set"><span class="tm">22:00</span><span class="t15 ink3" style="font-weight:600">Opening: Deji K</span><i data-i="tick" class="ink3"></i></div>
+      <div class="set now"><span class="tm">23:30</span><span class="t15" style="font-weight:700">Femi Lowkey b2b Ruthless</span><span class="t11 acid">On now</span></div>
+      <div class="set"><span class="tm">01:30</span><span class="t15" style="font-weight:600">Amara Volt</span><span class="t13 ink3">Headline</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="glass" style="margin:0 16px;padding:16px">
+      <div class="between"><span class="t11 acid">The gate</span><span class="t13 ink3">Scans per minute</span></div>
+      <div class="between" style="margin-top:6px"><span class="t20">Moving fast</span><span class="t20">3 / min</span></div>
+      <div class="scan"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b><b></b><b></b></div>
+      <div class="t13 ink3" style="margin-top:10px">Exact pin shared with ticket holders at 9pm</div>
+    </div>
+  </div>
+<!--BELOW:d2-->
+  </div>
+  <div class="foot"><span class="btn ghost"><i data-i="nav"></i>Directions</span><span class="btn primary"><i data-i="zap"></i>Rate the Viibe</span></div>
+  <div class="homeind2"></div>
+</div>
+<script src="chrome.js"></script><script src="icons.js"></script><script src="viz.js"></script>
+</body></html>

@@ -1,0 +1,133 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="d2.css">
+<style>
+.top { padding: 56px 16px 0; display: flex; justify-content: space-between; align-items: center; }
+.city { display: flex; align-items: center; gap: 6px; }
+.hero { display: flex; align-items: center; gap: 18px; padding: 18px 16px 0; }
+.leg { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.leg .k { display: flex; align-items: center; gap: 8px; }
+.leg .sw { width: 10px; height: 10px; border-radius: 50%; }
+.ticker { margin: 18px 16px 0; height: 40px; border-radius: 20px; display: flex; align-items: center; gap: 10px; padding: 0 14px; overflow: hidden; white-space: nowrap; }
+.ticker b { font-weight: 600; }
+.sep { width: 4px; height: 4px; border-radius: 50%; background: var(--ink3); flex: none; }
+.list { margin: 0 16px; padding: 4px 0; }
+.list .prow { padding: 12px 14px; }
+.list .prow + .prow { border-top: 1px solid var(--line); }
+.tug { margin: 0 16px; padding: 18px; position: relative; overflow: hidden; }
+.tugbar { position: relative; height: 14px; border-radius: 7px; overflow: hidden; display: flex; margin: 16px 0 10px; }
+.tugbar .a { background: linear-gradient(90deg, var(--lit-f), var(--lit)); box-shadow: 0 0 18px var(--lit-f); }
+.tugbar .b { background: linear-gradient(90deg, var(--charged), var(--charged-f)); }
+.spark2 { display: flex; gap: 10px; margin: 0 16px; }
+.spark2 > div { flex: 1; padding: 14px; }
+.map { margin: 0 16px; height: 200px; position: relative; overflow: hidden; background:
+  linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0/28px 28px, linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0/28px 28px, #0C0B12; }
+.blob { position: absolute; border-radius: 50%; filter: blur(14px); }
+.mlabel { position: absolute; font: 600 11px var(--text); letter-spacing: .6px; color: #fff; text-shadow: 0 1px 6px #000; }
+.scenes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 16px; }
+.scene { height: 86px; border-radius: var(--r1); position: relative; overflow: hidden; padding: 10px; display: flex; align-items: flex-end; border: 1px solid var(--line); }
+.scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+.scene::before { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7,6,11,.85), transparent 70%); z-index: 1; }
+.scene span { position: relative; z-index: 2; font: 600 13px var(--text); }
+.scene .acc { position: absolute; top: 10px; left: 10px; width: 18px; height: 3px; border-radius: 2px; z-index: 2; }
+.lrow { display: flex; align-items: center; gap: 12px; padding: 14px; }
+.lrow + .lrow { border-top: 1px solid var(--line); }
+.lrow .ic { width: 34px; height: 34px; border-radius: 10px; background: var(--glass2); display: grid; place-items: center; font-size: 17px; }
+</style></head><body>
+<!--TALL--><div class="phone" data-tab="home">
+  <div class="ambient"></div>
+  <div class="content">
+  <div class="top">
+    <div class="city"><span class="t28">Lagos</span><i data-i="down" class="ink3" style="font-size:20px"></i><span class="demo-tag" style="margin-left:6px"><i data-i="play"></i>DEMO</span></div>
+    <div class="row" style="gap:8px"><span class="iconbtn"><i data-i="search"></i></span><span class="iconbtn"><i data-i="map"></i></span></div>
+  </div>
+
+  <div class="hero">
+    <div data-rings='[[82,"#FF5A1F","#FFBE3B"],[40,"#FF3366","#FF6B35"],[50,"#FFFFFF","#C9C3D9"]]' data-size="188" data-stroke="14" data-gap="5" data-glow>
+      <div><div class="t56 e-lit glow-lit">82</div><div class="epill e-lit" style="margin-top:4px">Lit</div></div>
+    </div>
+    <div class="leg">
+      <div><div class="k"><span class="sw b-lit" style="box-shadow:0 0 10px var(--lit-f)"></span><span class="t11 ink3">City</span></div><div class="t15" style="font-weight:600;margin-top:2px">Heating up</div><svg data-spark="40,44,42,55,61,70,76,82" data-color="#FF7A45" width="130" height="24"></svg></div>
+      <div><div class="k"><span class="sw" style="background:var(--pink);box-shadow:0 0 10px var(--pink)"></span><span class="t11 ink3">Tonight's Arc</span></div><div class="t15" style="font-weight:600;margin-top:2px">2 of 5 · Rate a Spot</div></div>
+      <div><div class="k"><span class="sw" style="background:#fff"></span><span class="t11 ink3">Crew</span></div><div class="t15" style="font-weight:600;margin-top:2px">2 of 4 out</div></div>
+    </div>
+  </div>
+
+  <div class="ticker glass"><span class="livedot"></span><span class="t13"><b>AdaObi</b> <span class="ink2">checked in at Quilox</span></span><span class="sep"></span><span class="t13"><b>TundeWave</b> <span class="ink2">rated Escape 94</span></span><span class="sep"></span><span class="t13"><b>ChimaVibes</b></span></div>
+
+  <div class="chips" style="margin-top:16px">
+    <span class="chip on">All</span><span class="chip"><i data-i="music"></i>Clubs</span><span class="chip"><i data-i="wine"></i>Lounges</span><span class="chip"><i data-i="speaker"></i>Raves</span><span class="chip"><i data-i="tent"></i>Festivals</span>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="t20">Hottest right now</span><span class="more">247 scouts out</span></div>
+    <div class="list glass">
+      <div class="prow"><span class="bar b-peak" style="box-shadow:0 0 12px var(--peak-f)"></span><div><div class="t15" style="font-weight:600">Detty December Block Party</div><div class="t13 ink3">Lagos Island · Packed · free in</div></div><svg data-spark="60,66,72,80,88,92,96" data-color="#FFD27A" width="64" height="26"></svg><span class="sc e-peak glow-peak">96</span></div>
+      <div class="prow"><span class="bar b-peak" style="box-shadow:0 0 12px var(--peak-f)"></span><div><div class="t15" style="font-weight:600">Escape Nightclub</div><div class="t13 ink3">Victoria Island · AdaObi here</div></div><svg data-spark="70,74,80,85,88,92,94" data-color="#FFD27A" width="64" height="26"></svg><span class="sc e-peak glow-peak">94</span></div>
+      <div class="prow"><span class="bar b-peak" style="box-shadow:0 0 12px var(--peak-f)"></span><div><div class="t15" style="font-weight:600">Quilox Nightclub</div><div class="t13 ink3">Victoria Island · Queuing</div></div><svg data-spark="72,75,79,80,84,86,87" data-color="#FFD27A" width="64" height="26"></svg><span class="sc e-peak glow-peak">87</span></div>
+      <div class="prow"><span class="bar b-lit" style="box-shadow:0 0 12px var(--lit-f)"></span><div><div class="t15" style="font-weight:600">House 70</div><div class="t13 ink3">Lekki · Free in</div></div><svg data-spark="88,86,85,84,85,83,83" data-color="#FF7A45" width="64" height="26"></svg><span class="sc e-lit">83</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="t20">Venue Battle</span><span class="more row" style="gap:6px"><i data-i="clock"></i>14:07</span></div>
+    <div class="tug glass">
+      <div class="between"><div><div class="t15" style="font-weight:600">DNA Nightclub</div><div class="epill e-lit"><span class="dot b-lit"></span>Lit 78</div></div><i data-i="swords" class="ink3" style="font-size:20px"></i><div style="text-align:right"><div class="t15" style="font-weight:600">Club Quilox</div><div class="epill e-charged"><span class="dot b-charged"></span>Charged 65</div></div></div>
+      <div class="tugbar"><div class="a" style="width:62%"></div><div class="b" style="width:38%"></div></div>
+      <div class="between"><span class="t28 e-lit glow-lit">62%</span><span class="t13 ink3">230 taps</span><span class="t28 e-charged">38%</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="spark2">
+      <div class="glass"><div class="row" style="gap:8px"><i data-i="flame" class="e-lit" style="font-size:20px"></i><span class="t11 ink3">Streak</span></div><div class="t28" style="margin-top:8px">7 nights</div><div class="t13 e-lit">1.5x clout · bonus at 14</div></div>
+      <div class="glass"><div class="row" style="gap:8px"><i data-i="coins" style="font-size:20px;color:#F5C542"></i><span class="t11 ink3">Tonight</span></div><div class="t28" style="margin-top:8px">+40</div><div class="t13 ink3">clout · 2 from Night Owl</div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="t20">City heat</span><span class="more">Full map</span></div>
+    <div class="map glass">
+      <span class="blob b-peak" style="width:110px;height:90px;left:180px;top:100px;opacity:.75"></span>
+      <span class="blob b-lit" style="width:100px;height:80px;left:270px;top:70px;opacity:.7"></span>
+      <span class="blob b-charged" style="width:80px;height:70px;left:60px;top:30px;opacity:.6"></span>
+      <span class="blob b-warming" style="width:70px;height:60px;left:150px;top:30px;opacity:.55"></span>
+      <span class="blob b-chill" style="width:70px;height:60px;left:40px;top:120px;opacity:.55"></span>
+      <span class="mlabel" style="left:198px;top:136px">VICTORIA ISLAND 82</span><span class="mlabel" style="left:290px;top:96px">LEKKI</span><span class="mlabel" style="left:70px;top:58px">IKEJA</span><span class="mlabel" style="left:160px;top:50px">IKOYI</span><span class="mlabel" style="left:44px;top:146px">SURULERE</span>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="t20">Scenes</span><span class="more">All scenes</span></div>
+    <div class="scenes">
+      <div class="scene"><img src="../img/club.jpg"><span class="acc" style="background:var(--s-club)"></span><span>Clubs · 4 hot</span></div>
+      <div class="scene"><img src="../img/lounge.jpg"><span class="acc" style="background:var(--s-lounge)"></span><span>Lounges</span></div>
+      <div class="scene"><img src="../img/rave.jpg" style="filter:grayscale(1)"><span class="acc" style="background:var(--s-rave)"></span><span>Raves</span></div>
+      <div class="scene"><img src="../img/festival.jpg"><span class="acc" style="background:var(--s-fest)"></span><span>Festivals</span></div>
+      <div class="scene"><img src="../img/concert.jpg"><span class="acc" style="background:var(--s-concert)"></span><span>Concerts</span></div>
+      <div class="scene"><img src="../img/block.jpg"><span class="acc" style="background:var(--s-block)"></span><span>Block parties</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="t20">Pulse</span><span class="t11 ink3">Sponsored</span></div>
+    <div class="glass" style="margin:0 16px;padding:16px;display:flex;gap:14px;align-items:center;border-color:rgba(255,190,59,.35);box-shadow:inset 0 0 40px rgba(255,190,59,.08)">
+      <img src="../img/confetti2.jpg" style="width:64px;height:64px;border-radius:12px;object-fit:cover">
+      <div style="flex:1"><div class="t11" style="color:var(--peak)">Supernova Pulse</div><div class="t15" style="font-weight:600">Detty December Block Party</div><div class="t13 ink3">Free entry before midnight</div></div>
+    </div>
+  </div>
+
+  <div class="sec" style="padding-bottom:120px">
+    <div class="sec-h"><span class="t20">More tonight</span></div>
+    <div class="glass" style="margin:0 16px">
+      <div class="lrow"><span class="ic"><i data-i="users"></i></span><div style="flex:1"><div class="t15" style="font-weight:600">Lagos Night Owls</div><div class="t13 ink3">2 of 4 out · Roll Deep</div></div><i data-i="right" class="ink3"></i></div>
+      <div class="lrow"><span class="ic"><i data-i="clock"></i></span><div style="flex:1"><div class="t15" style="font-weight:600">Last call</div><div class="t13 ink3">3 spots close within the hour</div></div><i data-i="down" class="ink3"></i></div>
+      <div class="lrow"><span class="ic"><i data-i="trend"></i></span><div style="flex:1"><div class="t15" style="font-weight:600">Dark horses</div><div class="t13 ink3">Contrast Bar heating up in Surulere</div></div><i data-i="down" class="ink3"></i></div>
+      <div class="lrow"><span class="ic"><i data-i="award"></i></span><div style="flex:1"><div class="t15" style="font-weight:600">Scout of the night</div><div class="t13 ink3">TundeWave · 14 readings</div></div><i data-i="down" class="ink3"></i></div>
+      <div class="lrow"><span class="ic"><i data-i="eye"></i></span><div style="flex:1"><div class="t15" style="font-weight:600">Insider feed and missed peaks</div><div class="t13 ink3">Quilox hit 87 while you were there</div></div><i data-i="down" class="ink3"></i></div>
+      <div class="lrow"><span class="ic"><i data-i="calendar"></i></span><div style="flex:1"><div class="t15" style="font-weight:600">This weekend</div><div class="t13 ink3">6 events across Lagos</div></div><i data-i="down" class="ink3"></i></div>
+    </div>
+  </div>
+  </div>
+</div>
+<script src="chrome.js"></script><script src="icons.js"></script><script src="viz.js"></script>
+</body></html>

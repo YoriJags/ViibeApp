@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="d2.css">
+<style>
+.phone { background: #0B0807; }
+.backdrop { position: absolute; left: 0; right: 0; top: 0; height: 430px; overflow: hidden; z-index: 0; }
+.backdrop img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; filter: sepia(.2) brightness(.62); }
+.backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,8,7,.2), rgba(11,8,7,.35) 45%, #0B0807 98%); }
+.top { padding: 52px 16px 0; display: flex; justify-content: space-between; }
+.id { display: flex; align-items: center; gap: 16px; padding: 150px 16px 0; }
+.glass { background: rgba(255,236,220,.05); border-color: rgba(226,166,115,.16); }
+.dial { margin: 16px 16px 0; padding: 18px; display: flex; align-items: center; gap: 18px; }
+.semi { width: 132px; height: 72px; position: relative; flex: none; }
+.booths { display: flex; gap: 6px; margin-top: 10px; }
+.booths b { width: 26px; height: 18px; border-radius: 6px; border: 1.5px solid rgba(226,166,115,.5); }
+.booths b.t { background: rgba(226,166,115,.25); border-color: transparent; }
+.rows { margin: 10px 16px 0; }
+.r { display: flex; align-items: center; gap: 12px; padding: 14px; }
+.r + .r { border-top: 1px solid rgba(226,166,115,.12); }
+.r .ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--s-lounge); background: rgba(226,166,115,.12); font-size: 17px; }
+</style></head><body>
+<!--TALL--><div class="phone" data-time="21:58">
+  <div class="backdrop tex-lounge"><img src="../img/lounge.jpg"></div>
+  <div class="content">
+  <div class="top"><span class="iconbtn"><i data-i="left"></i></span><div class="row" style="gap:8px"><span class="iconbtn"><i data-i="share"></i></span><span class="iconbtn"><i data-i="bookmark"></i></span></div></div>
+  <div class="id">
+    <div data-rings='[[78,"#FF5A1F","#FFB089"]]' data-size="104" data-stroke="8" data-glow><div><div class="t28 e-lit glow-lit">78</div><div class="epill e-lit">Lit</div></div></div>
+    <div><div class="stag" style="color:var(--s-lounge)"><i data-i="wine"></i>Lounge · Lekki</div><div class="t28" style="margin-top:4px">Red Door Lounge</div><div class="t13 ink2" style="margin-top:2px">Steady all evening · 18 here</div></div>
+  </div>
+
+  <div class="dial glass">
+    <div class="semi">
+      <svg width="132" height="72" viewBox="0 0 132 72"><path d="M10 66 A56 56 0 0 1 122 66" fill="none" stroke="rgba(226,166,115,.18)" stroke-width="10" stroke-linecap="round"/><path d="M10 66 A56 56 0 0 1 66 10" fill="none" stroke="#E2A673" stroke-width="10" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(226,166,115,.7))"/></svg>
+      <div style="position:absolute;left:0;right:0;bottom:0;text-align:center" class="t20">64 dB</div>
+    </div>
+    <div><div class="t11" style="color:var(--s-lounge)">Music volume</div><div class="t15" style="font-weight:600;margin-top:2px">Conversation level</div><div class="t13 ink3">From sound sensing, 9 phones</div></div>
+  </div>
+
+  <div class="rows glass">
+    <div class="r"><span class="ic"><i data-i="sparkles"></i></span><div style="flex:1"><div class="t13 ink3">Service</div><div class="t15" style="font-weight:600">On point</div></div><span class="t13 ink3">7 of 9 scouts</span></div>
+    <div class="r"><span class="ic"><i data-i="sofa"></i></span><div style="flex:1"><div class="t13 ink3">Seating and tables</div><div class="booths"><b class="t"></b><b class="t"></b><b></b><b class="t"></b><b></b><b class="t"></b></div></div><span class="t13 ink2">2 booths free</span></div>
+    <div class="r"><span class="ic"><i data-i="moon"></i></span><div style="flex:1"><div class="t13 ink3">Ambience</div><div class="t15" style="font-weight:600">Low light, slow jams till 11</div></div></div>
+    <div class="r"><span class="ic"><i data-i="leave"></i></span><div style="flex:1"><div class="t13 ink3">When to leave</div><div class="t15" style="font-weight:600">Stays Lit till about 1am</div></div></div>
+  </div>
+<!--BELOW:d2-->
+  </div>
+  <div class="foot"><span class="btn ghost"><i data-i="sofa"></i>Reserve</span><span class="btn primary"><i data-i="zap"></i>Rate the Viibe</span></div>
+  <div class="homeind2"></div>
+</div>
+<script src="chrome.js"></script><script src="icons.js"></script><script src="viz.js"></script>
+</body></html>

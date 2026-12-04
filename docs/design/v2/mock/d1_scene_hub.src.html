@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="d1.css">
+<style>
+.phone { background: linear-gradient(180deg, #0F3440 0px, #0A090D 420px); }
+.hero { position: relative; height: 300px; overflow: hidden; }
+.hero img { position: absolute; right: -40px; top: 70px; width: 260px; height: 260px; object-fit: cover; border-radius: var(--r2); transform: rotate(8deg); box-shadow: 0 30px 60px rgba(0,0,0,.6); }
+.hero .sc { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15,52,64,.95) 30%, rgba(15,52,64,0) 75%), linear-gradient(0deg, #0E2A33 0%, transparent 40%); }
+.top { position: absolute; top: 52px; left: 16px; right: 16px; display: flex; justify-content: space-between; z-index: 5; }
+.body { position: absolute; left: 20px; bottom: 20px; width: 240px; }
+.big { font: 700 44px/1 var(--display); letter-spacing: -1.8px; }
+.vr { display: grid; grid-template-columns: 22px 64px 1fr auto; align-items: center; gap: 12px; padding: 10px 20px; }
+.vr img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; }
+.setc { width: 200px; flex: none; padding: 14px; }
+.hollow { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--quiet); }
+</style></head><body>
+<!--TALL--><div class="phone" data-tab="home">
+  <div class="hero tex-club">
+    <img src="../img/club.jpg" class="img-club">
+    <div class="sc"></div>
+    <div class="top"><span class="iconbtn glass"><i data-i="left"></i></span><span class="iconbtn glass"><i data-i="search"></i></span></div>
+    <div class="body">
+      <div class="stag" style="color:var(--s-club)"><i data-i="music"></i>Scene</div>
+      <div class="big" style="margin-top:6px">Clubs</div>
+      <div class="t15 ink2" style="margin-top:8px">Late, dark and loud. 4 clubs are Lit or hotter right now.</div>
+    </div>
+  </div>
+  <div class="chips" style="margin-top:4px"><span class="chip on">Tonight</span><span class="chip">This weekend</span><span class="chip"><i data-i="check"></i>Certified</span><span class="chip">Free entry</span></div>
+
+  <div class="shelf" style="margin-top:24px">
+    <div class="shelf-h"><span class="t20">Hottest clubs now</span><span class="more">Map</span></div>
+    <div class="vr"><span class="num t20">1</span><img src="../img/club.jpg" class="img-club" style="object-position:30% 50%"><div><div class="t15" style="font-weight:700">Escape Nightclub</div><div class="t13 ink3">Victoria Island · Queuing</div></div><div style="text-align:right"><div class="num t20 e-peak">94</div><div class="epill e-peak">Peak</div></div></div>
+    <div class="vr"><span class="num t20">2</span><img src="../img/dj.jpg" class="img-club"><div><div class="row t15" style="font-weight:700;gap:6px">Quilox Nightclub <i data-i="check" style="color:var(--pink)"></i></div><div class="t13 ink3">Victoria Island · Smart dress</div></div><div style="text-align:right"><div class="num t20 e-peak">87</div><div class="epill e-peak">Peak</div></div></div>
+    <div class="vr"><span class="num t20">3</span><img src="../img/hands.jpg" class="img-club"><div><div class="t15" style="font-weight:700">House 70</div><div class="t13 ink3">Lekki · Free in</div></div><div style="text-align:right"><div class="num t20 e-lit">83</div><div class="epill e-lit">Lit</div></div></div>
+  </div>
+
+  <div class="shelf">
+    <div class="shelf-h"><span class="t20">Sets tonight</span><span class="more">The set, rated</span></div>
+    <div class="scroller pad">
+      <div class="setc surface"><div class="t11" style="color:var(--s-club)">Escape · till 3am</div><div class="t20" style="margin-top:6px">Amapiano all night</div><div class="t13 ink3" style="margin-top:4px">Killing it · 41 scouts</div></div>
+      <div class="setc surface"><div class="t11" style="color:var(--s-club)">Quilox · till 2am</div><div class="t20" style="margin-top:6px">Afrobeats resident</div><div class="t13 ink3" style="margin-top:4px">Killing it · 28 scouts</div></div>
+    </div>
+  </div>
+
+  <div class="shelf" style="padding-bottom:110px">
+    <div class="shelf-h"><span class="t20">Heating up</span><span class="more">Dark horses</span></div>
+    <div class="vr"><span class="num t20 ink3">·</span><img src="../img/rave2.jpg" class="img-club"><div><div class="t15" style="font-weight:700">Club Voltage</div><div class="t13 ink3">Ikeja GRA · rising fast</div></div><div style="text-align:right"><div class="num t20 e-chill">41</div><div class="epill e-chill">Chill</div></div></div>
+  </div>
+</div>
+<script src="chrome.js"></script><script src="icons.js"></script>
+</body></html>

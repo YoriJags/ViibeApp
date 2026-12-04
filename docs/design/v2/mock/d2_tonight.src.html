@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="d2.css">
+<style>
+.top { padding: 56px 16px 0; }
+.index { margin: 16px 16px 0; padding: 18px; }
+.seg { display: flex; margin: 16px 16px 0; padding: 4px; border-radius: 999px; }
+.seg span { flex: 1; text-align: center; padding: 8px 0; border-radius: 999px; font: 600 13px var(--text); color: var(--ink3); }
+.seg .on { background: rgba(255,51,102,.16); color: #fff; box-shadow: 0 0 14px rgba(255,51,102,.3); }
+.intel { margin: 12px 16px 0; padding: 16px; display: flex; gap: 14px; align-items: center; }
+.list .prow { grid-template-columns: 22px 1fr 60px 46px; }
+.list .prow + .prow { border-top: 1px solid var(--line); }
+.chg { font: 600 13px var(--text); text-align: right; }
+.legend { display: flex; justify-content: space-between; padding: 0 20px; margin-top: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; font: 600 11px var(--text); color: var(--ink3); letter-spacing: .6px; text-transform: uppercase; }
+.legend b { width: 8px; height: 8px; border-radius: 50%; }
+</style></head><body>
+<!--TALL--><div class="phone" data-tab="tonight">
+  <div class="ambient"></div>
+  <div class="content">
+  <div class="top between"><span class="t28">Tonight</span><span class="row" style="gap:8px"><span class="demo-tag"><i data-i="play"></i>DEMO</span><span class="row t13" style="gap:6px;font-weight:600"><span class="livedot"></span>Live</span></span></div>
+
+  <div class="index glass">
+    <div class="between"><span class="t11 ink3">The Viibe Exchange · Lagos</span><span class="t13 ink3">10 venues</span></div>
+    <div class="row" style="gap:12px;align-items:flex-end;margin-top:6px"><span class="t56 e-peak glow-peak">90</span><span class="t15" style="color:var(--charged);font-weight:600;padding-bottom:8px">down 3.4% tonight</span></div>
+    <svg data-spark="62,70,76,84,93,96,94,91,90" data-color="#FFD27A" width="324" height="64" style="margin-top:10px"></svg>
+    <div class="between t13 ink3" style="margin-top:6px"><span>8pm</span><span>10pm</span><span>Now</span></div>
+  </div>
+
+  <div class="intel glass">
+    <span style="width:40px;height:40px;border-radius:12px;background:rgba(255,51,102,.16);display:grid;place-items:center;color:var(--pink);font-size:20px;flex:none"><i data-i="sparkles"></i></span>
+    <div style="flex:1"><div class="t11" style="color:var(--pink)">Viibe Intel</div><div class="t15" style="font-weight:600">Weekend wahala in Lagos</div><div class="t13 ink3">Block party leads with 96. 8 hot spots.</div></div><i data-i="right" class="ink3"></i>
+  </div>
+
+  <div class="seg glass"><span class="on">All</span><span>Clubs</span><span>Lounges</span><span>Events</span><span>Raves</span></div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="t20">Movers</span><span class="more">Last 30 min</span></div>
+    <div class="list glass" style="margin:0 16px">
+      <div class="prow"><span class="t15 ink3 num">1</span><div><div class="t15" style="font-weight:600">Detty December Block Party</div><div class="t13 e-peak">Peak · Lagos Island</div></div><svg data-spark="80,84,88,90,93,96" data-color="#FFD27A" width="60" height="24"></svg><div><div class="sc e-peak glow-peak">96</div><div class="chg" style="color:#7BD88F">+4</div></div></div>
+      <div class="prow"><span class="t15 ink3 num">2</span><div><div class="t15" style="font-weight:600">Escape Nightclub</div><div class="t13 e-peak">Peak · Victoria Island</div></div><svg data-spark="86,88,90,92,93,94" data-color="#FFD27A" width="60" height="24"></svg><div><div class="sc e-peak">94</div><div class="chg" style="color:#7BD88F">+2</div></div></div>
+      <div class="prow"><span class="t15 ink3 num">3</span><div><div class="t15" style="font-weight:600">Lagos Live: The Homecoming</div><div class="t13 e-peak">Peak · National Theatre</div></div><svg data-spark="91,92,90,91,91,91" data-color="#FFD27A" width="60" height="24"></svg><div><div class="sc e-peak">91</div><div class="chg ink3">0</div></div></div>
+      <div class="prow"><span class="t15 ink3 num">4</span><div><div class="t15" style="font-weight:600">Quilox Nightclub</div><div class="t13 e-peak">Peak · Victoria Island</div></div><svg data-spark="82,84,85,86,86,87" data-color="#FFD27A" width="60" height="24"></svg><div><div class="sc e-peak">87</div><div class="chg" style="color:#7BD88F">+1</div></div></div>
+      <div class="prow"><span class="t15 ink3 num">5</span><div><div class="t15" style="font-weight:600">House 70</div><div class="t13 e-lit">Lit · Lekki</div></div><svg data-spark="86,85,85,84,83,83" data-color="#FF7A45" width="60" height="24"></svg><div><div class="sc e-lit">83</div><div class="chg ink3">-2</div></div></div>
+    </div>
+    <div class="legend"><span><b class="b-peak"></b>Peak</span><span><b class="b-lit"></b>Lit</span><span><b class="b-charged"></b>Charged</span><span><b class="b-warming"></b>Warming</span><span><b class="b-chill"></b>Chill</span><span><b class="b-quiet"></b>Quiet</span></div>
+  </div>
+
+  <div class="sec" style="padding-bottom:110px">
+    <div class="sec-h"><span class="t20">Top scouts tonight</span><span class="more">Leaderboard</span></div>
+    <div class="scroller pad">
+      <div class="glass" style="width:132px;flex:none;padding:14px;text-align:center"><div data-rings='[[100,"#FFBE3B"]]' data-size="60" data-stroke="4" style="margin:0 auto"><span class="av" style="width:46px;height:46px;background:#2E6B4F;border:none;font-size:17px">T</span></div><div class="t15" style="font-weight:600;margin-top:8px">TundeWave</div><div class="t13 ink3">14 readings</div></div>
+      <div class="glass" style="width:132px;flex:none;padding:14px;text-align:center"><div data-rings='[[78,"#C9CCD6"]]' data-size="60" data-stroke="4" style="margin:0 auto"><span class="av" style="width:46px;height:46px;background:#C9452E;border:none;font-size:17px">A</span></div><div class="t15" style="font-weight:600;margin-top:8px">AdaObi</div><div class="t13 ink3">11 readings</div></div>
+      <div class="glass" style="width:132px;flex:none;padding:14px;text-align:center"><div data-rings='[[64,"#CD7F45"]]' data-size="60" data-stroke="4" style="margin:0 auto"><span class="av" style="width:46px;height:46px;background:#8A4FBF;border:none;font-size:17px">Z</span></div><div class="t15" style="font-weight:600;margin-top:8px">ZainabLagos</div><div class="t13 ink3">9 readings</div></div>
+    </div>
+  </div>
+  </div>
+</div>
+<script src="chrome.js"></script><script src="icons.js"></script><script src="viz.js"></script>
+</body></html>

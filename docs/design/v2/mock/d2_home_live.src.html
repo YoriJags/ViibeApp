@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="d2.css">
+<style>
+.ambient { --amb: rgba(122,92,200,.28); }
+.top { padding: 56px 16px 0; display: flex; justify-content: space-between; align-items: center; }
+.hero { display: flex; align-items: center; gap: 18px; padding: 18px 16px 0; }
+.leg { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.leg .k { display: flex; align-items: center; gap: 8px; }
+.sw { width: 10px; height: 10px; border-radius: 50%; }
+.dash { position: absolute; inset: 0; border-radius: 50%; border: 2px dashed rgba(154,143,179,.45); }
+.breathe { position: absolute; inset: 30px; border-radius: 50%; background: radial-gradient(circle, rgba(169,139,224,.18), transparent 70%); }
+.first { margin: 18px 16px 0; padding: 16px; display: flex; align-items: center; gap: 14px; border-color: rgba(255,51,102,.4); box-shadow: inset 0 0 30px rgba(255,51,102,.10); }
+.ev { width: 250px; flex: none; overflow: hidden; }
+.ev img { width: 100%; height: 120px; object-fit: cover; }
+.prow { grid-template-columns: 10px 1fr auto; }
+.hollow { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--quiet); }
+</style></head><body>
+<!--TALL--><div class="phone" data-tab="home" data-time="21:12">
+  <div class="ambient"></div>
+  <div class="content">
+  <div class="top">
+    <div class="row" style="gap:6px"><span class="t28">Lagos</span><i data-i="down" class="ink3" style="font-size:20px"></i></div>
+    <div class="row" style="gap:8px"><span class="iconbtn"><i data-i="search"></i></span><span class="iconbtn"><i data-i="map"></i></span></div>
+  </div>
+  <div class="hero">
+    <div data-rings='[[0.01,"#9A8FB3"],[20,"#FF3366","#FF6B35"],[0.01,"#FFFFFF"]]' data-size="188" data-stroke="14" data-gap="5">
+      <div style="position:relative;width:188px;height:188px;display:grid;place-items:center"><span class="breathe"></span>
+        <div style="position:relative"><i data-i="moon" style="font-size:28px;color:var(--chill)"></i><div class="t13" style="font-weight:600;margin-top:6px">No reading yet</div><div class="t13 ink3">Tuesday, 9:12pm</div></div></div>
+    </div>
+    <div class="leg">
+      <div><div class="k"><span class="sw" style="border:2px solid var(--quiet)"></span><span class="t11 ink3">City</span></div><div class="t15" style="font-weight:600;margin-top:2px">Waiting for the first scout</div></div>
+      <div><div class="k"><span class="sw" style="background:var(--pink);box-shadow:0 0 10px var(--pink)"></span><span class="t11 ink3">Tonight's Arc</span></div><div class="t15" style="font-weight:600;margin-top:2px">1 of 5 · Explore</div></div>
+      <div><div class="k"><span class="sw" style="background:#fff"></span><span class="t11 ink3">Crew</span></div><div class="t15" style="font-weight:600;margin-top:2px">Nobody out yet</div></div>
+    </div>
+  </div>
+
+  <div class="first glass">
+    <div style="flex:1"><div class="t11" style="color:var(--pink)">First Scout bonus</div><div class="t15" style="font-weight:600;margin-top:2px">Light up the city tonight</div><div class="t13 ink2">The first reading in Lagos earns double clout.</div></div>
+    <span class="btn primary" style="height:40px;padding:0 16px;font-size:13px">Tap in</span>
+  </div>
+
+  <div class="chips" style="margin-top:18px"><span class="chip on">All</span><span class="chip"><i data-i="music"></i>Clubs</span><span class="chip"><i data-i="wine"></i>Lounges</span><span class="chip"><i data-i="speaker"></i>Raves</span><span class="chip"><i data-i="tent"></i>Festivals</span></div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="t20">On this week</span><span class="more">All events</span></div>
+    <div class="scroller pad">
+      <div class="ev glass"><img src="../img/concert.jpg"><div style="padding:12px 14px"><div class="row" style="gap:6px"><span class="badge-official">Official</span><span class="t13 ink3">Sat 29 · National Theatre</span></div><div class="t15" style="font-weight:600;margin-top:6px">Lagos Live: The Homecoming</div></div></div>
+      <div class="ev glass"><img src="../img/rave.jpg" style="filter:grayscale(1) contrast(1.3)"><div style="padding:12px 14px"><div class="row" style="gap:6px"><span class="badge-community">Community listing</span></div><div class="t15" style="font-weight:600;margin-top:6px">Night Shift Warehouse</div></div></div>
+    </div>
+  </div>
+
+  <div class="sec" style="padding-bottom:110px">
+    <div class="sec-h"><span class="t20">Usually first to fill</span><span class="more">Past Tuesdays</span></div>
+    <div class="glass" style="margin:0 16px">
+      <div class="prow"><span class="hollow"></span><div><div class="t15" style="font-weight:600">Quilox Nightclub</div><div class="t13 ink3">Victoria Island · busy from 11pm</div></div><span class="t13 ink3">No reading</span></div>
+    </div>
+  </div>
+  </div>
+</div>
+<script src="chrome.js"></script><script src="icons.js"></script><script src="viz.js"></script>
+</body></html>

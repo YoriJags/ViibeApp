@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="d1.css">
+<style>
+.bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: saturate(1.1) brightness(.75); }
+.sc { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,9,13,.35) 0%, rgba(10,9,13,.1) 30%, rgba(10,9,13,.85) 58%, #0A090D 78%); }
+.content { position: absolute; left: 20px; right: 20px; bottom: 34px; }
+.wm { font: 700 44px/1 var(--display); letter-spacing: 8px; text-shadow: 0 0 28px rgba(255,51,102,.9), 0 0 2px #fff; }
+.card { border-radius: var(--r2); padding: 20px; }
+.live { background: var(--brand-grad); }
+.demo { background: rgba(255,255,255,.06); border: 1px solid rgba(245,197,66,.4); backdrop-filter: blur(16px); }
+.pulse { width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgba(255,255,255,.25); }
+</style></head><body>
+<div class="phone" data-time="21:04">
+  <img src="../img/hands.jpg" class="bgimg">
+  <div class="sc"></div>
+  <div class="content">
+    <div class="wm">VIIBE</div>
+    <div class="t28" style="margin-top:20px">How do you want<br>to see Lagos?</div>
+    <div class="t15 ink2" style="margin-top:8px">Where is alive right now, is it worth going, and when to leave.</div>
+
+    <div class="card live" style="margin-top:28px">
+      <div class="between"><div class="row" style="gap:10px"><span class="pulse"></span><span class="t20">See Lagos live</span></div><i data-i="arrow" style="font-size:20px"></i></div>
+      <div class="t15" style="margin-top:8px;color:rgba(255,255,255,.92)">Real readings from people inside venues right now. A quiet night looks quiet.</div>
+    </div>
+    <div class="card demo" style="margin-top:12px">
+      <div class="between"><div class="row" style="gap:10px;color:#F5C542"><i data-i="play" style="font-size:18px"></i><span class="t20">Take the demo tour</span></div><i data-i="arrow" style="font-size:20px;color:#F5C542"></i></div>
+      <div class="t15 ink2" style="margin-top:8px">A full night in Lagos the way VIIBE works when the whole city is reading. Sample data.</div>
+    </div>
+    <div class="t13 ink3" style="text-align:center;margin-top:20px">You can switch any time from your Profile.</div>
+  </div>
+</div>
+<script src="chrome.js"></script><script src="icons.js"></script>
+</body></html>

@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="d2.css">
+<style>
+.backdrop { position: absolute; left: 0; right: 0; top: 0; height: 520px; overflow: hidden; z-index: 0; }
+.backdrop img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.15) saturate(1.2) brightness(.6); }
+.backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,6,11,.3), rgba(7,6,11,.55) 50%, #07060B 96%), radial-gradient(60% 40% at 50% 55%, rgba(255,190,59,.25), transparent 70%); }
+.top { padding: 52px 16px 0; display: flex; justify-content: space-between; }
+.id { text-align: center; padding: 18px 16px 0; }
+.gauge { display: flex; justify-content: center; margin-top: 16px; }
+.livechips { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+.lc { height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(0,0,0,.35); border: 1px solid var(--line); display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--text); backdrop-filter: blur(10px); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+.tile { padding: 14px; }
+.tile .k { display: flex; align-items: center; gap: 6px; color: var(--s-club); }
+.steps { display: flex; gap: 4px; margin-top: 10px; }
+.steps b { flex: 1; height: 6px; border-radius: 3px; background: rgba(143,233,255,.15); }
+.steps b.on { background: var(--s-club); box-shadow: 0 0 10px rgba(143,233,255,.7); }
+.set { margin: 18px 16px 0; padding: 14px; display: flex; gap: 14px; align-items: center; }
+</style></head><body>
+<!--TALL--><div class="phone">
+  <div class="backdrop tex-club"><img src="../img/club.jpg"></div>
+  <div class="content">
+  <div class="top"><span class="iconbtn"><i data-i="left"></i></span><div class="row" style="gap:8px"><span class="iconbtn"><i data-i="share"></i></span><span class="iconbtn"><i data-i="bookmark"></i></span><span class="iconbtn"><i data-i="bell"></i></span></div></div>
+  <div class="id">
+    <div class="row" style="gap:8px;justify-content:center"><span class="stag" style="color:var(--s-club)"><i data-i="music"></i>Club · Victoria Island</span></div>
+    <div class="t28" style="margin-top:8px">Quilox Nightclub</div>
+    <div class="row" style="justify-content:center;margin-top:8px"><span class="badge-cert"><i data-i="check"></i>VIIBE Certified</span></div>
+  </div>
+  <div class="gauge">
+    <div data-rings='[[87,"#FFBE3B","#FFE3A3"]]' data-size="176" data-stroke="12" data-glow>
+      <div><div class="t56 e-peak glow-peak">87</div><div class="epill e-peak" style="margin-top:4px"><i data-i="trend"></i>Peak · rising</div></div>
+    </div>
+  </div>
+  <div class="livechips"><span class="lc"><span class="livedot"></span>32 here now</span><span class="lc"><i data-i="users"></i>AdaObi is in</span><span class="lc">Packed</span></div>
+
+  <div class="set glass">
+    <img src="../img/dj.jpg" style="width:56px;height:56px;border-radius:12px;object-fit:cover">
+    <div style="flex:1"><div class="t11" style="color:var(--s-club)">The set · resident till 2am</div><div class="t15" style="font-weight:600;margin-top:2px">Afrobeats into amapiano</div>
+      <div class="steps"><b class="on"></b><b class="on"></b><b class="on"></b></div><div class="between t13 ink3" style="margin-top:4px"><span>Mellow</span><span>Building</span><span style="color:#fff">Killing it</span></div></div>
+  </div>
+
+  <div class="tiles" style="margin-top:10px">
+    <div class="tile glass"><div class="k t11"><i data-i="door"></i>Door</div><div class="t20" style="margin-top:8px">Queuing</div><div class="t13 ink3">About 15 min</div></div>
+    <div class="tile glass"><div class="k t11"><i data-i="leave"></i>Leave</div><div class="t20" style="margin-top:8px">After 2:30am</div><div class="t13 ink3">Peak holds</div></div>
+    <div class="tile glass"><div class="k t11"><i data-i="shirt"></i>Dress</div><div class="t20" style="margin-top:8px">Smart</div><div class="t13 ink3">No shorts or slides</div></div>
+    <div class="tile glass"><div class="k t11"><i data-i="sofa"></i>Tables</div><div class="t20" style="margin-top:8px">3 left</div><div class="t13 ink3">From ₦250,000</div></div>
+  </div>
+<!--BELOW:d2-->
+  </div>
+  <div class="foot"><span class="btn ghost"><i data-i="pin"></i>Check in</span><span class="btn primary"><i data-i="zap"></i>Rate the Viibe</span></div>
+  <div class="homeind2"></div>
+</div>
+<script src="chrome.js"></script><script src="icons.js"></script><script src="viz.js"></script>
+</body></html>

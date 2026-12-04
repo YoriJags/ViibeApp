@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="d1.css">
+<style>
+.intel { margin: 20px 20px 0; height: 228px; }
+.chart { padding: 0 20px; }
+.cr { display: grid; grid-template-columns: 28px 52px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; }
+.cr img { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; }
+.up { color: #7BD88F; font: 600 13px var(--text); display: inline-flex; align-items: center; gap: 2px; }
+.down { color: var(--ink3); font: 600 13px var(--text); display: inline-flex; align-items: center; gap: 2px; }
+.legend { display: flex; gap: 14px; padding: 0 20px; margin-top: 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; font: 600 11px var(--text); color: var(--ink3); letter-spacing: .6px; text-transform: uppercase; }
+.legend b { width: 8px; height: 8px; border-radius: 50%; }
+.seg { display: flex; margin: 24px 20px 0; background: var(--s1); border-radius: 999px; padding: 4px; }
+.seg span { flex: 1; text-align: center; padding: 8px 0; border-radius: 999px; font: 600 13px var(--text); color: var(--ink3); }
+.seg .on { background: var(--s3); color: #fff; }
+</style></head><body>
+<!--TALL--><div class="phone" data-tab="tonight">
+  <div class="ph">
+    <div class="between"><span class="eyebrow t11 ink2"><span class="livedot"></span>Lagos · updated 2 min ago</span><span class="demo-tag"><i data-i="play"></i>DEMO</span></div>
+    <div class="t44" style="margin-top:10px">Tonight</div>
+  </div>
+
+  <div class="icard intel"><img src="../img/confetti.jpg" class="img-block"><div class="scrim" style="background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.88))"></div>
+    <div style="position:absolute;left:18px;right:18px;top:16px" class="between"><span class="t11" style="color:var(--pink)">Viibe Intel</span><span class="row" style="gap:4px"><b style="width:16px;height:4px;border-radius:2px;background:#fff"></b><b style="width:4px;height:4px;border-radius:2px;background:rgba(255,255,255,.4)"></b><b style="width:4px;height:4px;border-radius:2px;background:rgba(255,255,255,.4)"></b></span></div>
+    <div class="cap" style="left:18px;right:18px;bottom:16px">
+      <div class="t28">Weekend wahala in Lagos</div>
+      <div class="t13 ink2" style="margin-top:6px">Detty December Block Party leads with 96. Ten venues are live and eight are hot.</div>
+      <div class="row" style="gap:16px;margin-top:12px"><span class="t13"><b class="num" style="font-size:15px">10</b> <span class="ink3">active</span></span><span class="t13"><b class="num" style="font-size:15px">8</b> <span class="ink3">hot spots</span></span><span class="t13"><b class="num" style="font-size:15px">80</b> <span class="ink3">avg Viibe</span></span></div>
+    </div></div>
+
+  <div class="seg"><span class="on">All</span><span>Clubs</span><span>Lounges</span><span>Events</span><span>Raves</span></div>
+
+  <div class="shelf" style="margin-top:24px">
+    <div class="shelf-h"><span class="t20">The Viibe Exchange</span><span class="more">Lagos 90 · down 3.4%</span></div>
+    <div class="chart">
+      <div class="cr"><span class="num t20">1</span><img src="../img/confetti2.jpg" class="img-block"><div><div class="t15" style="font-weight:700">Detty December Block Party</div><div class="t13 ink3">Lagos Island · Block party</div></div><div style="text-align:right"><div class="num t20 e-peak">96</div><span class="up"><i data-i="up"></i>4</span></div></div>
+      <div class="cr"><span class="num t20">2</span><img src="../img/club.jpg" class="img-club"><div><div class="t15" style="font-weight:700">Escape Nightclub</div><div class="t13 ink3">Victoria Island · Club</div></div><div style="text-align:right"><div class="num t20 e-peak">94</div><span class="up"><i data-i="up"></i>2</span></div></div>
+      <div class="cr"><span class="num t20">3</span><img src="../img/stage.jpg" class="img-concert"><div><div class="t15" style="font-weight:700">Lagos Live: The Homecoming</div><div class="t13 ink3">National Theatre · Concert</div></div><div style="text-align:right"><div class="num t20 e-peak">91</div><span class="down">0</span></div></div>
+      <div class="cr"><span class="num t20">4</span><img src="../img/dj.jpg" class="img-club"><div><div class="t15" style="font-weight:700">Quilox Nightclub</div><div class="t13 ink3">Victoria Island · Club</div></div><div style="text-align:right"><div class="num t20 e-peak">87</div><span class="up"><i data-i="up"></i>1</span></div></div>
+      <div class="cr"><span class="num t20">5</span><img src="../img/hands.jpg" class="img-club"><div><div class="t15" style="font-weight:700">House 70</div><div class="t13 ink3">Lekki · Club</div></div><div style="text-align:right"><div class="num t20 e-lit">83</div><span class="down"><i data-i="down"></i>2</span></div></div>
+    </div>
+    <div class="legend"><span><b class="b-peak"></b>Peak</span><span><b class="b-lit"></b>Lit</span><span><b class="b-charged"></b>Charged</span><span><b class="b-warming"></b>Warming</span><span><b class="b-chill"></b>Chill</span></div>
+  </div>
+
+  <div class="shelf" style="padding-bottom:110px">
+    <div class="shelf-h"><span class="t20">Top scouts tonight</span><span class="more">Leaderboard</span></div>
+    <div class="scroller pad">
+      <div class="surface" style="width:140px;flex:none;padding:16px;text-align:center"><div class="av" style="width:56px;height:56px;margin:0 auto;font-size:20px;background:#2E6B4F;border:none">T</div><div class="t15" style="font-weight:700;margin-top:10px">TundeWave</div><div class="t13 ink3">14 readings</div></div>
+      <div class="surface" style="width:140px;flex:none;padding:16px;text-align:center"><div class="av" style="width:56px;height:56px;margin:0 auto;font-size:20px;background:#C9452E;border:none">A</div><div class="t15" style="font-weight:700;margin-top:10px">AdaObi</div><div class="t13 ink3">11 readings</div></div>
+      <div class="surface" style="width:140px;flex:none;padding:16px;text-align:center"><div class="av" style="width:56px;height:56px;margin:0 auto;font-size:20px;background:#8A4FBF;border:none">Z</div><div class="t15" style="font-weight:700;margin-top:10px">ZainabLagos</div><div class="t13 ink3">9 readings</div></div>
+    </div>
+  </div>
+</div>
+<script src="chrome.js"></script><script src="icons.js"></script>
+</body></html>
