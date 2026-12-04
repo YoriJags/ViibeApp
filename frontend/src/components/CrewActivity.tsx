@@ -1,7 +1,7 @@
 /**
- * CrewActivity — Compact "Crew" activity card.
- * Shows crew members with their check-in status in a premium glass card.
- * Staggered member row entrance for visual polish.
+ * CrewActivity: who in the crew is out tonight, and where (G8, Editorial Night).
+ * The one bold thing on the Crew tab. Members who are out lead with a green dot
+ * and the venue name. Tapping the card scrolls to the crew radar.
  */
 import React, { useEffect, useRef } from 'react';
 import {
@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AvatarDisplay from './AvatarDisplay';
+import { ed, edType, edRadius } from '../theme/editorial';
 
 interface CrewMember {
   user_id: string;
@@ -33,118 +34,58 @@ interface CrewActivityProps {
   onPress: () => void;
 }
 
-function MemberRow({ member, index }: { member: CrewMember; index: number }) {
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(-12)).current;
-
-  useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 300,
-        delay: index * 80,
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 300,
-        delay: index * 80,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, []);
-
+function MemberRow({ member }: { member: CrewMember }) {
   return (
-    <Animated.View
-      style={[
-        s.memberRow,
-        { opacity: fadeAnim, transform: [{ translateX: slideAnim }] },
-      ]}
-    >
+    <View style={s.memberRow}>
       <AvatarDisplay
         config={member.avatar_config || null}
         username={member.username}
-        size={28}
+        size={32}
         showBorder={member.checked_in}
-        borderColor="#00E676"
+        borderColor={ed.success}
       />
-      <Text
-        style={[s.memberName, !member.checked_in && s.memberOffline]}
-        numberOfLines={1}
-      >
+      <Text style={[s.memberName, !member.checked_in && { color: ed.inkFaint }]} numberOfLines={1}>
         {member.username}
       </Text>
-      <Text
-        style={[
-          s.memberStatus,
-          member.checked_in ? s.statusActive : s.statusOffline,
-        ]}
-        numberOfLines={1}
-      >
-        {member.checked_in ? `📍 ${member.venue_name}` : '💤 Offline'}
-      </Text>
-    </Animated.View>
+      {member.checked_in ? (
+        <View style={s.statusRow}>
+          <View style={s.liveDot} />
+          <Text style={s.statusActive} numberOfLines={1}>{member.venue_name}</Text>
+        </View>
+      ) : (
+        <Text style={s.statusOffline}>Not out yet</Text>
+      )}
+    </View>
   );
 }
 
 export default function CrewActivity({ crewName, members, onPress }: CrewActivityProps) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(15)).current;
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 400,
-        delay: 100,
-        useNativeDriver: true,
-      }),
-      Animated.spring(slideAnim, {
-        toValue: 0,
-        tension: 50,
-        friction: 8,
-        useNativeDriver: true,
-      }),
-    ]).start();
+    Animated.timing(fadeAnim, { toValue: 1, duration: 300, useNativeDriver: true }).start();
   }, []);
 
+  // Who is out first, then everyone else.
+  const sorted = [...members].sort((a, b) => Number(!!b.checked_in) - Number(!!a.checked_in));
   const activeCount = members.filter((m) => m.checked_in).length;
 
   return (
-    <Animated.View
-      style={[
-        s.container,
-        { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
-      ]}
-    >
-      <TouchableOpacity style={s.card} onPress={onPress} activeOpacity={0.85}>
-        {/* Header */}
+    <Animated.View style={[s.container, { opacity: fadeAnim }]}>
+      {/* haptic: none (scrolls to the radar) */}
+      <TouchableOpacity style={s.card} onPress={onPress} activeOpacity={0.85}
+        accessibilityRole="button" accessibilityLabel={`${activeCount} of ${members.length} out tonight. Show on the crew radar`}>
         <View style={s.header}>
-          <View>
-            <Text style={s.brandLabel}>VIIBE CREW</Text>
-            <Text style={s.crewName} numberOfLines={1}>
-              {crewName}
-            </Text>
-          </View>
-          <Ionicons name="chevron-forward" size={16} color="#555" />
+          <Text style={s.count}>
+            {activeCount}<Text style={s.countOf}> of {members.length} out tonight</Text>
+          </Text>
+          <Ionicons name="chevron-forward" size={18} color={ed.inkFaint} />
         </View>
 
-        {/* Member list */}
         <View style={s.memberList}>
-          {members.slice(0, 4).map((member, index) => (
-            <MemberRow key={member.user_id} member={member} index={index} />
+          {sorted.slice(0, 4).map((member) => (
+            <MemberRow key={member.user_id} member={member} />
           ))}
-        </View>
-
-        {/* Footer */}
-        <View style={s.footer}>
-          <View style={s.separator} />
-          <View style={s.footerRow}>
-            <Text style={s.footerText}>
-              <Text style={s.footerActive}>{activeCount}</Text>
-              <Text style={s.footerMuted}>/{members.length} out tonight</Text>
-            </Text>
-          </View>
         </View>
       </TouchableOpacity>
     </Animated.View>
@@ -152,83 +93,22 @@ export default function CrewActivity({ crewName, members, onPress }: CrewActivit
 }
 
 const s = StyleSheet.create({
-  container: {
-    marginBottom: 12,
-  },
+  container: { marginTop: 8 },
   card: {
-    backgroundColor: 'rgba(20, 20, 35, 0.85)',
-    borderRadius: 16,
+    backgroundColor: ed.surface,
+    borderRadius: edRadius.md,
     borderWidth: 1,
-    borderColor: 'rgba(255, 51, 102, 0.12)',
-    padding: 14,
+    borderColor: ed.line,
+    padding: 16,
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  brandLabel: {
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 2,
-    color: '#FF3366',
-    marginBottom: 2,
-  },
-  crewName: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFF',
-  },
-  memberList: {
-    gap: 2,
-  },
-  memberRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 6,
-    gap: 10,
-  },
-  memberName: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#FFF',
-    flex: 1,
-  },
-  memberOffline: {
-    opacity: 0.5,
-  },
-  memberStatus: {
-    fontSize: 12,
-    maxWidth: 160,
-  },
-  statusActive: {
-    color: '#00E676',
-    fontWeight: '500',
-  },
-  statusOffline: {
-    color: '#8A8A99',
-  },
-  footer: {
-    marginTop: 6,
-  },
-  separator: {
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    marginBottom: 8,
-  },
-  footerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  footerText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  footerActive: {
-    color: '#00E676',
-  },
-  footerMuted: {
-    color: '#888',
-  },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+  count: { ...edType.headline },
+  countOf: { fontSize: 15, fontWeight: '500', color: ed.inkSoft },
+  memberList: { gap: 2 },
+  memberRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 7, gap: 12 },
+  memberName: { fontSize: 15, fontWeight: '600', color: ed.ink, flex: 1 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: 170 },
+  liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: ed.success },
+  statusActive: { fontSize: 13, fontWeight: '600', color: ed.ink, flexShrink: 1 },
+  statusOffline: { fontSize: 13, color: ed.inkFaint },
 });

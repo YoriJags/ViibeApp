@@ -1,11 +1,15 @@
 /**
- * OnboardingFlow — Fastest path to the reactor.
+ * OnboardingFlow: fastest path to the reactor (G8, Editorial Night).
  *
- * 2 info slides → mode pick → call name → done.
+ * 2 info slides, then mode pick, then call name, then done.
  * Target: new user hits "Locked In" within 90 seconds of completing onboarding.
  *
- * Removed: persona picker (moved to profile settings — not needed at door).
- * Cut: 4 info slides → 2 (one concept per slide, no padding).
+ * Removed: persona picker (moved to profile settings, not needed at the door).
+ * Cut: 4 info slides to 2 (one concept per slide, no padding).
+ *
+ * Look: the headline in the hero type is the one bold thing on each slide.
+ * Plain outline icons, no halos, glows, gradients or emoji. Buttons are 52px
+ * pills: the solid ink pill steps forward, Skip stays quiet.
  */
 import React, { useRef, useState } from 'react';
 import {
@@ -21,11 +25,10 @@ import {
   Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { publicTheme, spacing, borderRadius, typography } from '../theme/floors';
+import haptic from '../utils/haptics';
+import { ed, edType, edRadius } from '../theme/editorial';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const { colors } = publicTheme;
 
 interface OnboardingFlowProps {
   onComplete: () => void;
@@ -34,28 +37,22 @@ interface OnboardingFlowProps {
 interface OnboardingPage {
   id: string;
   icon: keyof typeof Ionicons.glyphMap;
-  iconColor: string;
   headline: string;
   body: string;
-  accent: string;
 }
 
 const pages: OnboardingPage[] = [
   {
     id: '1',
-    icon: 'map',
-    iconColor: '#FF3366',
-    headline: "Know exactly where\nto be tonight.",
+    icon: 'map-outline',
+    headline: 'Know exactly where to be tonight.',
     body: "Clubs. Restaurants. Concerts. Lounges. Anywhere people gather, there's a live energy score.\n\nVIIBE shows you what's actually happening, right now, not last week.",
-    accent: '#FF3366',
   },
   {
     id: '2',
-    icon: 'flash',
-    iconColor: '#9933FF',
-    headline: 'Tap. Feel the vibe.\nOwn the night.',
+    icon: 'flash-outline',
+    headline: 'Tap. Feel the vibe. Own the night.',
     body: "Step inside a venue and tap to power its live energy. The reactor ring responds to your rhythm, solo or with a crowd.\n\nBuild your scout rank, earn clout, and rise through the city.",
-    accent: '#9933FF',
   },
 ];
 
@@ -63,30 +60,24 @@ type UserMode = 'scout' | 'insider';
 
 const MODES: {
   key: UserMode;
-  emoji: string;
+  icon: keyof typeof Ionicons.glyphMap;
   label: string;
   subtitle: string;
   description: string;
-  gradient: [string, string];
-  accentColor: string;
 }[] = [
   {
     key: 'scout',
-    emoji: '📡',
+    icon: 'radio-outline',
     label: 'Scout',
     subtitle: 'Rate. Earn. Lead.',
     description: 'You step into venues and call the vibe. Build clout, earn multipliers, and rank among the city\'s most trusted voices.',
-    gradient: ['#FF3366', '#FF6B35'],
-    accentColor: '#FF3366',
   },
   {
     key: 'insider',
-    emoji: '🔭',
+    icon: 'telescope-outline',
     label: 'Insider',
     subtitle: 'Know before you go.',
     description: 'You consume intel. Get scene reports, arrival windows, and demand signals, so you always pick the right move.',
-    gradient: ['#9933FF', '#4169E1'],
-    accentColor: '#9933FF',
   },
 ];
 
@@ -102,6 +93,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
   const { setUserMode, updateCallName } = require('../store/vibeStore').useVibeStore.getState();
 
+  // haptic: none (navigation between slides)
   const handleNext = () => {
     if (currentIndex < pages.length - 1) {
       flatListRef.current?.scrollToIndex({ index: currentIndex + 1 });
@@ -111,178 +103,157 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     }
   };
 
+  // haptic: tap
   const handleModeConfirm = () => {
+    haptic.tap();
     const mode = selectedMode ?? 'scout';
     setUserMode(mode);
     setShowModeSelect(false);
     setShowCallName(true);
   };
 
+  // haptic: success when a name is saved
   const handleCallNameConfirm = async () => {
     const name = callNameInput.trim();
     if (name.length > 0) {
       setSavingCallName(true);
       await updateCallName(name);
       setSavingCallName(false);
+      haptic.success();
     }
     onComplete();
   };
 
   const renderPage = ({ item }: { item: OnboardingPage }) => (
     <View style={styles.page}>
-      <View style={[styles.iconContainer, { shadowColor: item.accent }]}>
-        <LinearGradient
-          colors={[item.accent + '30', item.accent + '10']}
-          style={styles.iconGradient}
-        >
-          <Ionicons name={item.icon} size={64} color={item.iconColor} />
-        </LinearGradient>
-      </View>
-      <Text style={[styles.headline, { color: item.accent }]}>{item.headline}</Text>
-      <Text style={styles.body}>{item.body}</Text>
+      <Ionicons name={item.icon} size={36} color={ed.inkSoft} />
+      <Text style={[edType.hero, { marginTop: 24 }]}>{item.headline}</Text>
+      <Text style={[edType.body, { marginTop: 16 }]}>{item.body}</Text>
     </View>
   );
 
-  // ── Call Name Screen ─────────────────────────────────────────
+  // Call name
   if (showCallName) {
+    const hasName = callNameInput.trim().length > 0;
     return (
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <View style={styles.centeredScreen}>
-          <View style={callNameStyles.iconWrap}>
-            <LinearGradient colors={['#9933FF30', '#9933FF10']} style={callNameStyles.iconGradient}>
-              <Text style={callNameStyles.iconEmoji}>✦</Text>
-            </LinearGradient>
-          </View>
-
-          <Text style={styles.screenTitle}>What do we{'\n'}call you?</Text>
-          <Text style={styles.screenSubtitle}>
+        <View style={styles.screen}>
+          <Ionicons name="person-circle-outline" size={36} color={ed.inkSoft} />
+          <Text style={[edType.hero, { marginTop: 20 }]}>What do we call you?</Text>
+          <Text style={[edType.body, { marginTop: 10 }]}>
             Your name in the scene. Shown on your passport and the surge feed.
           </Text>
 
-          <View style={callNameStyles.inputWrap}>
+          <View style={styles.inputWrap}>
             <TextInput
-              style={callNameStyles.input}
+              style={styles.input}
               placeholder="e.g. The Don, Yori, King Push"
-              placeholderTextColor="#444"
+              placeholderTextColor={ed.inkFaint}
               value={callNameInput}
               onChangeText={t => setCallNameInput(t.slice(0, 30))}
               autoFocus
               returnKeyType="done"
               onSubmitEditing={handleCallNameConfirm}
-              selectionColor="#9933FF"
+              selectionColor={ed.ink}
+              accessibilityLabel="Your name in the scene, up to 30 characters"
             />
             {callNameInput.length > 0 && (
-              <Text style={callNameStyles.charCount}>{callNameInput.length}/30</Text>
+              <Text style={styles.charCount}>{callNameInput.length}/30</Text>
             )}
           </View>
 
+          <View style={{ flex: 1 }} />
+
           <TouchableOpacity
             onPress={handleCallNameConfirm}
-            activeOpacity={0.8}
-            style={{ width: '100%' }}
+            activeOpacity={0.85}
+            style={hasName ? styles.primary : styles.quiet}
             disabled={savingCallName}
+            accessibilityRole="button"
+            accessibilityLabel={hasName ? `Enter as ${callNameInput.trim()}` : 'Skip for now'}
           >
-            <LinearGradient
-              colors={callNameInput.trim().length > 0 ? ['#9933FF', '#4169E1'] : ['#222', '#333']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.ctaButton}
-            >
-              <Text style={styles.ctaText}>
-                {savingCallName ? 'Saving...' : callNameInput.trim().length > 0 ? `Enter as ${callNameInput.trim()}` : 'Skip for now'}
-              </Text>
-              {!savingCallName && <Text style={{ fontSize: 18 }}>✦</Text>}
-            </LinearGradient>
+            <Text style={hasName ? styles.primaryText : styles.quietText} numberOfLines={1}>
+              {savingCallName ? 'Saving' : hasName ? `Enter as ${callNameInput.trim()}` : 'Skip for now'}
+            </Text>
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
     );
   }
 
-  // ── Mode Picker Screen ───────────────────────────────────────
+  // Mode picker
   if (showModeSelect) {
+    const chosen = MODES.find(m => m.key === selectedMode);
     return (
       <View style={styles.container}>
-        <View style={styles.centeredScreen}>
-          <Text style={styles.screenTitle}>How do you{'\n'}roll tonight?</Text>
-          <Text style={styles.screenSubtitle}>This shapes your home experience. Switch anytime.</Text>
+        <View style={styles.screen}>
+          <Text style={edType.hero}>How do you roll tonight?</Text>
+          <Text style={[edType.body, { marginTop: 10 }]}>This shapes your home screen. Switch any time.</Text>
 
-          <View style={{ width: '100%', gap: 14, marginBottom: 8, flex: 1, justifyContent: 'center' }}>
+          <View style={{ gap: 12, marginTop: 28 }}>
             {MODES.map((m) => {
               const isSelected = selectedMode === m.key;
               return (
+                // haptic: select
                 <TouchableOpacity
                   key={m.key}
-                  style={[modeStyles.card, isSelected && { borderColor: m.accentColor }]}
-                  onPress={() => setSelectedMode(m.key)}
-                  activeOpacity={0.8}
+                  style={[styles.modeCard, isSelected && styles.modeCardOn]}
+                  onPress={() => { haptic.select(); setSelectedMode(m.key); }}
+                  activeOpacity={0.85}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: isSelected }}
+                  accessibilityLabel={`${m.label}. ${m.subtitle} ${m.description}`}
                 >
-                  {isSelected ? (
-                    <LinearGradient
-                      colors={m.gradient}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
-                      style={modeStyles.cardInner}
-                    >
-                      <Text style={modeStyles.modeEmoji}>{m.emoji}</Text>
-                      <View style={{ flex: 1 }}>
-                        <View style={modeStyles.labelRow}>
-                          <Text style={modeStyles.modeLabel}>{m.label}</Text>
-                          <Text style={modeStyles.modeSub}>{m.subtitle}</Text>
-                        </View>
-                        <Text style={modeStyles.modeDesc}>{m.description}</Text>
-                      </View>
-                    </LinearGradient>
-                  ) : (
-                    <View style={[modeStyles.cardInner, modeStyles.cardInnerUnselected]}>
-                      <Text style={modeStyles.modeEmoji}>{m.emoji}</Text>
-                      <View style={{ flex: 1 }}>
-                        <View style={modeStyles.labelRow}>
-                          <Text style={[modeStyles.modeLabel, { color: '#CCC' }]}>{m.label}</Text>
-                          <Text style={modeStyles.modeSub}>{m.subtitle}</Text>
-                        </View>
-                        <Text style={modeStyles.modeDesc}>{m.description}</Text>
-                      </View>
+                  <View style={[styles.modeIcon, isSelected && { backgroundColor: ed.ink }]}>
+                    <Ionicons name={m.icon} size={22} color={isSelected ? ed.bg : ed.inkSoft} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <View style={styles.labelRow}>
+                      <Text style={edType.title}>{m.label}</Text>
+                      <Text style={styles.modeSub}>{m.subtitle}</Text>
                     </View>
-                  )}
+                    <Text style={[edType.caption, { marginTop: 4, lineHeight: 18 }]}>{m.description}</Text>
+                  </View>
+                  <Ionicons
+                    name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
+                    size={22}
+                    color={isSelected ? ed.ink : ed.inkFaint}
+                  />
                 </TouchableOpacity>
               );
             })}
           </View>
 
+          <View style={{ flex: 1 }} />
+
           <TouchableOpacity
             onPress={handleModeConfirm}
-            activeOpacity={0.8}
-            style={{ width: '100%' }}
+            activeOpacity={0.85}
+            style={chosen ? styles.primary : styles.quiet}
+            accessibilityRole="button"
+            accessibilityLabel={chosen ? `Enter as ${chosen.label}` : 'Skip for now'}
           >
-            <LinearGradient
-              colors={selectedMode
-                ? (MODES.find(m => m.key === selectedMode)?.gradient ?? ['#FF3366', '#FF6B35'])
-                : ['#222', '#333']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.ctaButton}
-            >
-              <Text style={styles.ctaText}>
-                {selectedMode ? `Enter as ${MODES.find(m => m.key === selectedMode)?.label}` : 'Skip for now'}
-              </Text>
-              <Ionicons name="arrow-forward" size={20} color="#FFF" />
-            </LinearGradient>
+            <Text style={chosen ? styles.primaryText : styles.quietText}>
+              {chosen ? `Enter as ${chosen.label}` : 'Skip for now'}
+            </Text>
+            {chosen && <Ionicons name="arrow-forward" size={20} color={ed.bg} />}
           </TouchableOpacity>
         </View>
       </View>
     );
   }
 
-  // ── Info Slides ──────────────────────────────────────────────
+  // Info slides
   const isLastPage = currentIndex === pages.length - 1;
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.skipButton} onPress={() => setShowModeSelect(true)}>
+      {/* haptic: none (navigation) */}
+      <TouchableOpacity style={styles.skipButton} onPress={() => setShowModeSelect(true)}
+        accessibilityRole="button" accessibilityLabel="Skip the intro">
         <Text style={styles.skipText}>Skip</Text>
       </TouchableOpacity>
 
@@ -321,251 +292,66 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             return (
               <Animated.View
                 key={page.id}
-                style={[styles.dot, { width: dotWidth, opacity: dotOpacity, backgroundColor: pages[currentIndex].accent }]}
+                style={[styles.dot, { width: dotWidth, opacity: dotOpacity }]}
               />
             );
           })}
         </View>
 
-        {isLastPage ? (
-          <TouchableOpacity onPress={handleNext} activeOpacity={0.8}>
-            <LinearGradient
-              colors={['#9933FF', '#4169E1']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.ctaButton}
-            >
-              <Text style={styles.ctaText}>Choose your role</Text>
-              <Ionicons name="arrow-forward" size={20} color="#FFF" />
-            </LinearGradient>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity style={styles.nextButton} onPress={handleNext} activeOpacity={0.8}>
-            <Text style={styles.nextText}>Next</Text>
-            <Ionicons name="arrow-forward" size={18} color="#FFF" />
-          </TouchableOpacity>
-        )}
+        <TouchableOpacity style={isLastPage ? styles.primary : styles.quiet} onPress={handleNext} activeOpacity={0.85}
+          accessibilityRole="button" accessibilityLabel={isLastPage ? 'Choose your role' : 'Next'}>
+          <Text style={isLastPage ? styles.primaryText : styles.quietText}>{isLastPage ? 'Choose your role' : 'Next'}</Text>
+          <Ionicons name="arrow-forward" size={18} color={isLastPage ? ed.bg : ed.ink} />
+        </TouchableOpacity>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background.dark,
-  },
+  container: { flex: 1, backgroundColor: ed.bg },
   skipButton: {
-    position: 'absolute',
-    top: 60,
-    right: 24,
-    zIndex: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    position: 'absolute', top: 52, right: 12, zIndex: 10,
+    minWidth: 64, height: 44, alignItems: 'center', justifyContent: 'center',
   },
-  skipText: {
-    color: colors.text.muted,
-    fontSize: typography.fontSize.md,
-    fontWeight: typography.fontWeight.semibold,
-  },
+  skipText: { fontSize: 15, fontWeight: '600', color: ed.inkSoft },
   page: {
     width: SCREEN_WIDTH,
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 32,
-    paddingBottom: 120,
-  },
-  iconContainer: {
-    marginBottom: 40,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 30,
-    elevation: 10,
-  },
-  iconGradient: {
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  headline: {
-    fontSize: 26,
-    fontWeight: typography.fontWeight.bold,
-    textAlign: 'center',
-    marginBottom: 20,
-    lineHeight: 34,
-  },
-  body: {
-    fontSize: typography.fontSize.md,
-    color: colors.text.secondary,
-    textAlign: 'center',
-    lineHeight: 24,
-  },
-  bottomSection: {
-    position: 'absolute',
-    bottom: 50,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    paddingHorizontal: 32,
-  },
-  dotsContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 32,
-    gap: 8,
-  },
-  dot: {
-    height: 8,
-    borderRadius: 4,
-  },
-  ctaButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 48,
-    borderRadius: borderRadius.xl,
-    gap: 8,
-    width: SCREEN_WIDTH - 64,
-  },
-  ctaText: {
-    color: '#FFF',
-    fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.bold,
-  },
-  nextButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 48,
-    borderRadius: borderRadius.xl,
-    backgroundColor: colors.background.elevated,
-    borderWidth: 1,
-    borderColor: colors.border,
-    gap: 8,
-    width: SCREEN_WIDTH - 64,
-  },
-  nextText: {
-    color: '#FFF',
-    fontSize: typography.fontSize.md,
-    fontWeight: typography.fontWeight.semibold,
-  },
-  centeredScreen: {
-    flex: 1,
     paddingHorizontal: 24,
-    paddingTop: 80,
-    paddingBottom: 40,
-    alignItems: 'center',
-    gap: 12,
+    paddingBottom: 140,
   },
-  screenTitle: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: '#FFF',
-    textAlign: 'center',
-    lineHeight: 36,
-    letterSpacing: -0.5,
-  },
-  screenSubtitle: {
-    fontSize: 13,
-    color: '#888',
-    textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: 8,
-  },
-});
+  bottomSection: { position: 'absolute', bottom: 40, left: 0, right: 0, paddingHorizontal: 24 },
+  dotsContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 24, gap: 8 },
+  dot: { height: 6, borderRadius: 3, backgroundColor: ed.ink },
 
-const modeStyles = StyleSheet.create({
-  card: {
-    width: '100%',
-    borderRadius: 20,
-    overflow: 'hidden',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.08)',
+  primary: {
+    height: 52, borderRadius: edRadius.pill, backgroundColor: ed.ink,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 24,
   },
-  cardInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 20,
-    gap: 16,
+  primaryText: { fontSize: 16, fontWeight: '700', color: ed.bg },
+  quiet: {
+    height: 52, borderRadius: edRadius.pill, borderWidth: 1, borderColor: ed.lineStrong,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 24,
   },
-  cardInnerUnselected: {
-    backgroundColor: 'rgba(255,255,255,0.04)',
-  },
-  modeEmoji: { fontSize: 38 },
-  labelRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 8,
-    marginBottom: 6,
-  },
-  modeLabel: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#FFF',
-    letterSpacing: -0.3,
-  },
-  modeSub: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.65)',
-    fontWeight: '600',
-  },
-  modeDesc: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.55)',
-    lineHeight: 17,
-  },
-});
+  quietText: { fontSize: 16, fontWeight: '600', color: ed.ink },
 
-const callNameStyles = StyleSheet.create({
-  iconWrap: {
-    alignSelf: 'center',
-    marginBottom: 28,
-    shadowColor: '#9933FF',
-    shadowOpacity: 0.5,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 12,
+  screen: { flex: 1, paddingHorizontal: 24, paddingTop: 72, paddingBottom: 40 },
+
+  modeCard: {
+    flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16,
+    borderRadius: edRadius.md, borderWidth: 1, borderColor: ed.line, backgroundColor: ed.surface,
   },
-  iconGradient: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconEmoji: {
-    fontSize: 46,
-    color: '#9933FF',
-  },
-  inputWrap: {
-    width: '100%',
-    marginVertical: 24,
-    position: 'relative',
-  },
+  modeCardOn: { borderColor: ed.ink },
+  modeIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: ed.raised, alignItems: 'center', justifyContent: 'center' },
+  labelRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' },
+  modeSub: { fontSize: 13, fontWeight: '600', color: ed.inkSoft },
+
+  inputWrap: { width: '100%', marginTop: 28 },
   input: {
-    width: '100%',
-    backgroundColor: '#111118',
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: '#9933FF55',
-    paddingHorizontal: 20,
-    paddingVertical: 18,
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#FFF',
-    textAlign: 'center',
-    letterSpacing: 0.5,
+    height: 60, backgroundColor: ed.surface, borderRadius: edRadius.md, borderWidth: 1, borderColor: ed.lineStrong,
+    paddingHorizontal: 20, fontSize: 20, fontWeight: '700', color: ed.ink, textAlign: 'center',
   },
-  charCount: {
-    position: 'absolute',
-    right: 14,
-    bottom: -20,
-    fontSize: 11,
-    color: '#8A8A99',
-  },
+  charCount: { ...edType.caption, textAlign: 'right', marginTop: 6 },
 });

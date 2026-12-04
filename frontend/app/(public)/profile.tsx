@@ -11,12 +11,12 @@ import {
   Modal,
   Platform,
   Dimensions,
+  Switch,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import PutOnMapCard from '../../src/components/submit/PutOnMapCard';
 import ProfileRings from '../../src/components/ProfileRings';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useVibeStore } from '../../src/store/vibeStore';
 import VibePlusModal from '../../src/components/VibePlusModal';
@@ -33,6 +33,8 @@ import HeatLevelUp from '../../src/components/HeatLevelUp';
 import analytics, { EVENT } from '../../src/services/analytics';
 import { getZodiacSign } from '../../src/config/zodiac';
 import { DEMO_BADGES, DEMO_CREW, DEMO_STREAK } from '../../src/data/demoData';
+import { ed, edType, edRadius } from '../../src/theme/editorial';
+import haptic, { setHapticsEnabled, hapticsEnabled } from '../../src/utils/haptics';
 
 const { width: W } = Dimensions.get('window');
 
@@ -58,6 +60,9 @@ function computeBadges(user: any): Badge[] {
   ];
 }
 
+// The demo night card (src/services/afterglow.ts keeps the same id private).
+const AFTERGLOW_DEMO_ID = 'demo_venue_rave';
+
 const DEMO_DEBRIEF = {
   debrief: "You hit 3 spots tonight and kept the energy electric the whole way through, that's certified scout behaviour right there.",
   night_title: "Electric VI Run",
@@ -65,19 +70,17 @@ const DEMO_DEBRIEF = {
 };
 
 const profileCallNameStyles = StyleSheet.create({
-  row:          { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  placeholder:  { fontSize: 14, color: '#8A8A99', fontWeight: '500', fontStyle: 'italic' },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24 },
-  modalCard:    { width: '100%', backgroundColor: '#0E0E1A', borderRadius: 20, borderWidth: 1, borderColor: '#9933FF44', padding: 24, gap: 8 },
-  modalTitle:   { fontSize: 18, fontWeight: '900', color: '#FFF', letterSpacing: -0.3 },
-  modalSub:     { fontSize: 12, color: '#8A8A99', lineHeight: 17, marginBottom: 8 },
-  modalInput:   { backgroundColor: '#111118', borderRadius: 14, borderWidth: 1.5, borderColor: '#9933FF55', paddingHorizontal: 18, paddingVertical: 16, fontSize: 18, fontWeight: '700', color: '#FFF', textAlign: 'center', letterSpacing: 0.3 },
-  charCount:    { fontSize: 11, color: '#8A8A99', textAlign: 'right' },
+  modalCard:    { width: '100%', backgroundColor: ed.surface, borderRadius: edRadius.md, borderWidth: 1, borderColor: ed.line, padding: 24, gap: 8 },
+  modalTitle:   { ...edType.title },
+  modalSub:     { ...edType.caption, marginBottom: 8 },
+  modalInput:   { height: 56, backgroundColor: ed.bg, borderRadius: edRadius.md, borderWidth: 1, borderColor: ed.lineStrong, paddingHorizontal: 18, fontSize: 18, fontWeight: '700', color: ed.ink, textAlign: 'center' },
+  charCount:    { ...edType.caption, textAlign: 'right' },
   modalActions: { flexDirection: 'row', gap: 10, marginTop: 8 },
-  cancelBtn:    { flex: 1, paddingVertical: 14, borderRadius: 12, borderWidth: 1, borderColor: '#333', alignItems: 'center' },
-  cancelText:   { fontSize: 14, fontWeight: '700', color: '#8A8A99' },
-  saveBtn:      { flex: 2, paddingVertical: 14, borderRadius: 12, backgroundColor: '#9933FF', alignItems: 'center' },
-  saveText:     { fontSize: 14, fontWeight: '800', color: '#FFF', letterSpacing: 0.3 },
+  cancelBtn:    { flex: 1, height: 48, borderRadius: edRadius.pill, borderWidth: 1, borderColor: ed.lineStrong, alignItems: 'center', justifyContent: 'center' },
+  cancelText:   { fontSize: 15, fontWeight: '600', color: ed.inkSoft },
+  saveBtn:      { flex: 2, height: 48, borderRadius: edRadius.pill, backgroundColor: ed.ink, alignItems: 'center', justifyContent: 'center' },
+  saveText:     { fontSize: 15, fontWeight: '700', color: ed.bg },
 });
 
 export default function ProfileScreen() {
@@ -99,6 +102,7 @@ export default function ProfileScreen() {
   const [callNameDraft, setCallNameDraft] = useState('');
   const [savingCallName, setSavingCallName] = useState(false);
   const prevScoutStatus = useRef<string | null>(null);
+  const [hapticsOn, setHapticsOn] = useState<boolean>(hapticsEnabled());
 
   useEffect(() => {
     // Check for existing session
@@ -244,10 +248,10 @@ export default function ProfileScreen() {
 
   if ((loading || authLoading) && !user) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#FF3366" />
-          <Text style={styles.loadingText}>Loading...</Text>
+      <SafeAreaView style={p.container}>
+        <View style={p.center}>
+          <ActivityIndicator size="large" color={ed.inkSoft} />
+          <Text style={[edType.caption, { marginTop: 12 }]}>Loading</Text>
         </View>
       </SafeAreaView>
     );
@@ -256,46 +260,33 @@ export default function ProfileScreen() {
   // Welcome / Sign-in Screen
   if (!user && authMode === 'welcome') {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.welcomeContainer}>
-          <View style={styles.logoContainer}>
-            <Text style={styles.logo}>VIIBE</Text>
-          </View>
-          <Text style={styles.welcomeTitle}>Welcome to Viibe</Text>
-          <Text style={styles.welcomeSubtitle}>
-            Nigeria's live scene intelligence
-          </Text>
+      <SafeAreaView style={p.container}>
+        <View style={p.welcome}>
+          <Text style={p.wordmark}>VIIBE</Text>
+          <Text style={[edType.hero, { marginTop: 28 }]}>Welcome to Viibe</Text>
+          <Text style={[edType.body, { marginTop: 8, marginBottom: 32 }]}>Nigeria's live scene intelligence.</Text>
 
-          {/* Login with Phone */}
-          <TouchableOpacity
-            style={styles.localButton}
-            onPress={() => setAuthMode('login')}
-          >
-            <Ionicons name="log-in-outline" size={20} color="#FF3366" />
-            <Text style={styles.localButtonText}>Login with Phone</Text>
+          {/* haptic: tap */}
+          <TouchableOpacity style={p.primary} onPress={() => { haptic.tap(); setAuthMode('login'); }}
+            accessibilityRole="button" accessibilityLabel="Log in with phone">
+            <Ionicons name="log-in-outline" size={20} color={ed.bg} />
+            <Text style={p.primaryText}>Log in with phone</Text>
           </TouchableOpacity>
 
-          {/* Sign up with Phone */}
-          <TouchableOpacity
-            style={[styles.localButton, { marginTop: 12, backgroundColor: 'transparent', borderColor: '#333' }]}
-            onPress={() => setAuthMode('signup')}
-          >
-            <Ionicons name="person-add-outline" size={20} color="#888" />
-            <Text style={[styles.localButtonText, { color: '#888' }]}>Create New Account</Text>
+          <TouchableOpacity style={[p.ghost, { marginTop: 12 }]} onPress={() => setAuthMode('signup')}
+            accessibilityRole="button" accessibilityLabel="Create an account">
+            <Ionicons name="person-add-outline" size={20} color={ed.ink} />
+            <Text style={p.ghostText}>Create an account</Text>
           </TouchableOpacity>
 
-          {/* Demo Mode */}
-          <TouchableOpacity
-            style={styles.demoButton}
-            onPress={toggleDemoMode}
-          >
-            <Ionicons name="sparkles" size={16} color="#888" />
-            <Text style={styles.demoButtonText}>Try Demo Mode</Text>
+          {/* haptic: toggle */}
+          <TouchableOpacity style={p.textBtn} onPress={() => { haptic.toggle(); toggleDemoMode(); }}
+            accessibilityRole="button" accessibilityLabel="Try the demo">
+            <Ionicons name="play-circle-outline" size={18} color={ed.inkSoft} />
+            <Text style={p.textBtnText}>Try the demo</Text>
           </TouchableOpacity>
 
-          <Text style={styles.termsText}>
-            By signing in, you agree to our Terms & Privacy Policy
-          </Text>
+          <Text style={p.terms}>By signing in, you agree to our Terms and Privacy Policy.</Text>
         </View>
       </SafeAreaView>
     );
@@ -304,52 +295,35 @@ export default function ProfileScreen() {
   // Login Form
   if (authMode === 'login' && !user) {
     return (
-      <SafeAreaView style={styles.container}>
-        <ScrollView contentContainerStyle={styles.signupContainer}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => { setAuthMode('welcome'); setPhone(''); }}
-          >
-            <Ionicons name="arrow-back" size={24} color="#FFF" />
+      <SafeAreaView style={p.container}>
+        <ScrollView contentContainerStyle={p.form}>
+          <TouchableOpacity style={p.back} onPress={() => { setAuthMode('welcome'); setPhone(''); }}
+            accessibilityRole="button" accessibilityLabel="Back">
+            <Ionicons name="chevron-back" size={24} color={ed.ink} />
           </TouchableOpacity>
 
-          <Text style={styles.signupTitle}>Login</Text>
-          <Text style={styles.signupSubtitle}>
-            Enter your phone number to continue
-          </Text>
+          <Text style={edType.hero}>Log in</Text>
+          <Text style={[edType.body, { marginTop: 6, marginBottom: 28 }]}>Enter your phone number to continue.</Text>
 
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Phone Number</Text>
-            <TextInput
-              style={styles.input}
-              value={phone}
-              onChangeText={setPhone}
-              placeholder="+2341234567890"
-              placeholderTextColor="#666"
-              keyboardType="phone-pad"
-              autoFocus
-            />
-          </View>
+          <Text style={p.inputLabel}>Phone number</Text>
+          <TextInput
+            style={p.input}
+            value={phone}
+            onChangeText={setPhone}
+            placeholder="+2341234567890"
+            placeholderTextColor={ed.inkFaint}
+            keyboardType="phone-pad"
+            autoFocus
+          />
 
-          <TouchableOpacity
-            style={styles.signupButton}
-            onPress={handleLogin}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#FFF" />
-            ) : (
-              <Text style={styles.signupButtonText}>Login</Text>
-            )}
+          {/* haptic: tap; warn when the number is missing */}
+          <TouchableOpacity style={[p.primary, { marginTop: 24 }]} onPress={() => { if (!phone.trim()) haptic.warn(); else haptic.tap(); handleLogin(); }}
+            disabled={loading} accessibilityRole="button" accessibilityLabel="Log in">
+            {loading ? <ActivityIndicator color={ed.bg} /> : <Text style={p.primaryText}>Log in</Text>}
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={{ marginTop: 20, alignItems: 'center' }}
-            onPress={() => { setAuthMode('signup'); setPhone(''); }}
-          >
-            <Text style={{ color: '#888' }}>
-              Don't have an account? <Text style={{ color: '#FF3366' }}>Sign up</Text>
-            </Text>
+          <TouchableOpacity style={p.switchRow} onPress={() => { setAuthMode('signup'); setPhone(''); }} accessibilityRole="button">
+            <Text style={edType.body}>Don't have an account? <Text style={{ color: ed.ink, fontWeight: '700' }}>Sign up</Text></Text>
           </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
@@ -359,267 +333,252 @@ export default function ProfileScreen() {
   // Local Signup Form
   if (authMode === 'signup' && !user) {
     return (
-      <SafeAreaView style={styles.container}>
-        <ScrollView contentContainerStyle={styles.signupContainer}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => { setAuthMode('welcome'); setUsername(''); setPhone(''); }}
-          >
-            <Ionicons name="arrow-back" size={24} color="#FFF" />
+      <SafeAreaView style={p.container}>
+        <ScrollView contentContainerStyle={p.form}>
+          <TouchableOpacity style={p.back} onPress={() => { setAuthMode('welcome'); setUsername(''); setPhone(''); }}
+            accessibilityRole="button" accessibilityLabel="Back">
+            <Ionicons name="chevron-back" size={24} color={ed.ink} />
           </TouchableOpacity>
 
-          <Text style={styles.signupTitle}>Create Profile</Text>
-          <Text style={styles.signupSubtitle}>
-            Join Nigeria's live scene
-          </Text>
+          <Text style={edType.hero}>Create your profile</Text>
+          <Text style={[edType.body, { marginTop: 6, marginBottom: 28 }]}>Join Nigeria's live scene.</Text>
 
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Username</Text>
-            <TextInput
-              style={styles.input}
-              value={username}
-              onChangeText={setUsername}
-              placeholder="Enter username"
-              placeholderTextColor="#666"
-              autoCapitalize="none"
-            />
-          </View>
+          <Text style={p.inputLabel}>Username</Text>
+          <TextInput
+            style={p.input}
+            value={username}
+            onChangeText={setUsername}
+            placeholder="Choose a username"
+            placeholderTextColor={ed.inkFaint}
+            autoCapitalize="none"
+          />
 
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Phone Number</Text>
-            <TextInput
-              style={styles.input}
-              value={phone}
-              onChangeText={setPhone}
-              placeholder="+234..."
-              placeholderTextColor="#666"
-              keyboardType="phone-pad"
-            />
-          </View>
+          <Text style={[p.inputLabel, { marginTop: 18 }]}>Phone number</Text>
+          <TextInput
+            style={p.input}
+            value={phone}
+            onChangeText={setPhone}
+            placeholder="+234..."
+            placeholderTextColor={ed.inkFaint}
+            keyboardType="phone-pad"
+          />
 
-          <TouchableOpacity
-            style={styles.signupButton}
-            onPress={handleLocalSignup}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#FFF" />
-            ) : (
-              <Text style={styles.signupButtonText}>Create Profile</Text>
-            )}
+          {/* haptic: tap; warn when a field is missing */}
+          <TouchableOpacity style={[p.primary, { marginTop: 24 }]}
+            onPress={() => { if (!username.trim() || !phone.trim()) haptic.warn(); else haptic.tap(); handleLocalSignup(); }}
+            disabled={loading} accessibilityRole="button" accessibilityLabel="Create profile">
+            {loading ? <ActivityIndicator color={ed.bg} /> : <Text style={p.primaryText}>Create profile</Text>}
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={{ marginTop: 20, alignItems: 'center' }}
-            onPress={() => { setAuthMode('login'); setUsername(''); setPhone(''); }}
-          >
-            <Text style={{ color: '#888' }}>
-              Already have an account? <Text style={{ color: '#FF3366' }}>Login</Text>
-            </Text>
+          <TouchableOpacity style={p.switchRow} onPress={() => { setAuthMode('login'); setUsername(''); setPhone(''); }} accessibilityRole="button">
+            <Text style={edType.body}>Already have an account? <Text style={{ color: ed.ink, fontWeight: '700' }}>Log in</Text></Text>
           </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
     );
   }
 
+  const status = user?.scout_status || 'newbie';
+  const statusWord = status.charAt(0).toUpperCase() + status.slice(1);
+
   // User Profile Screen
   return (
-    <SafeAreaView style={styles.container}>
-      {/* Header — outside ScrollView so buttons always respond */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Profile</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <TouchableOpacity
-            onPress={() => setShowAfterParty(true)}
-            activeOpacity={0.7}
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          >
-            <Ionicons name="moon-outline" size={22} color="#9933FF" />
+    <SafeAreaView style={p.container}>
+      {/* Header: outside the ScrollView so the buttons always respond */}
+      <View style={p.header}>
+        <Text style={edType.kicker}>Profile</Text>
+        <View style={p.headerBtns}>
+          {/* haptic: none (opens a view) */}
+          <TouchableOpacity style={p.iconBtn} onPress={() => setShowAfterParty(true)} accessibilityRole="button" accessibilityLabel="Last night's recap">
+            <Ionicons name="moon-outline" size={22} color={ed.inkSoft} />
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => setShowPassport(true)}
-            activeOpacity={0.7}
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          >
-            <Ionicons name="id-card-outline" size={24} color="#6655FF" />
+          <TouchableOpacity style={p.iconBtn} onPress={() => setShowPassport(true)} accessibilityRole="button" accessibilityLabel="Your passport">
+            <Ionicons name="id-card-outline" size={22} color={ed.inkSoft} />
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={handleLogout}
-            activeOpacity={0.7}
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          >
-            <Ionicons name="log-out-outline" size={24} color="#FF3366" />
+          <TouchableOpacity style={p.iconBtn} onPress={handleLogout} accessibilityRole="button" accessibilityLabel="Log out">
+            <Ionicons name="log-out-outline" size={22} color={ed.inkSoft} />
           </TouchableOpacity>
         </View>
       </View>
-      <ScrollView style={styles.scrollView}>
+      <ScrollView style={p.scroll} contentContainerStyle={{ paddingBottom: 120 }}>
 
-        {/* User Card */}
-        <View style={styles.userCard}>
-          <View style={{ position: 'relative', marginBottom: 12 }}>
-            <TouchableOpacity onPress={() => setShowAvatarBuilder(true)} activeOpacity={0.8}>
-              <AvatarDisplay
-                config={avatarConfig}
-                username={user?.username || ''}
-                size={80}
-                showBorder={!!avatarConfig}
-                borderColor={avatarConfig?.bgColor}
-              />
-            </TouchableOpacity>
-            {/* Edit hint */}
-            <View style={styles.editAvatarBadge}>
-              <Ionicons name="pencil" size={9} color="#FFF" />
-            </View>
-            {/* Scout status badge */}
-            <View style={[styles.statusBadge, { backgroundColor: getStatusColor(user?.scout_status || 'newbie') }]}>
-              <Ionicons name={getStatusIcon(user?.scout_status || 'newbie') as any} size={12} color="#FFF" />
-            </View>
-          </View>
-          <TouchableOpacity
-            onPress={() => { setCallNameDraft(user?.call_name ?? ''); setShowCallNameEdit(true); }}
-            activeOpacity={0.75}
-            style={profileCallNameStyles.row}
-          >
-            <Text style={user?.call_name ? styles.userName : profileCallNameStyles.placeholder}>
-              {user?.call_name ?? 'Set your name in the scene'}
-            </Text>
-            <Ionicons name="pencil-outline" size={14} color="#555" style={{ marginLeft: 6, marginTop: 2 }} />
-          </TouchableOpacity>
-          <Text style={[styles.userEmail, { marginTop: 2 }]}>@{user?.username}</Text>
-          {user?.email && (
-            <Text style={styles.userEmail}>{user.email}</Text>
-          )}
-          <View style={styles.authBadge}>
-            <Ionicons 
-              name={user?.auth_provider === 'google' ? 'logo-google' : 'phone-portrait'} 
-              size={12} 
-              color="#888" 
+        {/* Who you are */}
+        <View style={p.userRow}>
+          <TouchableOpacity onPress={() => setShowAvatarBuilder(true)} activeOpacity={0.8}
+            accessibilityRole="button" accessibilityLabel="Edit your avatar">
+            <AvatarDisplay
+              config={avatarConfig}
+              username={user?.username || ''}
+              size={76}
+              showBorder={!!avatarConfig}
+              borderColor={avatarConfig?.bgColor}
             />
-            <Text style={styles.authText}>
-              {user?.auth_provider === 'google' ? 'Google' : 'Phone'} Account
-            </Text>
-          </View>
-          <Text style={styles.userStatus}>
-            {user?.scout_status?.toUpperCase()} SCOUT
-          </Text>
-
-          {/* Vibe+ badge or upgrade CTA */}
-          {isVibePlus() ? (
-            <View style={styles.vibePlusBadge}>
-              <Ionicons name="star" size={11} color="#FFD700" />
-              <Text style={styles.vibePlusBadgeText}>VIIBE+</Text>
+            <View style={p.editBadge}>
+              <Ionicons name="pencil" size={11} color={ed.bg} />
             </View>
-          ) : (
-            <TouchableOpacity style={styles.vibePlusUpgrade} onPress={() => setShowVibePlus(true)} activeOpacity={0.8}>
-              <Ionicons name="lock-open-outline" size={13} color="#FFD700" />
-              <Text style={styles.vibePlusUpgradeText}>✦ Upgrade to Viibe+ for ₦1,500/mo</Text>
+          </TouchableOpacity>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <TouchableOpacity
+              onPress={() => { setCallNameDraft(user?.call_name ?? ''); setShowCallNameEdit(true); }}
+              activeOpacity={0.75}
+              style={p.nameRow}
+              accessibilityRole="button"
+              accessibilityLabel="Edit your name in the scene"
+            >
+              <Text style={user?.call_name ? p.name : p.namePlaceholder} numberOfLines={2}>
+                {user?.call_name ?? 'Set your name in the scene'}
+              </Text>
+              <Ionicons name="pencil-outline" size={14} color={ed.inkFaint} />
             </TouchableOpacity>
-          )}
+            <Text style={edType.caption}>
+              @{user?.username}{user?.email ? ` · ${user.email}` : ''}
+            </Text>
+            <View style={p.markRow}>
+              <View style={p.mark}>
+                <Ionicons name={getStatusIcon(status) as any} size={12} color={status === 'elite' ? ed.gold : ed.inkSoft} />
+                <Text style={[p.markText, status === 'elite' && { color: ed.gold }]}>{statusWord} scout</Text>
+              </View>
+              <View style={p.mark}>
+                <Ionicons name={user?.auth_provider === 'google' ? 'logo-google' : 'phone-portrait-outline'} size={12} color={ed.inkFaint} />
+                <Text style={p.markText}>{user?.auth_provider === 'google' ? 'Google' : 'Phone'}</Text>
+              </View>
+              {isVibePlus() && (
+                <View style={[p.mark, { backgroundColor: ed.goldSoft }]}>
+                  <Ionicons name="star" size={11} color={ed.gold} />
+                  <Text style={[p.markText, { color: ed.gold }]}>Viibe+</Text>
+                </View>
+              )}
+            </View>
+          </View>
         </View>
 
+        {!isVibePlus() && (
+          // haptic: none (opens a sheet)
+          <TouchableOpacity style={p.upgrade} onPress={() => setShowVibePlus(true)} activeOpacity={0.8}
+            accessibilityRole="button" accessibilityLabel="Upgrade to Viibe+">
+            <Ionicons name="star-outline" size={16} color={ed.gold} />
+            <Text style={p.upgradeText}>Upgrade to Viibe+ for ₦1,500 a month</Text>
+            <Ionicons name="chevron-forward" size={16} color={ed.inkFaint} />
+          </TouchableOpacity>
+        )}
 
-        {/* Clout, level, streak, accuracy (Direction 2 rings) */}
+        {/* Clout, level, streak, accuracy (Direction 2 rings): the one bold thing */}
         <ProfileRings
           clout={user?.clout_points || 0}
           ratings={user?.total_ratings || 0}
           accuracy={user?.rating_accuracy_score || 0}
-          status={user?.scout_status || 'newbie'}
+          status={status}
           streak={isDemoMode ? DEMO_STREAK.current_streak : ((user as any)?.current_streak ?? (user as any)?.streak_days ?? 0)}
         />
 
-        {/* Tonight's Heat */}
+        {/* Tonight's heat */}
         <ScoutHeatCard isDemoMode={isDemoMode} />
 
-        {/* Vibe Tap History */}
+        {/* Viibe tap history */}
         <VibeTapCard isDemoMode={isDemoMode} />
 
-        {/* Achievements */}
+        {/* Badges */}
         <AchievementBadge badges={isDemoMode ? DEMO_BADGES : computeBadges(user)} />
+
+        {/* Your nights: the afterglow cards (SCREEN_MAP.md J3 and J7). Routes to the existing screens. */}
+        <Text style={p.sectionTitle}>Your nights</Text>
+        <View style={p.group}>
+          {/* haptic: none (navigation) */}
+          <TouchableOpacity style={p.row} onPress={() => router.push('/wrapped/year' as any)}
+            accessibilityRole="button" accessibilityLabel="Your year">
+            <Ionicons name="calendar-outline" size={20} color={ed.inkSoft} />
+            <View style={{ flex: 1 }}>
+              <Text style={edType.bodyStrong}>Your year</Text>
+              <Text style={edType.caption}>{new Date().getFullYear()} in story cards</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={ed.inkFaint} />
+          </TouchableOpacity>
+          {isDemoMode ? (
+            <TouchableOpacity style={[p.row, p.rowLine]} onPress={() => router.push({ pathname: '/wrapped/night', params: { id: AFTERGLOW_DEMO_ID } } as any)}
+              accessibilityRole="button" accessibilityLabel="Your nights: Night Shift Rave">
+              <Ionicons name="moon-outline" size={20} color={ed.inkSoft} />
+              <View style={{ flex: 1 }}>
+                <Text style={edType.bodyStrong}>Your nights</Text>
+                <Text style={edType.caption}>Latest: Night Shift Rave</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={ed.inkFaint} />
+            </TouchableOpacity>
+          ) : (
+            <View style={[p.row, p.rowLine]} accessible accessibilityLabel="Your nights. Your night card appears the morning after an event.">
+              <Ionicons name="moon-outline" size={20} color={ed.inkFaint} />
+              <View style={{ flex: 1 }}>
+                <Text style={[edType.bodyStrong, { color: ed.inkSoft }]}>Your nights</Text>
+                <Text style={edType.caption}>Your night card appears the morning after an event.</Text>
+              </View>
+            </View>
+          )}
+        </View>
 
         {/* Put it on the map: events and places, reviewed before they go live */}
         <PutOnMapCard />
 
-        {/* Night Summary card — always visible, locks behind Viibe+ */}
+        {/* Night debrief: always visible, locked behind Viibe+ */}
         {(isDemoMode || isFeatureEnabled('night_debrief')) && (
           isVibePlus() || isDemoMode ? (
             debrief ? (
-              <TouchableOpacity
-                style={styles.nightSummaryCard}
-                onPress={() => setShowNightSummary(true)}
-                activeOpacity={0.85}
-              >
-                <LinearGradient colors={['#1A0F00', '#1A0A00']} style={styles.nightSummaryInner}>
-                  <View style={styles.nightSummaryHeader}>
-                    <View style={styles.nightSummaryLeft}>
-                      <View style={styles.nightSummaryDot} />
-                      <Text style={styles.nightSummaryLabel}>NIGHT DEBRIEF</Text>
-                    </View>
-                    {debrief.night_title && (
-                      <Text style={styles.nightSummaryTitle}>{debrief.night_title}</Text>
+              // haptic: none (opens a view)
+              <TouchableOpacity style={p.card} onPress={() => setShowNightSummary(true)} activeOpacity={0.85}
+                accessibilityRole="button" accessibilityLabel="Open your night debrief">
+                <View style={p.cardHead}>
+                  <Text style={edType.kicker}>Night debrief</Text>
+                  {debrief.night_title && <Text style={p.cardTitleRight} numberOfLines={1}>{debrief.night_title}</Text>}
+                </View>
+                {debrief.stats && (
+                  <View style={p.statRow}>
+                    <Text style={p.stat}><Text style={p.statNum}>{debrief.stats.spots_visited}</Text> spots</Text>
+                    <Text style={p.stat}><Text style={p.statNum}>{debrief.stats.ratings_dropped}</Text> ratings</Text>
+                    {debrief.stats.avg_vibe_given > 0 && (
+                      <Text style={p.stat}><Text style={p.statNum}>{debrief.stats.avg_vibe_given}</Text> avg Viibe</Text>
                     )}
                   </View>
-                  {debrief.stats && (
-                    <View style={styles.nightSummaryStats}>
-                      <View style={styles.nightSummaryStat}>
-                        <Text style={styles.nightSummaryStatVal}>{debrief.stats.spots_visited}</Text>
-                        <Text style={styles.nightSummaryStatLbl}>spots</Text>
-                      </View>
-                      <View style={styles.nightSummaryStat}>
-                        <Text style={styles.nightSummaryStatVal}>{debrief.stats.ratings_dropped}</Text>
-                        <Text style={styles.nightSummaryStatLbl}>ratings</Text>
-                      </View>
-                      {debrief.stats.avg_vibe_given > 0 && (
-                        <View style={styles.nightSummaryStat}>
-                          <Text style={styles.nightSummaryStatVal}>{debrief.stats.avg_vibe_given}</Text>
-                          <Text style={styles.nightSummaryStatLbl}>avg vibe</Text>
-                        </View>
-                      )}
-                    </View>
-                  )}
-                  <View style={styles.nightSummaryFooter}>
-                    <Text style={styles.nightSummaryPreview} numberOfLines={1}>{debrief.debrief}</Text>
-                    <Ionicons name="chevron-forward" size={14} color="#FF9933" />
-                  </View>
-                </LinearGradient>
+                )}
+                <View style={p.cardFoot}>
+                  <Text style={[edType.caption, { flex: 1 }]} numberOfLines={2}>{debrief.debrief}</Text>
+                  <Ionicons name="chevron-forward" size={16} color={ed.inkFaint} />
+                </View>
               </TouchableOpacity>
             ) : null
           ) : (
-            <TouchableOpacity
-              style={styles.debriefLocked}
-              onPress={() => setShowVibePlus(true)}
-              activeOpacity={0.8}
-            >
-              <View style={styles.debriefLockedLeft}>
-                <Text style={styles.debriefLockedLabel}>NIGHT DEBRIEF</Text>
-                <Text style={styles.debriefLockedDesc}>Your recap of the night: what you hit, how the energy held up, and your scout read.</Text>
+            <TouchableOpacity style={p.card} onPress={() => setShowVibePlus(true)} activeOpacity={0.8}
+              accessibilityRole="button" accessibilityLabel="Night debrief, part of Viibe+">
+              <View style={p.cardHead}>
+                <Text style={edType.kicker}>Night debrief</Text>
+                <View style={[p.mark, { backgroundColor: ed.goldSoft }]}>
+                  <Ionicons name="lock-closed" size={11} color={ed.gold} />
+                  <Text style={[p.markText, { color: ed.gold }]}>Viibe+</Text>
+                </View>
               </View>
-              <View style={styles.debriefLockedRight}>
-                <Ionicons name="lock-closed" size={18} color="#FFD700" />
-                <Text style={styles.debriefLockedChip}>VIIBE+</Text>
-              </View>
+              <Text style={[edType.body, { marginTop: 6 }]}>Your recap of the night: what you hit, how the energy held up, and your scout read.</Text>
             </TouchableOpacity>
           )
         )}
 
         {/* Crew: one link; the crew itself lives on the Crew tab */}
         {(isDemoMode ? DEMO_CREW : crew) && (
-          <TouchableOpacity style={styles.crewLink} onPress={() => router.push('/(public)/crew' as any)} activeOpacity={0.85}>
-            <Ionicons name="people-outline" size={18} color="#C9C2D6" />
+          // haptic: none (navigation)
+          <TouchableOpacity style={[p.group, p.row, { marginTop: 12 }]} onPress={() => router.push('/(public)/crew' as any)} activeOpacity={0.85}
+            accessibilityRole="button" accessibilityLabel="Open your crew">
+            <Ionicons name="people-outline" size={20} color={ed.inkSoft} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.crewLinkTitle}>{isDemoMode ? DEMO_CREW.name : (crew as any).name}</Text>
-              <Text style={styles.crewLinkSub}>
+              <Text style={edType.bodyStrong}>{isDemoMode ? DEMO_CREW.name : (crew as any).name}</Text>
+              <Text style={edType.caption}>
                 {(() => {
                   const m: any[] = isDemoMode ? DEMO_CREW.member_details : ((crew as any).member_details || []);
                   return `${m.filter((x) => x.checked_in).length} of ${m.length} out tonight`;
                 })()}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#8F889E" />
+            <Ionicons name="chevron-forward" size={18} color={ed.inkFaint} />
           </TouchableOpacity>
         )}
 
         {/* Settings */}
-        <Text style={styles.settingsLabel}>SETTINGS</Text>
+        <Text style={p.sectionTitle}>Settings</Text>
         {/* Auto check-in: the phone notices when you walk into a venue */}
         {!isDemoMode && <AutoPresenceToggle />}
 
@@ -630,86 +589,82 @@ export default function ProfileScreen() {
           />
         )}
 
-        {/* Replay app tutorial */}
-        <TouchableOpacity
-          style={styles.replayTutorialBtn}
-          onPress={replayAppTutorial}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="book-outline" size={14} color="#3399FF" />
-          <Text style={styles.replayTutorialText}>How to Use VIIBE</Text>
-        </TouchableOpacity>
-
-        {/* Demo: trigger HeatLevelUp ceremony */}
-        {isDemoMode && (
-          <TouchableOpacity
-            style={styles.demoTriggerBtn}
-            onPress={() => setShowHeatLevelUp(true)}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="flash" size={14} color="#9933FF" />
-            <Text style={styles.demoTriggerText}>Demo: Trigger Heat Level Up</Text>
-          </TouchableOpacity>
-        )}
-
-        {/* Dashboard Access Section - Only show if user has permissions */}
-        {(user?.is_merchant || user?.is_super_admin) && (
-          <View style={styles.dashboardSection}>
-            <Text style={styles.sectionTitle}>Switch Floor</Text>
-            
-            {/* Merchant Floor - Only for merchants */}
-            {user?.is_merchant && (
-              <TouchableOpacity
-                style={styles.dashboardCard}
-                onPress={() => router.replace('/(merchant)')}
-              >
-                <View style={[styles.dashboardIcon, { backgroundColor: '#D4AF3720' }]}>
-                  <Ionicons name="storefront" size={24} color="#D4AF37" />
-                </View>
-                <View style={styles.dashboardContent}>
-                  <Text style={styles.dashboardTitle}>Merchant Floor</Text>
-                  <Text style={styles.dashboardDesc}>Business dashboard, wallet, and Pulse Drop controls</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={20} color="#666" />
-              </TouchableOpacity>
-            )}
-
-            {/* Admin Floor - Only for super admins */}
-            {user?.is_super_admin && (
-              <TouchableOpacity
-                style={styles.dashboardCard}
-                onPress={() => router.replace('/(admin)')}
-              >
-                <View style={[styles.dashboardIcon, { backgroundColor: '#4169E120' }]}>
-                  <Ionicons name="shield-checkmark" size={24} color="#4169E1" />
-                </View>
-                <View style={styles.dashboardContent}>
-                  <Text style={styles.dashboardTitle}>Admin Floor</Text>
-                  <Text style={styles.dashboardDesc}>Global treasury, venue management, system logs</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={20} color="#666" />
-              </TouchableOpacity>
-            )}
-          </View>
-        )}
-
-
-
-        {/* How levels work (the same rule the server applies) */}
-        <View style={styles.infoSection}>
-          <View style={styles.infoCard}>
-            <Ionicons name="information-circle" size={24} color="#2196F3" />
-            <View style={styles.infoContent}>
-              <Text style={styles.infoTitle}>How to level up</Text>
-              <Text style={styles.infoText}>
-                Read the rooms you are in. 10 readings make you a Regular; 20 at 70% accuracy, a Scout; 50 at 80%, Elite.
-                Accurate readings also earn more clout.
-              </Text>
+        <View style={p.group}>
+          {/* Haptics on or off (src/utils/haptics). haptic: the helper plays select when turned on */}
+          <View style={p.row}>
+            <Ionicons name="phone-portrait-outline" size={20} color={ed.inkSoft} />
+            <View style={{ flex: 1 }}>
+              <Text style={edType.bodyStrong}>Haptics</Text>
+              <Text style={edType.caption}>A light buzz when something happens</Text>
             </View>
+            <Switch
+              value={hapticsOn}
+              onValueChange={(on) => { setHapticsOn(on); setHapticsEnabled(on); }}
+              trackColor={{ false: ed.raised, true: ed.inkSoft }}
+              thumbColor={hapticsOn ? ed.ink : ed.inkFaint}
+              accessibilityLabel="Haptics"
+            />
           </View>
+
+          {/* Replay app tutorial. haptic: none (opens a view) */}
+          <TouchableOpacity style={[p.row, p.rowLine]} onPress={replayAppTutorial} activeOpacity={0.8}
+            accessibilityRole="button" accessibilityLabel="How to use VIIBE">
+            <Ionicons name="book-outline" size={20} color={ed.inkSoft} />
+            <Text style={[edType.bodyStrong, { flex: 1 }]}>How to use VIIBE</Text>
+            <Ionicons name="chevron-forward" size={18} color={ed.inkFaint} />
+          </TouchableOpacity>
+
+          {/* Demo: trigger the level-up ceremony */}
+          {isDemoMode && (
+            <TouchableOpacity style={[p.row, p.rowLine]} onPress={() => { haptic.peak(); setShowHeatLevelUp(true); }} activeOpacity={0.8}
+              accessibilityRole="button" accessibilityLabel="Preview the level-up moment">
+              <Ionicons name="sparkles-outline" size={20} color={ed.inkSoft} />
+              <Text style={[edType.bodyStrong, { flex: 1 }]}>Preview the level-up moment</Text>
+              <Ionicons name="chevron-forward" size={18} color={ed.inkFaint} />
+            </TouchableOpacity>
+          )}
         </View>
 
-        <View style={{ height: 100 }} />
+        {/* Switch floor: only for people with the permission */}
+        {(user?.is_merchant || user?.is_super_admin) && (
+          <>
+            <Text style={p.sectionTitle}>Switch floor</Text>
+            <View style={p.group}>
+              {user?.is_merchant && (
+                // haptic: none (navigation)
+                <TouchableOpacity style={p.row} onPress={() => router.replace('/(merchant)')}
+                  accessibilityRole="button" accessibilityLabel="Merchant floor">
+                  <Ionicons name="storefront-outline" size={20} color={ed.inkSoft} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={edType.bodyStrong}>Merchant floor</Text>
+                    <Text style={edType.caption}>Business dashboard, wallet and Pulse Drop controls</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={ed.inkFaint} />
+                </TouchableOpacity>
+              )}
+              {user?.is_super_admin && (
+                <TouchableOpacity style={[p.row, user?.is_merchant && p.rowLine]} onPress={() => router.replace('/(admin)')}
+                  accessibilityRole="button" accessibilityLabel="Admin floor">
+                  <Ionicons name="shield-checkmark-outline" size={20} color={ed.inkSoft} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={edType.bodyStrong}>Admin floor</Text>
+                    <Text style={edType.caption}>Treasury, venue management, system logs</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={ed.inkFaint} />
+                </TouchableOpacity>
+              )}
+            </View>
+          </>
+        )}
+
+        {/* How levels work (the same rule the server applies) */}
+        <View style={[p.card, { marginTop: 28 }]}>
+          <Text style={edType.label}>How to level up</Text>
+          <Text style={[edType.caption, { marginTop: 6, fontSize: 13, lineHeight: 19 }]}>
+            Read the rooms you are in. 10 readings make you a Regular; 20 at 70% accuracy, a Scout; 50 at 80%, Elite.
+            Accurate readings also earn more clout.
+          </Text>
+        </View>
       </ScrollView>
 
       <AvatarBuilder
@@ -725,25 +680,26 @@ export default function ProfileScreen() {
         onSuccess={() => setShowVibePlus(false)}
       />
 
-      {/* ── Call Name Edit Modal ── */}
+      {/* ── Call name edit ── */}
       <Modal visible={showCallNameEdit} transparent animationType="fade" onRequestClose={() => setShowCallNameEdit(false)}>
         <View style={profileCallNameStyles.modalOverlay}>
           <View style={profileCallNameStyles.modalCard}>
             <Text style={profileCallNameStyles.modalTitle}>Your name in the scene</Text>
-            <Text style={profileCallNameStyles.modalSub}>Shown on your passport, leaderboard, and surge feed.</Text>
+            <Text style={profileCallNameStyles.modalSub}>Shown on your passport, the leaderboard and the surge feed.</Text>
             <TextInput
               style={profileCallNameStyles.modalInput}
               placeholder="e.g. The Don, Yori, King Push"
-              placeholderTextColor="#444"
+              placeholderTextColor={ed.inkFaint}
               value={callNameDraft}
               onChangeText={t => setCallNameDraft(t.slice(0, 30))}
               autoFocus
               returnKeyType="done"
-              selectionColor="#9933FF"
+              selectionColor={ed.ink}
               onSubmitEditing={async () => {
                 setSavingCallName(true);
                 await updateCallName(callNameDraft.trim() || null);
                 setSavingCallName(false);
+                haptic.success();
                 setShowCallNameEdit(false);
               }}
             />
@@ -755,22 +711,26 @@ export default function ProfileScreen() {
                 style={profileCallNameStyles.cancelBtn}
                 onPress={() => setShowCallNameEdit(false)}
                 activeOpacity={0.75}
+                accessibilityRole="button"
               >
                 <Text style={profileCallNameStyles.cancelText}>Cancel</Text>
               </TouchableOpacity>
+              {/* haptic: success when saved */}
               <TouchableOpacity
                 style={profileCallNameStyles.saveBtn}
                 activeOpacity={0.8}
                 disabled={savingCallName}
+                accessibilityRole="button"
                 onPress={async () => {
                   setSavingCallName(true);
                   await updateCallName(callNameDraft.trim() || null);
                   setSavingCallName(false);
+                  haptic.success();
                   setShowCallNameEdit(false);
                 }}
               >
                 <Text style={profileCallNameStyles.saveText}>
-                  {savingCallName ? 'Saving…' : 'Save'}
+                  {savingCallName ? 'Saving' : 'Save'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -800,7 +760,7 @@ export default function ProfileScreen() {
         onDismiss={() => setShowHeatLevelUp(false)}
       />
 
-      {/* Night Summary full-screen modal */}
+      {/* Night debrief, full screen */}
       <Modal
         visible={showNightSummary}
         transparent
@@ -808,52 +768,43 @@ export default function ProfileScreen() {
         onRequestClose={() => setShowNightSummary(false)}
         statusBarTranslucent
       >
-        <View style={styles.nightModalRoot}>
-          <LinearGradient colors={['#0A0600', '#0A0A0F']} style={styles.nightModalBg}>
-            {/* Header */}
-            <View style={styles.nightModalHeader}>
-              <View>
-                <Text style={styles.nightModalLabel}>NIGHT DEBRIEF</Text>
-                {debrief?.night_title && (
-                  <Text style={styles.nightModalNightTitle}>{debrief.night_title}</Text>
-                )}
-              </View>
-              <TouchableOpacity onPress={() => setShowNightSummary(false)} activeOpacity={0.8}>
-                <Ionicons name="close" size={22} color="#888" />
-              </TouchableOpacity>
+        <View style={p.modalRoot}>
+          <View style={p.modalHead}>
+            <View style={{ flex: 1 }}>
+              <Text style={edType.kicker}>Night debrief</Text>
+              {debrief?.night_title && <Text style={[edType.headline, { marginTop: 6 }]}>{debrief.night_title}</Text>}
             </View>
+            <TouchableOpacity style={p.iconBtn} onPress={() => setShowNightSummary(false)} activeOpacity={0.8}
+              accessibilityRole="button" accessibilityLabel="Close">
+              <Ionicons name="close" size={22} color={ed.ink} />
+            </TouchableOpacity>
+          </View>
 
-            {/* Stats row */}
-            {debrief?.stats && (
-              <View style={styles.nightModalStats}>
-                {[
-                  { val: debrief.stats.spots_visited, lbl: 'Spots Hit', icon: 'location', color: '#FF3366' },
-                  { val: debrief.stats.ratings_dropped, lbl: 'Ratings', icon: 'star', color: '#FFD700' },
-                  { val: debrief.stats.avg_vibe_given > 0 ? debrief.stats.avg_vibe_given : '-', lbl: 'Avg Viibe', icon: 'pulse', color: '#9933FF' },
-                ].map((s, i) => (
-                  <View key={i} style={styles.nightModalStat}>
-                    <Ionicons name={s.icon as any} size={20} color={s.color} />
-                    <Text style={[styles.nightModalStatVal, { color: s.color }]}>{s.val}</Text>
-                    <Text style={styles.nightModalStatLbl}>{s.lbl}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
+          {debrief?.stats && (
+            <View style={p.modalStats}>
+              {[
+                { val: debrief.stats.spots_visited, lbl: 'Spots' },
+                { val: debrief.stats.ratings_dropped, lbl: 'Ratings' },
+                { val: debrief.stats.avg_vibe_given > 0 ? debrief.stats.avg_vibe_given : '-', lbl: 'Avg Viibe' },
+              ].map((s, i) => (
+                <View key={i} style={p.modalStat}>
+                  <Text style={p.modalStatVal}>{s.val}</Text>
+                  <Text style={edType.caption}>{s.lbl}</Text>
+                </View>
+              ))}
+            </View>
+          )}
 
-            {/* Divider */}
-            <View style={styles.nightModalDivider} />
-
-            {/* Debrief text */}
-            <ScrollView style={styles.nightModalScroll} showsVerticalScrollIndicator={false}>
-              <Text style={styles.nightModalDebrief}>{debrief?.debrief}</Text>
-              <View style={{ height: 60 }} />
-            </ScrollView>
-          </LinearGradient>
+          <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+            <Text style={[edType.body, { fontSize: 17, lineHeight: 27 }]}>{debrief?.debrief}</Text>
+            <View style={{ height: 60 }} />
+          </ScrollView>
         </View>
       </Modal>
     </SafeAreaView>
   );
 }
+
 
 const styles = StyleSheet.create({
   container: {
@@ -1549,3 +1500,65 @@ const styles = StyleSheet.create({
   },
 });
 
+// G8 Editorial Night styles for Profile. The old `styles` object above is
+// kept only for keys other code may still reference.
+const p = StyleSheet.create({
+  container: { flex: 1, backgroundColor: ed.bg },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  scroll: { flex: 1 },
+
+  // Signed out
+  welcome: { flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
+  wordmark: { fontSize: 22, fontWeight: '700', letterSpacing: 6, color: ed.ink },
+  primary: { height: 52, borderRadius: edRadius.pill, backgroundColor: ed.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  primaryText: { fontSize: 16, fontWeight: '700', color: ed.bg },
+  ghost: { height: 52, borderRadius: edRadius.pill, borderWidth: 1, borderColor: ed.lineStrong, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  ghostText: { fontSize: 16, fontWeight: '600', color: ed.ink },
+  textBtn: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 16 },
+  textBtnText: { fontSize: 15, fontWeight: '600', color: ed.inkSoft },
+  terms: { ...edType.caption, textAlign: 'center', marginTop: 20 },
+  form: { paddingHorizontal: 24, paddingTop: 8, paddingBottom: 48 },
+  back: { width: 44, height: 44, marginLeft: -10, justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
+  inputLabel: { ...edType.label, color: ed.inkSoft, marginBottom: 8 },
+  input: { height: 52, borderRadius: edRadius.md, borderWidth: 1, borderColor: ed.line, backgroundColor: ed.surface, paddingHorizontal: 16, fontSize: 16, color: ed.ink },
+  switchRow: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: 16 },
+
+  // Header
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 20, paddingRight: 10, paddingTop: 8 },
+  headerBtns: { flexDirection: 'row', alignItems: 'center' },
+  iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+
+  // Who you are
+  userRow: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8 },
+  editBadge: { position: 'absolute', right: 0, bottom: 0, width: 22, height: 22, borderRadius: 11, backgroundColor: ed.ink, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: ed.bg },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 },
+  name: { ...edType.headline, flexShrink: 1 },
+  namePlaceholder: { fontSize: 18, lineHeight: 24, fontWeight: '600', color: ed.inkSoft, flexShrink: 1 },
+  markRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
+  mark: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, height: 24, borderRadius: edRadius.pill, backgroundColor: ed.raised },
+  markText: { fontSize: 12, fontWeight: '600', color: ed.inkSoft },
+  upgrade: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 8, paddingHorizontal: 16, minHeight: 48, borderRadius: edRadius.md, borderWidth: 1, borderColor: ed.line, backgroundColor: ed.surface },
+  upgradeText: { flex: 1, fontSize: 14, fontWeight: '600', color: ed.ink },
+
+  // Sections and rows
+  sectionTitle: { ...edType.title, marginHorizontal: 16, marginTop: 32, marginBottom: 12 },
+  group: { marginHorizontal: 16, borderRadius: edRadius.md, borderWidth: 1, borderColor: ed.line, backgroundColor: ed.surface, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12, minHeight: 60 },
+  rowLine: { borderTopWidth: 1, borderTopColor: ed.line },
+
+  // Cards (night debrief, how to level up)
+  card: { marginHorizontal: 16, marginTop: 12, padding: 16, borderRadius: edRadius.md, borderWidth: 1, borderColor: ed.line, backgroundColor: ed.surface },
+  cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  cardTitleRight: { fontSize: 13, fontWeight: '600', color: ed.inkSoft, flexShrink: 1 },
+  statRow: { flexDirection: 'row', gap: 18, marginTop: 12 },
+  stat: { fontSize: 13, color: ed.inkFaint },
+  statNum: { fontSize: 20, fontWeight: '700', color: ed.ink },
+  cardFoot: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: ed.line },
+
+  // Night debrief modal
+  modalRoot: { flex: 1, backgroundColor: ed.bg, paddingTop: 56, paddingHorizontal: 20 },
+  modalHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 24 },
+  modalStats: { flexDirection: 'row', gap: 12, marginBottom: 24 },
+  modalStat: { flex: 1, padding: 14, borderRadius: edRadius.md, borderWidth: 1, borderColor: ed.line, backgroundColor: ed.surface, gap: 2 },
+  modalStatVal: { fontSize: 28, lineHeight: 32, fontWeight: '700', color: ed.ink },
+});

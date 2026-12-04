@@ -136,3 +136,80 @@ become grouped list surfaces; tier emoji become outline icons with the tier name
 "🧬 72%" becomes "72% your taste"; scores take energy colours instead of purple. The
 carousel drops emoji (stripped from the vibeMaster lines at render) for one outline
 icon per card.
+
+---
+
+# Part 2 (approved 4 Dec): Crew, Profile, Launch and onboarding
+
+All three are Public screens (SCREEN_MAP.md). Each keeps its one job and its ways in and
+out exactly as the map gives them. Haptics go through `haptic` from src/utils/haptics.
+
+## 5a. Crew (app/(public)/crew.tsx and the crew cards)
+
+**Job (map).** Where my people are. Way in: tab, crew push. Ways out: member, venue,
+crew battle. States: no crew, offline (plus demo, which behaves like live).
+**Who it's for.** Someone heading out with friends who wants to know who is already
+out and where.
+**Stands out.** The people: who is out, and where. Members out tonight lead with a
+green dot and the venue name. The one solid action (an ink pill) is the crew's next move: "Found crew"
+with no crew; "Start a venue vote" for a captain; "Tap" in a live battle.
+**States.**
+
+| State | What shows |
+|---|---|
+| No crew | Plain header, one short line on what a crew does, Create (ink pill) and Join (outline) |
+| Crew, demo | Lagos Night Owls: VibeDemo at Quilox Nightclub, AdaObi at Escape Nightclub; the battle is Lagos Night Owls at Quilox vs Night Wolves at Escape (no more "DNA Nightclub", which is not a demo venue) |
+| Crew, live | The same layout from the server; nobody out reads "Not out yet" |
+| No battle | "No battle on" + captain's "Challenge a crew" |
+| Offline | Cards that fail to load stay hidden (unchanged) |
+
+**Copy.** Sentence case: "Tonight's plans", "Members", "Invite code", "Captain".
+No emoji ("You're locked in", not "🔥"; venue pin is an icon). No gradients, glows or
+text shadows on the invite code.
+
+## 6. Profile (app/(public)/profile.tsx, ScoutHeatCard, VibeTapCard, AchievementBadge)
+
+**Job (map).** Me: level, streak, badges, settings. Way in: tab. Ways out: Crew,
+submissions, certify, merchant floor, and now Your year. States: signed out, signed in,
+demo.
+**Who it's for.** A scout checking how they are doing, and anyone changing a setting.
+**Stands out.** The rings (clout, level, streak, accuracy) stay the one bold thing. The
+old cards under them go quiet: flat surfaces, ink and gold, no purple or glow.
+**New entries (routes to existing screens only).** "Your year" opens /wrapped/year.
+"Your nights" opens /wrapped/night for the most recent night with a card: in the demo
+that is Night Shift Rave; live there is no list of your nights yet, so the row says
+"Your night card appears the morning after an event" and does not open an empty
+screen. Settings gains a Haptics on/off row (setHapticsEnabled).
+**States.**
+
+| State | What shows |
+|---|---|
+| Signed out | The welcome card restyled; Log in (ink pill), Create an account, Try the demo |
+| Signed in, live | Heat, taps and badges from the server; a card with no data stays hidden |
+| Demo | One story: Escape Nightclub is your top spot (matches Your year), tonight's taps at Quilox, Escape and Night Shift Rave, streak 7 everywhere |
+| No Viibe+ | Night debrief locked row (quiet, gold lock) |
+
+**Copy.** Sentence case ("Tonight's heat", "Viibe taps", "Badges", "Night debrief",
+"Settings"); no "✦"; status reads "Elite scout".
+
+## 7. Launch (ModeChoice) and onboarding (OnboardingFlow)
+
+**Job (map).** Onboarding: say what VIIBE is (first run only), then Live or Demo on every
+cold start, then the Map.
+**Who it's for.** Someone who has just opened the app and knows nothing yet.
+**Stands out.** Launch: the question, in the 44px hero type, and one solid ink card, "See
+Lagos live". Demo is the quiet second choice. Onboarding: one sentence per slide in
+the hero type.
+**Changes.** No glowing wordmark (plain ink wordmark), no gradient cards or icon halos,
+no emoji in the role picker (outline icons), no "✦". Buttons are 52px pills: solid ink for
+the step forward, quiet for Skip.
+**States.** Slides 1 and 2, role picker (none chosen, one chosen), call name (empty,
+typed, saving), launch choice.
+
+## Pink in part 2
+
+Pink is out for these primary actions (coordinator, 4 Dec: "ask whether it really needs
+pink"). None of them does: Found crew, Start a venue vote, Tap in a battle, Log in, Save,
+See Lagos live and the onboarding step forward are all the solid ink pill (ink on the
+night background). That keeps pink for the energy and match signals it already means
+elsewhere, and keeps one look for "the next step" across the app.

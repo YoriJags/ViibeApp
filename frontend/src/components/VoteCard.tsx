@@ -1,13 +1,11 @@
 /**
- * VoteCard - Real-time venue voting for crew mode
- * Shows venue options with animated vote bars
+ * VoteCard: crew venue vote (G8, Editorial Night).
+ * Each option is a row with a quiet fill bar for its share of the votes.
  */
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { publicTheme, spacing, borderRadius, typography } from '../theme/floors';
-
-const { colors } = publicTheme;
+import { ed, edType, edRadius } from '../theme/editorial';
 
 interface VoteOption {
   id: string;
@@ -28,24 +26,14 @@ interface VoteCardProps {
   winner?: VoteOption | null;
 }
 
-function getVibeColor(score: number): string {
-  if (score >= 80) return '#FF3366';
-  if (score >= 60) return '#FF9933';
-  if (score >= 40) return '#9933FF';
-  return '#3399FF';
-}
-
 export default function VoteCard({ options, totalVotes, hasVoted, userId, onVote, winner }: VoteCardProps) {
-  const maxVotes = Math.max(...options.map(o => o.votes), 1);
-
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Ionicons name="people" size={18} color={colors.primary} />
-        <Text style={styles.title}>
-          {winner ? 'Winner!' : 'Where tonight?'}
+        <Text style={[edType.bodyStrong, { flex: 1 }]}>
+          {winner ? `The crew picked ${winner.name}` : 'Where tonight?'}
         </Text>
-        <Text style={styles.voteCount}>{totalVotes} votes</Text>
+        <Text style={edType.caption}>{totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}</Text>
       </View>
 
       {options.map((option) => {
@@ -53,48 +41,30 @@ export default function VoteCard({ options, totalVotes, hasVoted, userId, onVote
         const userVoted = option.voters.includes(userId);
         const percentage = totalVotes > 0 ? (option.votes / totalVotes) * 100 : 0;
         const barWidth = `${Math.max(percentage, 2)}%`;
-        const vibeColor = getVibeColor(option.current_vibe_score);
 
         return (
+          // haptic: tap (in the screen's handleCastVote)
           <TouchableOpacity
             key={option.id}
-            style={[
-              styles.option,
-              isWinner && styles.winnerOption,
-              userVoted && styles.votedOption,
-            ]}
+            style={[styles.option, (isWinner || userVoted) && styles.optionOn]}
             onPress={() => !hasVoted && onVote(option.id)}
             disabled={hasVoted}
             activeOpacity={hasVoted ? 1 : 0.7}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: hasVoted, selected: userVoted }}
+            accessibilityLabel={`${option.name}, ${option.area}${hasVoted ? `, ${Math.round(percentage)} percent` : ''}`}
           >
-            {/* Background fill bar */}
-            <View
-              style={[
-                styles.fillBar,
-                {
-                  width: barWidth as any,
-                  backgroundColor: isWinner ? `${colors.primary}25` : `${vibeColor}15`,
-                },
-              ]}
-            />
+            {hasVoted && <View style={[styles.fillBar, { width: barWidth as any }]} />}
 
             <View style={styles.optionContent}>
-              <View style={styles.optionLeft}>
-                <Text style={styles.optionName} numberOfLines={1}>{option.name}</Text>
-                <Text style={styles.optionArea}>{option.area}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={edType.bodyStrong} numberOfLines={1}>{option.name}</Text>
+                <Text style={edType.caption}>{option.area}</Text>
               </View>
               <View style={styles.optionRight}>
-                {hasVoted && (
-                  <Text style={[styles.percentage, { color: vibeColor }]}>
-                    {Math.round(percentage)}%
-                  </Text>
-                )}
-                {userVoted && (
-                  <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
-                )}
-                {isWinner && (
-                  <Ionicons name="trophy" size={16} color="#FFD700" />
-                )}
+                {hasVoted && <Text style={styles.percentage}>{Math.round(percentage)}%</Text>}
+                {userVoted && <Ionicons name="checkmark-circle" size={18} color={ed.ink} />}
+                {isWinner && <Ionicons name="trophy-outline" size={18} color={ed.gold} />}
               </View>
             </View>
           </TouchableOpacity>
@@ -106,76 +76,26 @@ export default function VoteCard({ options, totalVotes, hasVoted, userId, onVote
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.background.card,
-    borderRadius: borderRadius.xl,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  title: {
-    fontSize: typography.fontSize.md,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-    flex: 1,
-  },
-  voteCount: {
-    fontSize: typography.fontSize.xs,
-    color: colors.text.muted,
-  },
-  option: {
-    borderRadius: borderRadius.lg,
+    backgroundColor: ed.surface,
+    borderRadius: edRadius.md,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: ed.line,
+    padding: 16,
+    gap: 8,
+  },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
+  option: {
+    borderRadius: edRadius.sm,
+    borderWidth: 1,
+    borderColor: ed.line,
+    backgroundColor: ed.bg,
     overflow: 'hidden',
-    minHeight: 52,
+    minHeight: 56,
     justifyContent: 'center',
   },
-  winnerOption: {
-    borderColor: '#FFD700',
-    borderWidth: 2,
-  },
-  votedOption: {
-    borderColor: colors.primary,
-  },
-  fillBar: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    borderRadius: borderRadius.lg,
-  },
-  optionContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  optionLeft: {
-    flex: 1,
-  },
-  optionName: {
-    fontSize: typography.fontSize.md,
-    fontWeight: typography.fontWeight.semibold,
-    color: colors.text.primary,
-  },
-  optionArea: {
-    fontSize: typography.fontSize.xs,
-    color: colors.text.muted,
-    marginTop: 1,
-  },
-  optionRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  percentage: {
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.bold,
-  },
+  optionOn: { borderColor: ed.lineStrong },
+  fillBar: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: ed.raised },
+  optionContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10 },
+  optionRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  percentage: { fontSize: 14, fontWeight: '700', color: ed.ink },
 });

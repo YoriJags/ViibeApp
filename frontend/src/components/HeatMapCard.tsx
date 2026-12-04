@@ -30,8 +30,8 @@ interface AreaHeat {
 const DEMO_AREAS: AreaHeat[] = [
   { area: 'Lagos Island',    venue_count: 1, avg_heat: 96, bolt_total_1h: 31, top_venue: 'Detty December Block Party' },
   { area: 'Oniru',           venue_count: 1, avg_heat: 84, bolt_total_1h: 22, top_venue: 'Night Shift Rave' },
-  { area: 'Victoria Island', venue_count: 6, avg_heat: 81, bolt_total_1h: 67, top_venue: 'Escape Nightclub' },
   { area: 'Lekki',           venue_count: 2, avg_heat: 81, bolt_total_1h: 43, top_venue: 'House 70' },
+  { area: 'Victoria Island', venue_count: 6, avg_heat: 80, bolt_total_1h: 67, top_venue: 'Escape Nightclub' },
   { area: 'Ikeja',           venue_count: 1, avg_heat: 58, bolt_total_1h: 9,  top_venue: 'Cova Lounge' },
 ];
 

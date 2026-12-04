@@ -1,12 +1,12 @@
 /**
- * CrewBattle — Cross-venue tap-off between two crews.
+ * CrewBattle: cross-venue tap-off between two crews (G8, Editorial Night).
  *
  * Captain issues a challenge to another crew by invite code.
  * All members tap for their side. Rate-limited to 1 tap per 5 seconds.
  * 30-minute battle. Winner crew earns bragging rights + clout bonus.
  *
  * States:
- *   no battle  → "CHALLENGE" CTA for captain, "No active battle" for members
+ *   no battle  → "Challenge a crew" for the captain, "No active battle" for members
  *   pending    → challenger sees "Waiting for acceptance", opponent sees "Accept" button
  *   active     → live tap arena with real-time taps & countdown
  *   ended      → result card showing winner/loser/tie
@@ -17,9 +17,9 @@ import {
   Modal, TextInput, ActivityIndicator, Dimensions, Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { useVibeStore } from '../store/vibeStore';
+import { ed, edType, edRadius } from '../theme/editorial';
 
 const { height: SCREEN_H } = Dimensions.get('window');
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
@@ -56,15 +56,19 @@ interface Props {
 }
 
 // ── Demo data ─────────────────────────────────────────────────────────────────
-const DEMO_BATTLE: CrewBattleData = {
-  id: 'demo-battle-1',
-  status: 'active',
-  seconds_left: 912,
-  crew_a: { id: 'c1', name: 'Night Wolves', venue_name: 'DNA Nightclub', taps: 47, share: 61 },
-  crew_b: { id: 'c2', name: 'Crew', venue_name: 'Club Quilox', taps: 30, share: 39 },
-  total_taps: 77,
-  winner: null,
-};
+// Side a is the demo crew (Lagos Night Owls, captain checked in at Quilox, as in
+// DEMO_CREW); side b is Night Wolves at Escape. Both venues are in demoData.
+function demoBattle(crewName: string): CrewBattleData {
+  return {
+    id: 'demo-battle-1',
+    status: 'active',
+    seconds_left: 912,
+    crew_a: { id: 'demo_crew_001', name: crewName || 'Lagos Night Owls', venue_name: 'Quilox Nightclub', taps: 47, share: 61 },
+    crew_b: { id: 'demo_crew_wolves', name: 'Night Wolves', venue_name: 'Escape Nightclub', taps: 30, share: 39 },
+    total_taps: 77,
+    winner: null,
+  };
+}
 
 export default function CrewBattle({ crewId, crewName, isCaptain, isDemoMode }: Props) {
   const getAuthHeaders = useVibeStore(s => s.getAuthHeaders);
@@ -90,9 +94,10 @@ export default function CrewBattle({ crewId, crewName, isCaptain, isDemoMode }: 
 
   const fetchBattle = useCallback(async () => {
     if (isDemoMode) {
-      setBattle(DEMO_BATTLE);
+      // Keep demo taps across the 8-second poll, like the server would.
+      setBattle(b => b ?? demoBattle(crewName));
       setMySide('a');
-      setTimeLeft(DEMO_BATTLE.seconds_left ?? 0);
+      setTimeLeft(t => t || 912);
       setLoading(false);
       return;
     }
@@ -108,7 +113,7 @@ export default function CrewBattle({ crewId, crewName, isCaptain, isDemoMode }: 
       }
     } catch {}
     setLoading(false);
-  }, [isDemoMode, getAuthHeaders]);
+  }, [isDemoMode, getAuthHeaders, crewName]);
 
   // Initial load + poll every 8 seconds
   useEffect(() => {
@@ -145,18 +150,20 @@ export default function CrewBattle({ crewId, crewName, isCaptain, isDemoMode }: 
 
   const handleTap = async () => {
     if (!battle || tapping || tapCooldown > 0) return;
+    haptic.tap();
     if (isDemoMode) {
       tapPulseAnim(myPulse);
-      setBattle(b => b ? {
-        ...b,
-        crew_a: { ...b.crew_a, taps: b.crew_a.taps + 1 },
-        total_taps: b.total_taps + 1,
-      } : b);
+      setBattle(b => {
+        if (!b) return b;
+        const a = b.crew_a.taps + 1;
+        const total = b.total_taps + 1;
+        const share = Math.round((a / total) * 100);
+        return { ...b, crew_a: { ...b.crew_a, taps: a, share }, crew_b: { ...b.crew_b, share: 100 - share }, total_taps: total };
+      });
       startCooldown();
       return;
     }
     setTapping(true);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     tapPulseAnim(myPulse);
     try {
       const res = await fetch(`${API_URL}/api/crew-battles/${battle.id}/tap`, {
@@ -200,7 +207,7 @@ export default function CrewBattle({ crewId, crewName, isCaptain, isDemoMode }: 
       });
       const d = await res.json();
       if (res.ok) {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        haptic.success();
         setBattle(d.battle);
         setMySide('a');
         setShowChallenge(false);
@@ -222,7 +229,7 @@ export default function CrewBattle({ crewId, crewName, isCaptain, isDemoMode }: 
       });
       const d = await res.json();
       if (res.ok) {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        haptic.success();
         setBattle(d.battle);
       } else {
         Alert.alert('Error', d.detail);
@@ -232,7 +239,7 @@ export default function CrewBattle({ crewId, crewName, isCaptain, isDemoMode }: 
   };
 
   if (loading) return (
-    <View style={styles.loadingCard}><ActivityIndicator size="small" color="#FF3366" /></View>
+    <View style={styles.loadingCard}><ActivityIndicator size="small" color={ed.inkSoft} /></View>
   );
 
   // ── No active battle ────────────────────────────────────────────────────────
@@ -241,21 +248,21 @@ export default function CrewBattle({ crewId, crewName, isCaptain, isDemoMode }: 
       <>
         <View style={styles.container}>
           <View style={styles.header}>
-            <View style={styles.headerLeft}>
-              <Ionicons name="flash" size={13} color="#FF3366" />
-              <Text style={styles.headerLabel}>CREW BATTLE</Text>
-            </View>
+            <Text style={edType.kicker}>Crew battle</Text>
           </View>
           <View style={styles.noBattleWrap}>
-            <Text style={styles.noBattleText}>No active battle</Text>
+            <Text style={edType.bodyStrong}>No battle on</Text>
             {isCaptain && (
+              // haptic: none (opens a sheet)
               <TouchableOpacity
                 style={styles.challengeBtn}
-                onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setShowChallenge(true); }}
+                onPress={() => setShowChallenge(true)}
                 activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Challenge a crew"
               >
-                <Ionicons name="flash" size={14} color="#FF3366" />
-                <Text style={styles.challengeBtnText}>CHALLENGE A CREW</Text>
+                <Ionicons name="flash-outline" size={16} color={ed.ink} />
+                <Text style={styles.challengeBtnText}>Challenge a crew</Text>
               </TouchableOpacity>
             )}
             {!isCaptain && (
@@ -286,34 +293,26 @@ export default function CrewBattle({ crewId, crewName, isCaptain, isDemoMode }: 
   const oppTapShare = barAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
 
   const winnerName =
-    battle.winner === 'tie' ? 'TIE'
-    : battle.winner === mySide ? `${mySideData.name} WINS 🏆`
-    : `${oppSideData.name} WINS`;
-  const winnerColor = battle.winner === mySide ? '#00E676' : battle.winner === 'tie' ? '#FFD700' : '#FF3366';
+    battle.winner === 'tie' ? 'A tie'
+    : `${battle.winner === mySide ? mySideData.name : oppSideData.name} won`;
+  const winnerColor = battle.winner === mySide ? ed.success : battle.winner === 'tie' ? ed.gold : ed.inkSoft;
 
   return (
     <>
       <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <Ionicons name="flash" size={13} color="#FF3366" />
-            <Text style={styles.headerLabel}>CREW BATTLE</Text>
-          </View>
-          <View style={styles.headerRight}>
+          <Text style={edType.kicker}>Crew battle</Text>
+          <View style={styles.statusPill}>
             {isPending ? (
-              <View style={[styles.statusPill, { backgroundColor: '#FF990020', borderColor: '#FF990050' }]}>
-                <Text style={[styles.statusText, { color: '#FF9900' }]}>PENDING</Text>
-              </View>
+              <Text style={styles.statusText}>Waiting</Text>
             ) : isEnded ? (
-              <View style={[styles.statusPill, { backgroundColor: '#00E67610', borderColor: '#00E67630' }]}>
-                <Text style={[styles.statusText, { color: '#00E676' }]}>ENDED</Text>
-              </View>
+              <Text style={styles.statusText}>Ended</Text>
             ) : (
-              <View style={[styles.statusPill, { backgroundColor: '#FF336610', borderColor: '#FF336630' }]}>
-                <Ionicons name="time" size={10} color="#FF9933" />
-                <Text style={[styles.statusText, { color: '#FF9933' }]}>{formatTime(timeLeft)}</Text>
-              </View>
+              <>
+                <Ionicons name="time-outline" size={12} color={ed.inkSoft} />
+                <Text style={styles.statusText}>{formatTime(timeLeft)} left</Text>
+              </>
             )}
           </View>
         </View>
@@ -321,21 +320,19 @@ export default function CrewBattle({ crewId, crewName, isCaptain, isDemoMode }: 
         {/* Pending: accept challenge */}
         {isPending && iAmChallenged && (
           <View style={styles.acceptWrap}>
-            <Text style={styles.acceptTitle}>
-              <Text style={{ color: '#FF3366' }}>{oppSideData.name}</Text> challenged you!
-            </Text>
+            <Text style={styles.acceptTitle}>{oppSideData.name} challenged your crew</Text>
             <Text style={styles.acceptSub}>{oppSideData.venue_name} vs {mySideData.venue_name}</Text>
+            {/* haptic: success when accepted */}
             <TouchableOpacity
               style={styles.acceptBtn}
               onPress={handleAccept}
               disabled={accepting}
               activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Accept the battle"
             >
-              {accepting ? <ActivityIndicator size="small" color="#FFF" /> : (
-                <>
-                  <Ionicons name="flash" size={14} color="#FFF" />
-                  <Text style={styles.acceptBtnText}>ACCEPT BATTLE</Text>
-                </>
+              {accepting ? <ActivityIndicator size="small" color={ed.bg} /> : (
+                <Text style={styles.acceptBtnText}>Accept the battle</Text>
               )}
             </TouchableOpacity>
           </View>
@@ -343,8 +340,8 @@ export default function CrewBattle({ crewId, crewName, isCaptain, isDemoMode }: 
 
         {isPending && !iAmChallenged && (
           <View style={styles.waitingWrap}>
-            <ActivityIndicator size="small" color="#FF9933" />
-            <Text style={styles.waitingText}>Waiting for {oppSideData.name} to accept…</Text>
+            <ActivityIndicator size="small" color={ed.inkSoft} />
+            <Text style={styles.waitingText}>Waiting for {oppSideData.name} to accept</Text>
           </View>
         )}
 
@@ -354,22 +351,21 @@ export default function CrewBattle({ crewId, crewName, isCaptain, isDemoMode }: 
             {/* Venue labels */}
             <View style={styles.venueRow}>
               <Text style={styles.venueLabel} numberOfLines={1}>{mySideData.venue_name}</Text>
-              <Text style={styles.vsSmall}>VS</Text>
+              <Text style={styles.vsSmall}>vs</Text>
               <Text style={[styles.venueLabel, { textAlign: 'right' }]} numberOfLines={1}>{oppSideData.venue_name}</Text>
             </View>
 
             {/* Tap counts */}
             <View style={styles.tapsRow}>
-              <Animated.View style={{ transform: [{ scale: myPulse }] }}>
+              <Animated.View style={{ flex: 1, transform: [{ scale: myPulse }] }}>
+                {/* haptic: tap */}
                 <TouchableOpacity
-                  style={[
-                    styles.tapBlock,
-                    !isEnded && { borderColor: '#FF336688', backgroundColor: '#FF336610' },
-                    isEnded && { borderColor: '#1A1A2A' },
-                  ]}
+                  style={[styles.tapBlock, !isEnded && styles.tapBlockLive]}
                   onPress={handleTap}
                   disabled={isEnded || tapping || tapCooldown > 0}
                   activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={isEnded ? `${mySideData.name}, ${mySideData.taps} taps` : `Tap for ${mySideData.name}`}
                 >
                   <Text style={styles.tapCount}>{mySideData.taps}</Text>
                   <Text style={styles.tapCrewName}>{mySideData.name}</Text>
@@ -379,8 +375,8 @@ export default function CrewBattle({ crewId, crewName, isCaptain, isDemoMode }: 
                         <Text style={styles.cooldownText}>{tapCooldown}s</Text>
                       ) : (
                         <>
-                          <Ionicons name="flash" size={11} color="#FF3366" />
-                          <Text style={styles.tapCtaText}>TAP</Text>
+                          <Ionicons name="flash" size={12} color={ed.bg} />
+                          <Text style={styles.tapCtaText}>Tap</Text>
                         </>
                       )}
                     </View>
@@ -388,10 +384,10 @@ export default function CrewBattle({ crewId, crewName, isCaptain, isDemoMode }: 
                 </TouchableOpacity>
               </Animated.View>
 
-              <Text style={styles.vsText}>VS</Text>
+              <Text style={styles.vsText}>vs</Text>
 
-              <Animated.View style={{ transform: [{ scale: oppPulse }] }}>
-                <View style={[styles.tapBlock, { borderColor: '#1A1A2A', opacity: 0.7 }]}>
+              <Animated.View style={{ flex: 1, transform: [{ scale: oppPulse }] }}>
+                <View style={styles.tapBlock}>
                   <Text style={styles.tapCount}>{oppSideData.taps}</Text>
                   <Text style={styles.tapCrewName}>{oppSideData.name}</Text>
                 </View>
@@ -408,12 +404,12 @@ export default function CrewBattle({ crewId, crewName, isCaptain, isDemoMode }: 
 
             <View style={styles.shareRow}>
               <Text style={styles.shareText}>{mySideData.share}%</Text>
-              <Text style={[styles.shareText, { textAlign: 'right', color: '#444' }]}>{oppSideData.share}%</Text>
+              <Text style={[styles.shareText, { textAlign: 'right', color: ed.inkFaint }]}>{oppSideData.share}%</Text>
             </View>
 
             {/* Result */}
             {isEnded && battle.winner && (
-              <View style={[styles.resultBadge, { borderColor: winnerColor + '40', backgroundColor: winnerColor + '10' }]}>
+              <View style={styles.resultBadge}>
                 <Text style={[styles.resultText, { color: winnerColor }]}>{winnerName}</Text>
               </View>
             )}
@@ -448,120 +444,107 @@ function ChallengeModal({
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={modal.overlay}>
         <TouchableOpacity style={StyleSheet.absoluteFill} onPress={onClose} activeOpacity={1} />
-        <LinearGradient colors={['#0A0015', '#060010']} style={modal.sheet}>
+        <View style={modal.sheet}>
           <View style={modal.handle} />
-          <Text style={modal.title}>Challenge a Crew</Text>
-          <Text style={modal.sub}>Enter the enemy crew's invite code. Your captain's check-in location will be used as your base.</Text>
+          <Text style={modal.title}>Challenge a crew</Text>
+          <Text style={modal.sub}>Enter the other crew's invite code. Your captain's check-in is your base.</Text>
           <TextInput
             style={modal.input}
-            placeholder="INVITE CODE (e.g. ABC123)"
-            placeholderTextColor="#333"
+            placeholder="Invite code, e.g. ABC123"
+            placeholderTextColor={ed.inkFaint}
+            accessibilityLabel="The other crew's invite code"
             value={inviteInput}
             onChangeText={v => onChangeInput(v.toUpperCase())}
             autoCapitalize="characters"
             maxLength={8}
           />
+          {/* haptic: success when sent */}
           <TouchableOpacity
             style={[modal.btn, loading && { opacity: 0.6 }]}
             onPress={onChallenge}
             disabled={loading}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Send challenge"
           >
-            <LinearGradient colors={['#FF3366', '#CC1144']} style={modal.btnGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
-              {loading
-                ? <ActivityIndicator size="small" color="#FFF" />
-                : <><Ionicons name="flash" size={15} color="#FFF" /><Text style={modal.btnText}>SEND CHALLENGE ⚡</Text></>
-              }
-            </LinearGradient>
+            {loading
+              ? <ActivityIndicator size="small" color={ed.bg} />
+              : <Text style={modal.btnText}>Send challenge</Text>
+            }
           </TouchableOpacity>
-        </LinearGradient>
+        </View>
       </View>
     </Modal>
   );
 }
 
-// ── Styles ─────────────────────────────────────────────────────────────────────
+// Styles (G8 Editorial Night)
+const card = { backgroundColor: ed.surface, borderRadius: edRadius.md, borderWidth: 1, borderColor: ed.line, marginTop: 12 } as const;
+
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: '#0C0C15', borderRadius: 16, borderWidth: 1,
-    borderColor: '#1C1C2C', padding: 14, marginHorizontal: 16, marginTop: 12,
-  },
-  loadingCard: {
-    marginHorizontal: 16, marginTop: 12, padding: 20, alignItems: 'center',
-    backgroundColor: '#0C0C15', borderRadius: 16, borderWidth: 1, borderColor: '#1C1C2C',
-  },
+  container: { ...card, padding: 16 },
+  loadingCard: { ...card, padding: 20, alignItems: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  headerLabel: { fontSize: 11, color: '#FF3366', fontWeight: '800', letterSpacing: 1.5 },
-  statusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1 },
-  statusText: { fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
+  statusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: edRadius.pill, paddingHorizontal: 10, height: 26, backgroundColor: ed.raised },
+  statusText: { fontSize: 12, fontWeight: '600', color: ed.inkSoft },
 
-  noBattleWrap: { alignItems: 'center', paddingVertical: 16, gap: 10 },
-  noBattleText: { fontSize: 13, color: '#333', fontWeight: '600' },
-  noBattleSub: { fontSize: 11, color: '#222', textAlign: 'center' },
+  noBattleWrap: { alignItems: 'center', paddingVertical: 8, gap: 10 },
+  noBattleSub: { ...edType.caption, textAlign: 'center' },
   challengeBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1, borderColor: '#FF336640', borderRadius: 12,
-    paddingHorizontal: 16, paddingVertical: 10,
-    backgroundColor: '#FF336610',
+    flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44,
+    borderWidth: 1, borderColor: ed.lineStrong, borderRadius: edRadius.pill, paddingHorizontal: 18,
   },
-  challengeBtnText: { fontSize: 12, fontWeight: '900', color: '#FF3366', letterSpacing: 1 },
+  challengeBtnText: { fontSize: 14, fontWeight: '600', color: ed.ink },
 
-  acceptWrap: { alignItems: 'center', gap: 8, paddingVertical: 8 },
-  acceptTitle: { fontSize: 15, fontWeight: '800', color: '#EEE', textAlign: 'center' },
-  acceptSub: { fontSize: 11, color: '#8A8A99', textAlign: 'center' },
+  acceptWrap: { alignItems: 'center', gap: 6, paddingVertical: 4 },
+  acceptTitle: { ...edType.bodyStrong, textAlign: 'center' },
+  acceptSub: { ...edType.caption, textAlign: 'center' },
   acceptBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: '#FF3366', borderRadius: 12,
-    paddingHorizontal: 20, paddingVertical: 12, marginTop: 6,
+    minHeight: 48, justifyContent: 'center', alignItems: 'center',
+    backgroundColor: ed.ink, borderRadius: edRadius.pill, paddingHorizontal: 24, marginTop: 8,
   },
-  acceptBtnText: { fontSize: 13, fontWeight: '900', color: '#FFF', letterSpacing: 1 },
+  acceptBtnText: { fontSize: 15, fontWeight: '700', color: ed.bg },
 
   waitingWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, justifyContent: 'center' },
-  waitingText: { fontSize: 12, color: '#8A8A99', fontWeight: '600' },
+  waitingText: { ...edType.caption },
 
   venueRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, gap: 6 },
-  venueLabel: { flex: 1, fontSize: 11, color: '#444', fontWeight: '600' },
-  vsSmall: { fontSize: 11, color: '#222', fontWeight: '900' },
+  venueLabel: { flex: 1, fontSize: 13, color: ed.inkSoft, fontWeight: '600' },
+  vsSmall: { fontSize: 12, color: ed.inkFaint, fontWeight: '600' },
 
   tapsRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
   tapBlock: {
-    flex: 1, borderWidth: 1.5, borderRadius: 14,
-    paddingVertical: 12, alignItems: 'center', gap: 3,
+    flex: 1, borderWidth: 1, borderColor: ed.line, borderRadius: edRadius.md,
+    paddingVertical: 12, paddingHorizontal: 8, alignItems: 'center', gap: 4, backgroundColor: ed.bg,
   },
-  tapCount: { fontSize: 32, fontWeight: '900', color: '#FFF', lineHeight: 36 },
-  tapCrewName: { fontSize: 11, color: '#8A8A99', fontWeight: '700', letterSpacing: 0.8 },
-  tapCta: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 },
-  tapCtaText: { fontSize: 11, fontWeight: '900', color: '#FF3366', letterSpacing: 1.2 },
-  cooldownText: { fontSize: 11, fontWeight: '800', color: '#333' },
-  vsText: { fontSize: 18, fontWeight: '900', color: '#2A2A3E' },
+  tapBlockLive: { borderColor: ed.lineStrong },
+  tapCount: { fontSize: 32, fontWeight: '700', color: ed.ink, lineHeight: 36 },
+  tapCrewName: { fontSize: 12, color: ed.inkSoft, fontWeight: '600', textAlign: 'center' },
+  tapCta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, height: 28, paddingHorizontal: 14, borderRadius: edRadius.pill, backgroundColor: ed.ink },
+  tapCtaText: { fontSize: 13, fontWeight: '700', color: ed.bg },
+  cooldownText: { fontSize: 13, fontWeight: '600', color: ed.bg },
+  vsText: { fontSize: 14, fontWeight: '600', color: ed.inkFaint },
 
-  progressTrack: { height: 4, backgroundColor: '#0E0E1C', borderRadius: 2, overflow: 'hidden', marginBottom: 4 },
-  progressFillMine: { height: 4, borderRadius: 2, backgroundColor: '#FF3366' },
+  progressTrack: { height: 4, backgroundColor: ed.raised, borderRadius: 2, overflow: 'hidden', marginBottom: 6 },
+  progressFillMine: { height: 4, borderRadius: 2, backgroundColor: ed.ink },
   shareRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  shareText: { fontSize: 11, fontWeight: '800', color: '#FF3366' },
+  shareText: { fontSize: 12, fontWeight: '700', color: ed.ink },
 
-  resultBadge: {
-    marginTop: 10, borderRadius: 10, borderWidth: 1,
-    paddingVertical: 8, alignItems: 'center',
-  },
-  resultText: { fontSize: 13, fontWeight: '900', letterSpacing: 1 },
+  resultBadge: { marginTop: 12, borderRadius: edRadius.pill, backgroundColor: ed.raised, height: 36, alignItems: 'center', justifyContent: 'center' },
+  resultText: { fontSize: 14, fontWeight: '700' },
 });
 
 const modal = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' },
-  sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 },
-  handle: { width: 40, height: 4, backgroundColor: '#333', borderRadius: 2, alignSelf: 'center', marginBottom: 20 },
-  title: { fontSize: 20, fontWeight: '900', color: '#FFF', letterSpacing: 0.5, marginBottom: 6 },
-  sub: { fontSize: 12, color: '#8A8A99', lineHeight: 18, marginBottom: 20 },
+  sheet: { backgroundColor: ed.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderColor: ed.line, padding: 24, paddingBottom: 40 },
+  handle: { width: 40, height: 4, backgroundColor: ed.lineStrong, borderRadius: 2, alignSelf: 'center', marginBottom: 20 },
+  title: { ...edType.title, marginBottom: 6 },
+  sub: { ...edType.caption, marginBottom: 20 },
   input: {
-    backgroundColor: '#111', borderWidth: 1, borderColor: '#222', borderRadius: 12,
-    paddingHorizontal: 16, paddingVertical: 14,
-    fontSize: 18, fontWeight: '800', color: '#FFF', letterSpacing: 3,
+    height: 56, backgroundColor: ed.bg, borderWidth: 1, borderColor: ed.lineStrong, borderRadius: edRadius.md,
+    paddingHorizontal: 16, fontSize: 18, fontWeight: '700', color: ed.ink, letterSpacing: 3,
     marginBottom: 16, textAlign: 'center',
   },
-  btn: { borderRadius: 14, overflow: 'hidden' },
-  btnGrad: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 16 },
-  btnText: { fontSize: 14, fontWeight: '900', color: '#FFF', letterSpacing: 1 },
+  btn: { height: 52, borderRadius: edRadius.pill, backgroundColor: ed.ink, alignItems: 'center', justifyContent: 'center' },
+  btnText: { fontSize: 16, fontWeight: '700', color: ed.bg },
 });

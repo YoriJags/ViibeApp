@@ -18,7 +18,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { useVibeStore } from '../store/vibeStore';
 import { MockMap } from './MockMap';
 import VibeMap from './VibeMap';
@@ -65,7 +65,7 @@ const CrewRadarMap: React.FC<CrewRadarMapProps> = ({
 
   // SOS pulse animation
   const triggerSOS = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptic.success();
     setSosActive(true);
     sosOpacity.setValue(1);
     Animated.loop(
@@ -154,7 +154,7 @@ const CrewRadarMap: React.FC<CrewRadarMapProps> = ({
           >
             <Ionicons name="location" size={14} color={sosActive ? '#FFF' : '#888'} />
             <Text style={[styles.sosBtnText, sosActive && { color: '#FFF' }]}>
-              I'm Here!
+              I'm here
             </Text>
           </LinearGradient>
         </TouchableOpacity>
@@ -177,7 +177,7 @@ const CrewRadarMap: React.FC<CrewRadarMapProps> = ({
           <View style={styles.headerRight}>
             <TouchableOpacity
               style={[styles.ghostBtn, ghostMode && styles.ghostBtnActive]}
-              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); toggleGhostMode(); }}
+              onPress={() => { haptic.toggle(); toggleGhostMode(); }}
               activeOpacity={0.8}
             >
               <Ionicons name="moon" size={13} color={ghostMode ? '#00D4FF' : '#888'} />
@@ -188,7 +188,7 @@ const CrewRadarMap: React.FC<CrewRadarMapProps> = ({
             {/* Fullscreen toggle */}
             <TouchableOpacity
               style={styles.expandBtn}
-              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setFullscreen(true); }}
+              onPress={() => setFullscreen(true)}
               activeOpacity={0.8}
             >
               <Ionicons name="expand-outline" size={15} color="#AAA" />
@@ -202,8 +202,8 @@ const CrewRadarMap: React.FC<CrewRadarMapProps> = ({
         {/* Loading overlay */}
         {!mapReady && (
           <View style={styles.mapOverlay}>
-            <Text style={styles.overlayIcon}>📡</Text>
-            <Text style={styles.overlayText}>Scanning for your Crew...</Text>
+            <Ionicons name="radio-outline" size={26} color="#8F889E" />
+            <Text style={styles.overlayText}>Looking for your crew</Text>
           </View>
         )}
 
@@ -244,13 +244,13 @@ const CrewRadarMap: React.FC<CrewRadarMapProps> = ({
             <View style={styles.fsTopBar}>
               <View style={styles.fsTopLeft}>
                 <View style={styles.liveDotLg} />
-                <Text style={styles.fsTopTitle}>CREW RADAR</Text>
+                <Text style={styles.fsTopTitle}>Crew radar</Text>
                 <Text style={styles.fsTopSub}>{outCount} out tonight</Text>
               </View>
               <View style={styles.fsTopRight}>
                 <TouchableOpacity
                   style={[styles.ghostBtn, ghostMode && styles.ghostBtnActive]}
-                  onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); toggleGhostMode(); }}
+                  onPress={() => { haptic.toggle(); toggleGhostMode(); }}
                   activeOpacity={0.8}
                 >
                   <Ionicons name="moon" size={13} color={ghostMode ? '#00D4FF' : '#888'} />
@@ -260,7 +260,7 @@ const CrewRadarMap: React.FC<CrewRadarMapProps> = ({
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.closeBtn}
-                  onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setFullscreen(false); }}
+                  onPress={() => setFullscreen(false)}
                   activeOpacity={0.8}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >

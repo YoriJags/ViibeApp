@@ -1,7 +1,7 @@
 /**
  * Tonight's Heat — nightly scout heat card.
  * Resets at 5AM. Every night is a clean slate.
- * Cold → Warming → Hot → On Fire
+ * Cold, moving, hot, on fire. G8: flat surface, ink and gold.
  *
  * "On Fire" ceremony fires via HeatLevelUp (repurposed).
  * StreakCelebration still fires at streak milestones.
@@ -11,6 +11,7 @@ import { View, Text, TouchableOpacity, Animated, StyleSheet } from 'react-native
 import { Ionicons } from '@expo/vector-icons';
 import { useVibeStore } from '../store/vibeStore';
 import HeatLevelUp from './HeatLevelUp';
+import { ed, edType, edRadius } from '../theme/editorial';
 import StreakCelebration from './StreakCelebration';
 
 const STREAK_MILESTONES = [3, 7, 14, 30];
@@ -45,7 +46,7 @@ export const DEMO_HEAT: HeatState = {
   heat_score: 14,
   heat_level: 'hot',
   heat_label: 'Hot',
-  heat_color: '#FF9933',
+  heat_color: '#FFBE3B',
   heat_progress: 0.27,
   pts_to_next: 11,
   next_level_label: 'On Fire',
@@ -53,7 +54,7 @@ export const DEMO_HEAT: HeatState = {
   ratings_tonight: 1,
   bolts_tonight: 4,
   hot_nights: 12,
-  streak_days: 4,
+  streak_days: 7,   // the same 7-night streak as the rings and DEMO_STREAK
 };
 
 interface Props { userId?: string; isDemoMode?: boolean; }
@@ -64,20 +65,9 @@ export default function ScoutHeatCard({ userId, isDemoMode }: Props) {
   const [showOnFire, setShowOnFire]   = useState(false);
   const [showStreak, setShowStreak]   = useState(false);
   const prevLevel  = useRef<string | null>(null);
-  const prevStreak = useRef<number>(0);
+  // The demo opens mid-streak: no milestone ceremony on every visit.
+  const prevStreak = useRef<number>(isDemoMode ? DEMO_HEAT.streak_days : 0);
   const barAnim    = useRef(new Animated.Value(isDemoMode ? DEMO_HEAT.heat_progress : 0)).current;
-  const glowAnim   = useRef(new Animated.Value(0.6)).current;
-
-  useEffect(() => {
-    if (heat?.heat_level === 'on_fire') {
-      Animated.loop(Animated.sequence([
-        Animated.timing(glowAnim, { toValue: 1,   duration: 600, useNativeDriver: false }),
-        Animated.timing(glowAnim, { toValue: 0.4, duration: 600, useNativeDriver: false }),
-      ])).start();
-    } else {
-      glowAnim.setValue(0.85);
-    }
-  }, [heat?.heat_level]);
 
   useEffect(() => {
     if (!heat) return;
@@ -116,50 +106,38 @@ export default function ScoutHeatCard({ userId, isDemoMode }: Props) {
 
   if (!heat) return null;
 
-  const color      = heat.heat_color;
   const isOnFire   = heat.heat_level === 'on_fire';
-  const iconName   = (HEAT_ICONS[heat.heat_level] ?? 'flame') as any;
   const levelIdx   = HEAT_LEVELS.indexOf(heat.heat_level);
+  // Heat is not an energy reading, so it keeps to the ink and gold of the
+  // system: gold once you are Hot, ink below that.
+  const color      = levelIdx >= 2 ? ed.gold : ed.inkSoft;
+  const iconName   = ((HEAT_ICONS[heat.heat_level] ?? 'flame') + '-outline') as any;
 
   return (
     <>
-      <View style={[styles.container, { borderColor: isOnFire ? color + '55' : '#1C1C2C' }]}>
+      <View style={styles.container} accessibilityLabel={`Tonight's heat: ${heat.heat_label}`}>
 
         {/* Header row */}
         <View style={styles.headerRow}>
-          <View style={[styles.iconCircle, { backgroundColor: color + '20' }]}>
-            <Animated.View style={{ opacity: isOnFire ? glowAnim : 1 }}>
-              <Ionicons name={iconName} size={18} color={color} />
-            </Animated.View>
+          <View style={styles.iconCircle}>
+            <Ionicons name={iconName} size={18} color={color} />
           </View>
 
           <View style={styles.titleBlock}>
-            <Text style={styles.sectionLabel}>TONIGHT'S HEAT</Text>
-            <Animated.Text style={[styles.levelLabel, { color, opacity: isOnFire ? glowAnim : 1 }]}>
-              {heat.heat_label.toUpperCase()}
-            </Animated.Text>
+            <Text style={edType.kicker}>Tonight's heat</Text>
+            <Text style={[styles.levelLabel, { color: levelIdx >= 2 ? ed.gold : ed.ink }]}>{heat.heat_label}</Text>
           </View>
 
-          {/* Hot Nights badge */}
-          <View style={[styles.hotNightsBadge, { borderColor: color + '44' }]}>
-            <Text style={[styles.hotNightsNum, { color }]}>{heat.hot_nights}</Text>
-            <Text style={styles.hotNightsLabel}>hot{'\n'}nights</Text>
+          <View style={styles.hotNightsBadge}>
+            <Text style={styles.hotNightsNum}>{heat.hot_nights}</Text>
+            <Text style={edType.caption}>hot nights</Text>
           </View>
         </View>
 
-        {/* Level dots */}
-        <View style={styles.dotsRow}>
+        {/* Level steps */}
+        <View style={styles.stepsRow}>
           {HEAT_LEVELS.map((lvl, i) => (
-            <View key={lvl} style={styles.dotItem}>
-              <View style={[styles.dot,
-                i <= levelIdx
-                  ? { backgroundColor: color, shadowColor: color, shadowOpacity: 0.9, shadowRadius: 5, elevation: 4 }
-                  : { backgroundColor: '#1E1E2E' }
-              ]} />
-              {i < HEAT_LEVELS.length - 1 && (
-                <View style={[styles.dotLine, i < levelIdx ? { backgroundColor: color + '60' } : {}]} />
-              )}
-            </View>
+            <View key={lvl} style={[styles.step, { backgroundColor: i <= levelIdx ? color : ed.line }]} />
           ))}
         </View>
 
@@ -168,49 +146,27 @@ export default function ScoutHeatCard({ userId, isDemoMode }: Props) {
           <Animated.View style={[styles.barFill, {
             width: barAnim.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
             backgroundColor: color,
-            shadowColor: color,
-            shadowOpacity: isOnFire ? 0.9 : 0.4,
-            shadowRadius: isOnFire ? 10 : 4,
           }]} />
         </View>
 
         {/* Progress hint */}
         {heat.next_level_label && heat.pts_to_next > 0 ? (
           <Text style={styles.progressHint}>
-            <Text style={{ color: '#444' }}>{heat.pts_to_next} pts to </Text>
-            <Text style={{ color, fontWeight: '900' }}>{heat.next_level_label}</Text>
+            {heat.pts_to_next} pts to <Text style={{ color: ed.ink, fontWeight: '700' }}>{heat.next_level_label}</Text>
           </Text>
         ) : isOnFire ? (
-          <Animated.Text style={[styles.progressHint, { color, opacity: glowAnim }]}>
-            THE SCENE FEELS YOU
-          </Animated.Text>
+          <Text style={[styles.progressHint, { color: ed.gold }]}>The scene feels you.</Text>
         ) : (
-          <Text style={styles.progressHint}>Check in · Rate · Tap the bolt to heat up</Text>
+          <Text style={styles.progressHint}>Check in, rate, tap the bolt to heat up.</Text>
         )}
 
         {/* Heat stats */}
         <View style={styles.statsRow}>
-          <View style={styles.statPill}>
-            <Ionicons name="location" size={11} color={color} />
-            <Text style={[styles.statNum, { color }]}>{heat.checkins_tonight}</Text>
-            <Text style={styles.statLbl}>check-ins</Text>
-          </View>
-          <View style={styles.statPill}>
-            <Ionicons name="star" size={11} color={color} />
-            <Text style={[styles.statNum, { color }]}>{heat.ratings_tonight}</Text>
-            <Text style={styles.statLbl}>ratings</Text>
-          </View>
-          <View style={styles.statPill}>
-            <Ionicons name="flash" size={11} color={color} />
-            <Text style={[styles.statNum, { color }]}>{heat.bolts_tonight}</Text>
-            <Text style={styles.statLbl}>bolts</Text>
-          </View>
+          <Text style={styles.stat}><Text style={styles.statNum}>{heat.checkins_tonight}</Text> check-ins</Text>
+          <Text style={styles.stat}><Text style={styles.statNum}>{heat.ratings_tonight}</Text> ratings</Text>
+          <Text style={styles.stat}><Text style={styles.statNum}>{heat.bolts_tonight}</Text> bolts</Text>
           {heat.streak_days > 0 && (
-            <View style={styles.statPill}>
-              <Ionicons name="flame" size={11} color="#FF6633" />
-              <Text style={[styles.statNum, { color: '#FF6633' }]}>{heat.streak_days}</Text>
-              <Text style={styles.statLbl}>streak</Text>
-            </View>
+            <Text style={styles.stat}><Text style={styles.statNum}>{heat.streak_days}</Text> night streak</Text>
           )}
         </View>
 
@@ -238,32 +194,21 @@ export default function ScoutHeatCard({ userId, isDemoMode }: Props) {
 
 const styles = StyleSheet.create({
   container:    {
-    backgroundColor: '#0C0C15', borderRadius: 16, borderWidth: 1,
-    padding: 14, marginHorizontal: 16, marginTop: 12, overflow: 'hidden',
+    backgroundColor: ed.surface, borderRadius: edRadius.md, borderWidth: 1, borderColor: ed.line,
+    padding: 16, marginHorizontal: 16, marginTop: 12,
   },
-  headerRow:    { flexDirection: 'row', alignItems: 'center', marginBottom: 12, gap: 10 },
-  iconCircle:   { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
+  headerRow:    { flexDirection: 'row', alignItems: 'center', marginBottom: 14, gap: 12 },
+  iconCircle:   { width: 36, height: 36, borderRadius: 18, backgroundColor: ed.raised, justifyContent: 'center', alignItems: 'center' },
   titleBlock:   { flex: 1, gap: 2 },
-  sectionLabel: { fontSize: 11, color: '#8E8AA3', fontWeight: '700', letterSpacing: 1.5 },
-  levelLabel:   { fontSize: 18, fontWeight: '900', letterSpacing: 1 },
-  hotNightsBadge: {
-    alignItems: 'center', borderWidth: 1, borderRadius: 10,
-    paddingHorizontal: 8, paddingVertical: 4,
-  },
-  hotNightsNum:  { fontSize: 18, fontWeight: '900', lineHeight: 20 },
-  hotNightsLabel: { fontSize: 11, color: '#444', fontWeight: '600', letterSpacing: 0.5, textAlign: 'center' },
-  dotsRow:      { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-  dotItem:      { flexDirection: 'row', alignItems: 'center', flex: 1 },
-  dot:          { width: 10, height: 10, borderRadius: 5, shadowOffset: { width: 0, height: 0 } },
-  dotLine:      { flex: 1, height: 2, backgroundColor: '#1E1E2E', marginHorizontal: 3 },
-  barTrack:     { height: 4, backgroundColor: '#181826', borderRadius: 3, marginBottom: 6 },
-  barFill:      { height: 4, borderRadius: 3, shadowOffset: { width: 0, height: 0 } },
-  progressHint: { fontSize: 11, color: '#444', fontWeight: '600', marginBottom: 10 },
-  statsRow:     { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  statPill:     {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: '#111120', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5,
-  },
-  statNum:      { fontSize: 13, fontWeight: '900' },
-  statLbl:      { fontSize: 11, color: '#444', fontWeight: '500' },
+  levelLabel:   { fontSize: 20, lineHeight: 24, fontWeight: '700' },
+  hotNightsBadge: { alignItems: 'flex-end' },
+  hotNightsNum:  { fontSize: 20, lineHeight: 24, fontWeight: '700', color: ed.ink },
+  stepsRow:     { flexDirection: 'row', gap: 4, marginBottom: 10 },
+  step:         { flex: 1, height: 4, borderRadius: 2 },
+  barTrack:     { height: 2, backgroundColor: ed.line, borderRadius: 1, marginBottom: 8, overflow: 'hidden' },
+  barFill:      { height: 2, borderRadius: 1 },
+  progressHint: { ...edType.caption, fontSize: 13, color: ed.inkSoft, marginBottom: 12 },
+  statsRow:     { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4 },
+  stat:         { fontSize: 13, color: ed.inkFaint },
+  statNum:      { fontSize: 15, fontWeight: '700', color: ed.ink },
 });

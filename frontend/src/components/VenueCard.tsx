@@ -154,7 +154,7 @@ export const VenueCard: React.FC<VenueCardProps> = ({ venue, onPress, showBoostB
             <View style={styles.pulseRow}>
               <View style={styles.pulseBadge}>
                 <Ionicons name="flash" size={11} color={ed.gold} />
-                <Text style={styles.pulseText}>PULSE DROP · 2× CLOUT</Text>
+                <Text style={styles.pulseText}>Pulse Drop · 2× clout</Text>
               </View>
             </View>
           ) : null}
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, height: 22,
     borderRadius: edRadius.pill, backgroundColor: ed.goldSoft,
   },
-  pulseText: { fontSize: 11, fontWeight: '800', letterSpacing: 1, color: ed.gold },
+  pulseText: { fontSize: 12, fontWeight: '700', color: ed.gold },
   credit: { fontSize: 11, color: ed.inkFaint, marginTop: 6 },
   right: { alignItems: 'flex-end', justifyContent: 'space-between', minWidth: 58 },
   scoreBox: { alignItems: 'flex-end' },

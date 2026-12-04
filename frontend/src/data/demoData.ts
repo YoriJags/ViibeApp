@@ -111,11 +111,11 @@ export const DEMO_VENUES = [
     city: 'lagos',
     venue_type: 'lounge' as const,
     coordinates: { lat: 6.4295, lng: 3.4200 },
-    current_vibe_score: 65,
-    energy_level: 'lit' as const,
+    current_vibe_score: 61,
+    energy_level: 'warming' as const,
     capacity_level: 'sparse' as const,
     gate_level: 'clear' as const,
-    vibe_velocity: 'stable' as const,
+    vibe_velocity: 'heating_up' as const,
     total_ratings_24h: 14,
     is_featured: false,
     is_verified: true,
@@ -341,26 +341,11 @@ export const DEMO_VENUES = [
 ];
 
 // ===== DEMO DARK HORSES — heating venues under the radar =====
-export const DEMO_DARK_HORSES = [
-  {
-    id: 'dh1', name: 'Zinnia Rooftop', area: 'Lekki Phase 1', city: 'lagos',
-    venue_type: 'lounge', current_vibe_score: 48, energy_level: 'warming' as const,
-    capacity_level: 'vibrant' as const, gate_level: 'clear' as const,
-    vibe_velocity: 'heating_up' as const, is_featured: false,
-  },
-  {
-    id: 'dh2', name: 'Contrast Bar', area: 'Surulere', city: 'lagos',
-    venue_type: 'bar', current_vibe_score: 54, energy_level: 'warming' as const,
-    capacity_level: 'vibrant' as const, gate_level: 'clear' as const,
-    vibe_velocity: 'heating_up' as const, is_featured: false,
-  },
-  {
-    id: 'dh3', name: 'Club Voltage', area: 'Ikeja GRA', city: 'lagos',
-    venue_type: 'club', current_vibe_score: 41, energy_level: 'chill' as const,
-    capacity_level: 'sparse' as const, gate_level: 'clear' as const,
-    vibe_velocity: 'heating_up' as const, is_featured: false,
-  },
-];
+// Dark horses are picked from the demo venues by the same rule Intel applies to
+// live venues (heating up, under 62), so every card opens a real venue page.
+export const DEMO_DARK_HORSES = DEMO_VENUES.filter(
+  (v) => v.vibe_velocity === 'heating_up' && v.current_vibe_score < 62
+);
 
 // ===== DEMO COSMIC VIBE READING =====
 export const DEMO_COSMIC_READING = {
@@ -698,9 +683,9 @@ export const DEMO_LOBBY = {
       venue_id: 'demo_venue_shiro',
       name: 'Shiro Lagos',
       area: 'Victoria Island',
-      current_vibe_score: 65,
-      vibe_velocity: 'stable',
-      energy_level: 'lit',
+      current_vibe_score: 61,
+      vibe_velocity: 'heating_up',
+      energy_level: 'warming',
       capacity_level: 'sparse',
       gate_level: 'clear',
       active_pulse_tier: null,
@@ -801,8 +786,8 @@ export const DEMO_CATEGORY_TRENDING = {
   ],
   lounge: [
     { rank: 1, name: 'Red Door Lounge', score: 78, trend: 'up' as const },
-    { rank: 2, name: 'Shiro Lagos', score: 65, trend: 'stable' as const },
-    { rank: 3, name: 'The Cube Lounge', score: 69, trend: 'stable' as const },
+    { rank: 2, name: 'The Cube Lounge', score: 69, trend: 'stable' as const },
+    { rank: 3, name: 'Shiro Lagos', score: 61, trend: 'up' as const },
   ],
   restaurant: [
     { rank: 1, name: 'Hard Rock Cafe', score: 72, trend: 'stable' as const },
