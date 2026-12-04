@@ -104,7 +104,7 @@ export default function SignalDensityStrip({ density, onPress }: Props) {
           claim about the room itself. */}
       <View style={styles.labelRow}>
         <Text style={[styles.tierLabel, { color: tier.color }]}>
-          SIGNAL {tier.label.toUpperCase()}
+          {density.tier === 'none' || !DENSITY_CONFIG[density.tier] ? 'No signal' : `Signal: ${tier.label.toLowerCase()}`}
         </Text>
         <Text style={styles.countLabel}>
           {density.count} {density.count === 1 ? 'reading' : 'readings'}
@@ -148,14 +148,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tierLabel: {
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    opacity: 0.75,
+    fontSize: 11,
+    fontWeight: '600',
+    opacity: 0.85,
   },
   countLabel: {
-    fontSize: 9,
-    color: 'rgba(255,255,255,0.3)',
+    fontSize: 11,
+    color: 'rgba(255,255,255,0.45)',
     fontWeight: '500',
     fontVariant: ['tabular-nums'],
   },
