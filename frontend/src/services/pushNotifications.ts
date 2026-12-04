@@ -110,6 +110,18 @@ function handleResponse(response: Notifications.NotificationResponse): void {
   lastHandledKey = key;
 
   const data = response.notification.request.content.data as Record<string, string> | undefined;
+
+  // The morning after (backend services/afterglow.py): the verdict prompt for
+  // people who were inside, and what-you-missed for people who weren't.
+  if (data?.type === 'afterglow_prompt' && data.event_id) {
+    pushWhenReady({ pathname: '/afterglow/[id]', params: { id: data.event_id } } as any);
+    return;
+  }
+  if (data?.type === 'afterglow_missed' && data.event_id) {
+    pushWhenReady({ pathname: '/afterglow/missed/[id]', params: { id: data.event_id } } as any);
+    return;
+  }
+
   if (!data?.venue_id) return;
 
   // The arrival prompt: open the reading straight away, and let the venue
