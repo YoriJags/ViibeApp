@@ -27,6 +27,7 @@ interface TrendingVenue {
   venue: {
     id: string; name: string; area: string; current_vibe_score: number;
     coordinates: { lat: number; lng: number }; spotlight_until?: string; energy_source?: string;
+    venue_type?: string;
   };
   rank: number;
   trending_score: number;
@@ -103,6 +104,7 @@ export default function TonightScreen() {
     vibe_velocity: item.trend === 'up' ? 'heating_up' : item.trend === 'down' ? 'cooling_down' : 'stable',
     signal_count: item.scout_count,
     is_featured: !!(item.venue.spotlight_until && new Date(item.venue.spotlight_until) > new Date()),
+    venue_type: item.venue.venue_type,
   })), [data, isDemoMode]);
 
   const sponsored = data?.sponsored || [];
@@ -256,7 +258,7 @@ const styles = StyleSheet.create({
     borderRadius: edRadius.md, backgroundColor: ed.surface, borderWidth: 1, borderColor: 'rgba(255,190,59,0.35)',
   },
   sponsoredScore: { fontSize: 24, fontWeight: '700' },
-  rate: { paddingHorizontal: 14, height: 32, borderRadius: edRadius.pill, backgroundColor: ed.gold, justifyContent: 'center' },
+  rate: { paddingHorizontal: 16, height: 44, borderRadius: edRadius.pill, backgroundColor: ed.gold, justifyContent: 'center' },
   rateText: { fontSize: 13, fontWeight: '700', color: ed.bg },
   link: {
     flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16,
