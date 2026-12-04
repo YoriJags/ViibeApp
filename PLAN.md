@@ -183,7 +183,8 @@ truth; people who were not there see what they missed.
 - [ ] H1 Eligibility: a verified visit inside the event's grounds during its window
       (check-ins, auto presence with a verified position, not a walk-past), or a
       scan-bound verdict code (below). One verdict per person per event
-- [ ] H2 Scan-bound verdict codes for ticket holders: the ticketing partner issues a
+- [ ] H2 (DEFERRED, founder 4 Dec: verified-inside is enough for now) Scan-bound verdict
+      codes for ticket holders: the ticketing partner issues a
       single-use code per ticket scanned at the door and sends VIIBE only its hash (the
       partner rule stays: no names, emails or ticket ids); the attendee redeems it from the
       partner's after-event email
