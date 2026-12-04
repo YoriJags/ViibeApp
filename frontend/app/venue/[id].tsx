@@ -64,6 +64,22 @@ import AmbientOptInModal from '../../src/components/AmbientOptInModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ENERGY_COLORS, ENERGY_LABELS, ENERGY_ORDER, energyStateFor } from '../../src/theme/energy';
 import { ed, edType, edRadius, edScene } from '../../src/theme/editorial';
+import PulseOrbFooter from '../../src/components/venue/PulseOrbFooter';
+import { clock } from '../../src/services/afterglow';
+
+// Two readings per venue in any 24 hours (backend MAX_RATINGS_PER_VENUE_PER_DAY).
+// The next one opens 24 hours after the older of the two.
+const READ_WINDOW_MS = 24 * 3600 * 1000;
+function nextReadingAt(ratings?: { timestamp?: string }[]): { nextAt?: string; frac?: number } {
+  // Mongo hands back UTC times without a zone; read a zone-less time as UTC, not local.
+  const utc = (t: string) => (/[zZ]|[+-]\d\d:?\d\d$/.test(t) ? t : t + 'Z');
+  const times = (ratings || []).map((r) => Date.parse(utc(r.timestamp || ''))).filter((t) => !isNaN(t)).sort((a, b) => a - b);
+  if (!times.length) return {};
+  const opens = times[0] + READ_WINDOW_MS;
+  const left = opens - Date.now();
+  if (left <= 0) return {};
+  return { nextAt: clock(new Date(opens).toISOString()), frac: left / READ_WINDOW_MS };
+}
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
@@ -139,6 +155,7 @@ export default function VenueDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [isWithinGeofence, setIsWithinGeofence] = useState(false);
+  const [distanceM, setDistanceM] = useState<number | null>(null);
   useDwellTracker(id as string, isWithinGeofence);
 
   const [ambientOptedIn, setAmbientOptedIn]       = useState(false);
@@ -490,6 +507,7 @@ export default function VenueDetailScreen() {
         );
         const venueRadius = venue.geofence_radius_m || 100;
         const within = distance <= venueRadius;
+        setDistanceM(distance);
         setIsWithinGeofence(within);
         setGpsLocked(within);
         setVenueGeofence(venue.id, venue.name, venue.coordinates, within);
@@ -776,7 +794,7 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
       <ScrollView
         ref={scrollViewRef}
         style={styles.scrollView}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: 120 + insets.bottom }]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: 190 + insets.bottom }]}
         showsVerticalScrollIndicator={false}
         bounces={true}
       >
@@ -943,7 +961,7 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
           }]}>
             <Animated.View style={[styles.checkinBannerDot, { opacity: checkinDotAnim }]} />
             <Text style={styles.checkinBannerText}>
-              You're in
+              Inside now
               {checkinMinutes > 0 ? ` · ${checkinMinutes} min` : ' · just arrived'}
               {venueCheckinCount > 0 ? ` · ${venueCheckinCount} here` : ''}
             </Text>
@@ -1455,64 +1473,28 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
         </Animated.View>
       )}
 
-      {/* ═══ Footer: one quiet action, one pink action ═══ */}
-      <View style={[styles.stickyRateFooter, { paddingBottom: Math.max(insets.bottom, 12) + 12 }]}>
-        {showCheckin ? (
-          <TouchableOpacity
-            style={[styles.footBtn, styles.footBtnGhost, checkedInHere && styles.footBtnChecked]}
-            activeOpacity={0.8}
-            // haptic: toggle (check in / out); success once the server confirms
-            onPress={handleGhostCheckin}
-            disabled={checkinLoading}
-            accessibilityRole="button"
-            accessibilityLabel={checkedInHere ? 'Checked in. Tap to check out' : 'Check in'}
-          >
-            <Ionicons name={checkedInHere ? 'checkmark-circle' : 'location-outline'} size={20} color={checkedInHere ? ed.success : ed.ink} />
-            <Text style={styles.footBtnText}>
-              {checkinLoading ? 'Updating' : checkedInHere ? 'Checked in' : 'Check in'}
-            </Text>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            style={[styles.footBtn, styles.footBtnGhost]}
-            activeOpacity={0.8}
-            onPress={handleGetDirections}
-            accessibilityRole="button"
-            accessibilityLabel="Get directions"
-          >
-            <Ionicons name="navigate-outline" size={20} color={ed.ink} />
-            <Text style={styles.footBtnText}>Directions</Text>
-          </TouchableOpacity>
-        )}
-
-        <TouchableOpacity
-          style={[styles.footBtn, canRateNow ? styles.footBtnPrimary : styles.footBtnGhost]}
-          activeOpacity={0.8}
-          onPress={() => {
-            if (!user) { router.push('/profile'); }
-            else if (!isWithinGeofence && !isDemoMode) {
-              // haptic: warn (blocked: not at the venue yet)
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-              checkUserLocation();
-            } else {
-              // haptic: tap (primary action)
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              setShowRateModal(true);
-            }
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={!user ? 'Sign in to rate' : !isWithinGeofence && !isDemoMode ? 'Get closer to rate' : canRateNow ? 'Rate the Viibe' : 'Rating limit reached'}
-        >
-          <Ionicons
-            name={!user ? 'person-outline' : (!isWithinGeofence && !isDemoMode) ? 'location-outline' : 'flash-outline'}
-            size={20}
-            color={ed.ink}
-          />
-          <Text style={styles.footBtnText}>
-            {!user ? 'Sign in to rate' : !isWithinGeofence && !isDemoMode ? 'Get closer' : ratingStatus?.can_rate || isDemoMode ? 'Rate the Viibe' : 'Limit reached'}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      {/* ═══ Footer: the pulse orb (docs/design/actions, direction C) ═══ */}
+      <PulseOrbFooter
+        score={hasReading ? venue.current_vibe_score : null}
+        capacity={venue.capacity_level}
+        read={
+          !user ? { kind: 'signedout' }
+          : !isWithinGeofence && !isDemoMode ? { kind: 'far', meters: distanceM ?? undefined }
+          : canRateNow ? { kind: 'ready' }
+          : { kind: 'limit', ...nextReadingAt(ratingStatus?.ratings) }
+        }
+        showHere={showCheckin}
+        checkedIn={checkedInHere}
+        checkinLoading={checkinLoading}
+        onHere={handleGhostCheckin}
+        onGo={handleGetDirections}
+        onRead={() => {
+          if (!user) router.push('/profile');
+          else if (!isWithinGeofence && !isDemoMode) checkUserLocation();
+          else if (canRateNow) setShowRateModal(true);
+        }}
+        bottomInset={insets.bottom}
+      />
 
       {/* Vibe+ Upgrade Modal */}
       <VibePlusModal
@@ -1853,18 +1835,4 @@ const styles = StyleSheet.create({
   scoutPulseText: { fontSize: 13, fontWeight: '600', color: ed.ink },
   scoutPulseGap: { fontSize: 13, color: ed.inkFaint, fontWeight: '400' },
 
-  // ====== FOOTER ======
-  stickyRateFooter: {
-    position: 'absolute', bottom: 0, left: 0, right: 0,
-    flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 12,
-    backgroundColor: ed.bg, borderTopWidth: 1, borderTopColor: ed.line,
-  },
-  footBtn: {
-    flex: 1, height: 52, borderRadius: edRadius.pill,
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-  },
-  footBtnGhost: { backgroundColor: ed.raised },
-  footBtnChecked: { backgroundColor: 'rgba(123,216,143,0.12)' },
-  footBtnPrimary: { backgroundColor: ed.pink },
-  footBtnText: { fontSize: 15, fontWeight: '700', color: ed.ink },
 });

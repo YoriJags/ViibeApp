@@ -32,7 +32,7 @@
 
   // What each side says in each state.
   const here = (s) => s === 'checking' ? ['<span class="spin"></span>', 'Checking in', '']
-    : s === 'in' ? ['<span class="radar in"></span>', "You're in", '24 min']
+    : s === 'in' ? ['<span class="radar in"></span>', 'Checked in', '24 min']
     : s === 'nocheckin' ? [go, 'Directions', ''] : ['<span class="radar"></span>', "I'm here", ''];
   const read = (s) => s === 'signedout' ? { on: false, icon: person, l: 'Sign in to read', sub: '' }
     : s === 'far' ? { on: false, icon: pin, l: 'Get closer', sub: '1.2 km away' }
@@ -71,7 +71,7 @@
     const r = read(s);
     if (r.on) { r.sub = `Escape reads ${level}`; }
     // The orb row has room for short chips only; Go is always on the right.
-    const h = s === 'checking' ? ['<span class="spin"></span>', 'Checking', ''] : s === 'in' || checked ? ['<span class="radar in"></span>', "You're in", ''] : ['<span class="radar"></span>', "I'm here", ''];
+    const h = s === 'checking' ? ['<span class="spin"></span>', 'Checking', ''] : s === 'in' || checked ? ['<span class="radar in"></span>', 'Checked in', ''] : ['<span class="radar"></span>', "I'm here", ''];
     const left = s === 'nocheckin' ? '<span style="min-width:92px"></span>' : null;
     const frac = s === 'cooldown' ? .3 : r.on ? level / 100 : 0;
     const col = s === 'cooldown' ? 'rgba(255,245,222,.5)' : `var(--${lv[1]})`;

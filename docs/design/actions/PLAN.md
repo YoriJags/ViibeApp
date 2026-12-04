@@ -20,7 +20,7 @@ buttons are flat pills with stock icons and the copy reads like any app.
 **A rating on VIIBE is a reading.** Scouts "read" rooms; the score is "the reading". So the
 primary action says **Read the room**, and its icon is a small live meter (three bars at the
 room's current level) instead of a stock lightning bolt. Check in becomes **I'm here**, and
-once in, it says **You're in** with how long.
+once in, it says **Checked in**. (The page's presence banner says "Inside now", so the two never share words.)
 
 **Gloss lives on the one action.** The pink button becomes a lit, glossy surface: a top
 specular band, a soft inner edge, a short coloured shadow. Everything else stays matte glass.
@@ -41,7 +41,7 @@ founder asked for gloss and the primary action is where it earns its keep.
 |---|---|---|---|
 | Ready | I'm here | Read the room, Escape reads 94 | current_vibe_score |
 | Checking in | Checking you in (spinner) | unchanged | checkinLoading |
-| In | You're in, 24 min | unchanged | checkedInHere, checkinMinutes |
+| In | Checked in | unchanged | checkedInHere, checkinMinutes |
 | Signed out | I'm here | Sign in to read (glass, not pink) | user |
 | Too far | I'm here | 1.2 km away, get closer (glass) | calculateDistance, venueRadius |
 | Cooldown | | Next reading in 18 min (glass, with a draining ring) | cooldown_remaining_seconds |
