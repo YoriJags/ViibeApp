@@ -246,6 +246,11 @@ async def get_venue(venue_id: str, authorization: str = Header(default="")):
         venue_id, venue.get("current_vibe_score", 0)
     )
 
+    # What scouts in the room say about this kind of venue (the set, the
+    # service, the crowd): the venue page's scene module.
+    from app.services.scene_consensus import scene_consensus
+    venue["scene_consensus"] = await scene_consensus(db, venue)
+
     return venue
 
 

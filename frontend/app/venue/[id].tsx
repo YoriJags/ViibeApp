@@ -26,6 +26,7 @@ import WhenToLeaveCard from '../../src/components/WhenToLeaveCard';
 import { usePlacePhoto } from '../../src/services/usePlacePhoto';
 import EventDetails, { eventCoverUrl } from '../../src/components/EventDetails';
 import { CertifiedPill, venueIsCertified } from '../../src/components/CertifiedMark';
+import SceneModule from '../../src/components/SceneModule';
 import { sampleArrivalSound } from '../../src/services/arrivalSample';
 import { calculateDistance } from '../../src/utils/geo';
 import RateVibeModal from '../../src/components/RateVibeModal';
@@ -880,6 +881,11 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
             )}
           </View>
         </View>
+
+        {/* ====== SCENE MODULE: the set, the service, the crowd (G5) ====== */}
+        <ErrorBoundary label="Scene module">
+          <SceneModule venue={venue} isDemoMode={isDemoMode} hasReading={isDemoMode || heroSource !== 'none'} />
+        </ErrorBoundary>
 
         {/* ====== EVENT DETAILS (what the host added) ====== */}
         {(venue as any).kind === 'event' && (
