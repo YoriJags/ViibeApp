@@ -5,6 +5,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
+import { ed, edRadius } from '../theme/editorial';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
 
@@ -75,7 +76,7 @@ export default function ScoutPressureChip({ venueId, isDemoMode, style }: Props)
         </Text>
       </View>
       {showEnroute && (
-        <Text style={styles.enroute}>({enrouteCount} en route)</Text>
+        <Text style={styles.enroute}>{enrouteCount} on the way, the rest deciding</Text>
       )}
     </View>
   );
@@ -84,34 +85,15 @@ export default function ScoutPressureChip({ venueId, isDemoMode, style }: Props)
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'column',
-    backgroundColor: '#00E67610',
-    borderWidth: 1,
-    borderColor: '#00E67630',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    alignSelf: 'flex-start',
+    justifyContent: 'center',
+    backgroundColor: ed.surface,
+    borderRadius: edRadius.md,
+    paddingHorizontal: 16,
+    minHeight: 48,
+    paddingVertical: 10,
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  dot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: '#00E676',
-  },
-  label: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#00E676',
-  },
-  enroute: {
-    fontSize: 11,
-    color: '#00E67680',
-    marginTop: 2,
-    marginLeft: 13,
-  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: ed.success },
+  label: { fontSize: 15, fontWeight: '600', color: ed.ink },
+  enroute: { fontSize: 13, color: ed.inkFaint, marginTop: 2, marginLeft: 16 },
 });

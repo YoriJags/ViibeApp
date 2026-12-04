@@ -23,26 +23,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Animated, Easing, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { ed, edType, edRadius } from '../theme/editorial';
+import { ENERGY_COLORS, asEnergyState, ENERGY_LABELS } from '../theme/energy';
 import * as Haptics from 'expo-haptics';
 import { getBoltCoordinates } from '../utils/boltLocation';
 import { useVibeStore } from '../store/vibeStore';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
 
-// Matched to the venue screen this card sits on (glassy cards, gold labels,
-// the app's orange accent) rather than the thermal palette used on the
-// marketing site.
+// Editorial Night (G8): warm black card, ink text, pink only on the button
+// that does the most (Hotter). The reading's own state keeps its energy colour.
 const UI = {
-  cardBg: 'rgba(255,255,255,0.04)',
-  cardBorder: 'rgba(255,255,255,0.08)',
-  btnBg: 'rgba(255,255,255,0.06)',
-  text: '#FFFFFF',
-  muted: 'rgba(255,255,255,0.5)',
-  gold: '#C9A84C',
-  accent: '#FF6B35',
-  hot: '#FF3366',
-  cool: '#60A5FA',
+  cardBg: ed.surface,
+  btnBg: ed.raised,
+  text: ed.ink,
+  muted: ed.inkSoft,
+  accent: ed.pink,
+  cool: ENERGY_COLORS.chill,
 };
 
 /** Readings die at 15 minutes; ask once we are close. */
@@ -201,38 +198,33 @@ export default function PulseCheckCard({
   if (result) {
     return (
       <Animated.View style={[styles.card, styles.done, shell]}>
-        <Ionicons name="checkmark-circle" size={26} color={UI.accent} />
+        <Ionicons name="checkmark-circle-outline" size={28} color={ed.success} />
         <Text style={styles.doneTitle}>
-          {result.score != null ? `Now reading ${Math.round(result.score)}%` : 'Reading refreshed'}
+          {result.score != null ? `Now reading ${Math.round(result.score)}` : 'Reading refreshed'}
         </Text>
         <Text style={styles.doneSub}>
           {result.level
-            ? `${String(result.level).toUpperCase()} · yours is the freshest read`
+            ? `${ENERGY_LABELS[asEnergyState(result.level)]} · yours is the freshest read`
             : 'Yours is the freshest read'}
         </Text>
       </Animated.View>
     );
   }
 
-  const reads = (energyLevel || 'quiet').toUpperCase();
+  const readsState = asEnergyState(energyLevel || 'quiet');
+  const reads = ENERGY_LABELS[readsState].charAt(0) + ENERGY_LABELS[readsState].slice(1).toLowerCase();
   const watching = watchersNow ?? 0;
 
   const Btn = ({ d, label, tint }: { d: Delta; label: string; tint: string }) => (
     <Animated.View style={{ flex: 1, transform: [{ scale: press[d] }] }}>
       <TouchableOpacity
-        style={[styles.btn, d === 'hotter' && styles.btnHotShell]}
+        style={[styles.btn, d === 'hotter' && styles.btnHot]}
         onPress={() => submit(d)}
         disabled={busy !== null}
         activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={label}
       >
-        {d === 'hotter' ? (
-          <LinearGradient
-            colors={[UI.accent, UI.hot]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFill}
-          />
-        ) : null}
         <Text style={[styles.btnText, { color: d === 'hotter' ? UI.text : tint }]}>{label}</Text>
       </TouchableOpacity>
     </Animated.View>
@@ -249,11 +241,11 @@ export default function PulseCheckCard({
         <Animated.View style={{ opacity: breathe.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) }}>
           <View style={styles.dot} />
         </Animated.View>
-        <Text style={styles.head}>THIS READING IS GOING STALE</Text>
+        <Text style={styles.head}>This reading is going stale</Text>
       </View>
 
       <Text style={styles.question}>
-        Still <Text style={styles.reads}>{reads}</Text> in here?
+        Still <Text style={[styles.reads, { color: ENERGY_COLORS[readsState] }]}>{reads}</Text> in here?
       </Text>
 
       <View style={styles.row}>
@@ -276,41 +268,39 @@ export default function PulseCheckCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: UI.cardBg,
-    borderWidth: 1,
-    borderColor: UI.cardBorder,
-    borderRadius: 12,
-    padding: 16,
-    paddingTop: 18,
+    borderRadius: edRadius.md,
+    padding: 18,
+    paddingTop: 20,
     marginHorizontal: 16,
     marginBottom: 14,
     overflow: 'hidden',
   },
   drainTrack: {
-    position: 'absolute', top: 0, left: 0, right: 0, height: 2,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    position: 'absolute', top: 0, left: 0, right: 0, height: 3,
+    backgroundColor: ed.raised,
   },
   drainFill: {
-    height: 2,
+    height: 3,
     width: '100%',
-    backgroundColor: UI.accent,
+    backgroundColor: ed.gold,
     // scaleX shrinks from the centre by default; pin it to the left edge
     alignSelf: 'flex-start',
   },
-  headRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 10 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: UI.accent },
-  head: { color: UI.gold, fontSize: 10, fontWeight: '700', letterSpacing: 1.6 },
-  question: { color: UI.text, fontSize: 19, fontWeight: '700', marginBottom: 14 },
-  reads: { color: UI.accent },
-  row: { flexDirection: 'row', gap: 9 },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: ed.gold },
+  head: { ...edType.kicker, color: ed.gold },
+  question: { ...edType.title, marginBottom: 16 },
+  reads: { color: ed.ink },
+  row: { flexDirection: 'row', gap: 8 },
   btn: {
-    paddingVertical: 13, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1, borderColor: UI.cardBorder, backgroundColor: UI.btnBg, overflow: 'hidden',
+    height: 48, borderRadius: edRadius.pill, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: UI.btnBg, overflow: 'hidden',
   },
-  btnHotShell: { borderColor: 'transparent' },
-  btnText: { fontSize: 14, fontWeight: '700' },
-  why: { color: UI.muted, fontSize: 11, marginTop: 12, lineHeight: 16 },
-  error: { color: UI.accent, fontSize: 11, marginTop: 8 },
+  btnHot: { backgroundColor: ed.pink },
+  btnText: { fontSize: 15, fontWeight: '700' },
+  why: { color: UI.muted, fontSize: 13, marginTop: 12, lineHeight: 18 },
+  error: { color: ed.danger, fontSize: 13, marginTop: 8 },
   done: { alignItems: 'center', paddingVertical: 24 },
-  doneTitle: { color: UI.text, fontSize: 18, fontWeight: '800', marginTop: 10 },
-  doneSub: { color: UI.muted, fontSize: 12, marginTop: 5, letterSpacing: 0.4 },
+  doneTitle: { ...edType.title, marginTop: 10 },
+  doneSub: { color: UI.muted, fontSize: 13, marginTop: 4 },
 });

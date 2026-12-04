@@ -10,6 +10,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { ed, edType, edRadius } from '../theme/editorial';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
 
@@ -34,16 +35,24 @@ const DEMO: MomentumData = {
 };
 
 const VELOCITY_CONFIG: Record<Velocity, { icon: string; color: string; label: string }> = {
-  rising:  { icon: 'trending-up',   color: '#00E676', label: 'RISING' },
-  flat:    { icon: 'remove',        color: '#888',    label: 'STEADY' },
-  falling: { icon: 'trending-down', color: '#FF5252', label: 'SLOWING' },
+  rising:  { icon: 'trending-up',   color: ed.success, label: 'Rising' },
+  flat:    { icon: 'remove',        color: ed.inkSoft, label: 'Steady' },
+  falling: { icon: 'trending-down', color: ed.danger,  label: 'Slowing' },
 };
 
-const FRESHNESS_CONFIG: Record<Freshness, { color: string; label: string; dot: string }> = {
-  fresh:   { color: '#00E676', label: 'FRESH',   dot: '#00E676' },
-  cooling: { color: '#FF9933', label: 'COOLING', dot: '#FF9933' },
-  cold:    { color: '#8A8A99',    label: 'COLD',    dot: '#444'    },
+const FRESHNESS_CONFIG: Record<Freshness, { color: string; label: string }> = {
+  fresh:   { color: ed.success, label: 'Fresh' },
+  cooling: { color: ed.gold,    label: 'Cooling' },
+  cold:    { color: ed.inkSoft, label: 'Cold' },
 };
+
+/** "Quiet 207061+ min" said nothing a person can read. Minutes, hours, then days. */
+function quietFor(mins: number): string {
+  if (mins < 60) return `${mins} min`;
+  if (mins < 1440) return `${Math.floor(mins / 60)}h`;
+  const d = Math.floor(mins / 1440);
+  return `${d} day${d === 1 ? '' : 's'}`;
+}
 
 interface Props {
   venueId:    string;
@@ -77,41 +86,38 @@ export default function VibeMomentum({ venueId, isDemoMode }: Props) {
 
   return (
     <View style={styles.wrap}>
-      {/* Crowd Velocity */}
+      {/* Crowd velocity */}
       <View style={styles.cell}>
-        <View style={styles.cellLabelRow}>
-          <View style={[styles.dot, { backgroundColor: vc.color }]} />
-          <Text style={styles.cellLabel}>CROWD VELOCITY</Text>
-        </View>
-        <View style={styles.velocityRow}>
+        <Text style={styles.cellLabel}>Crowd velocity</Text>
+        <View style={styles.valueRow}>
           <Ionicons name={vc.icon as any} size={18} color={vc.color} />
-          <Text style={[styles.velocityText, { color: vc.color }]}>{vc.label}</Text>
+          <Text style={[styles.value, { color: vc.color }]}>{vc.label}</Text>
           {data.velocity_pct !== 0 && (
-            <Text style={[styles.velocityPct, { color: vc.color + 'AA' }]}>
+            <Text style={[styles.pct, { color: vc.color }]}>
               {data.velocity_pct > 0 ? '+' : ''}{data.velocity_pct}%
             </Text>
           )}
         </View>
         <Text style={styles.cellSub}>
           {data.checkins_last_10m > 0
-            ? `${data.checkins_last_10m} check-in${data.checkins_last_10m !== 1 ? 's' : ''} last 10 min`
+            ? `${data.checkins_last_10m} check-in${data.checkins_last_10m !== 1 ? 's' : ''} in the last 10 min`
             : 'No recent check-ins'}
         </Text>
       </View>
 
       <View style={styles.divider} />
 
-      {/* Vibe Freshness */}
+      {/* Freshness */}
       <View style={styles.cell}>
-        <View style={styles.cellLabelRow}>
-          <View style={[styles.dot, { backgroundColor: fc.dot }]} />
-          <Text style={styles.cellLabel}>VIIBE FRESHNESS</Text>
+        <Text style={styles.cellLabel}>Freshness</Text>
+        <View style={styles.valueRow}>
+          <View style={[styles.dot, { backgroundColor: fc.color }]} />
+          <Text style={[styles.value, { color: fc.color }]}>{fc.label}</Text>
         </View>
-        <Text style={[styles.freshnessText, { color: fc.color }]}>{fc.label}</Text>
         <Text style={styles.cellSub}>
           {data.is_decaying
-            ? `Quiet ${data.decay_minutes}+ min · -${data.decay_points} pts`
-            : 'Activity in last 45 min'}
+            ? `No activity for ${quietFor(data.decay_minutes)}${data.decay_points ? ` · ${data.decay_points} pts off` : ''}`
+            : 'Activity in the last 45 min'}
         </Text>
       </View>
     </View>
@@ -121,29 +127,17 @@ export default function VibeMomentum({ venueId, isDemoMode }: Props) {
 const styles = StyleSheet.create({
   wrap: {
     flexDirection: 'row',
-    marginHorizontal: 20,
+    marginHorizontal: 16,
     marginBottom: 16,
-    backgroundColor: '#0C0C14',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#111120',
-    overflow: 'hidden',
+    backgroundColor: ed.surface,
+    borderRadius: edRadius.md,
   },
-  cell: {
-    flex: 1,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    gap: 3,
-  },
-  cellLabelRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 4,
-  },
-  dot: { width: 4, height: 4, borderRadius: 2 },
-  cellLabel: { fontSize: 11, fontWeight: '800', color: '#444', letterSpacing: 1.5 },
-  velocityRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  velocityText: { fontSize: 14, fontWeight: '900', letterSpacing: 0.5 },
-  velocityPct:  { fontSize: 11, fontWeight: '700' },
-  freshnessText: { fontSize: 14, fontWeight: '900', letterSpacing: 0.5 },
-  cellSub: { fontSize: 11, color: '#444', fontWeight: '500' },
-  divider: { width: 1, backgroundColor: '#111120', marginVertical: 10 },
+  cell: { flex: 1, padding: 16, gap: 4 },
+  cellLabel: { ...edType.kicker },
+  valueRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  value: { fontSize: 15, fontWeight: '700' },
+  pct: { fontSize: 13, fontWeight: '600' },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  cellSub: { fontSize: 12, lineHeight: 16, color: ed.inkFaint },
+  divider: { width: 1, backgroundColor: ed.line, marginVertical: 14 },
 });

@@ -13,16 +13,20 @@ import {
   StyleSheet, ActivityIndicator,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { Ionicons } from '@expo/vector-icons';
+import { ed, edType, edRadius } from '../theme/editorial';
 import { useVibeStore } from '../store/vibeStore';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
 
-const EMOJIS: { key: string; glyph: string; label: string; color: string }[] = [
-  { key: 'fire',   glyph: '🔥', label: 'Fire',   color: '#FF4400' },
-  { key: 'music',  glyph: '🎶', label: 'Live',   color: '#9933FF' },
-  { key: 'sleep',  glyph: '😴', label: 'Dead',   color: '#444466' },
-  { key: 'dead',   glyph: '💀', label: 'Cooked', color: '#888' },
-  { key: 'bottle', glyph: '🍾', label: 'VIP',    color: '#FFD700' },
+// The reaction vocabulary. Keys are the server's; the faces are Ionicons
+// with a word, so the row reads the same on every phone (no emoji as UI).
+const EMOJIS: { key: string; icon: keyof typeof Ionicons.glyphMap; label: string }[] = [
+  { key: 'fire',   icon: 'flame-outline',         label: 'Fire' },
+  { key: 'music',  icon: 'musical-notes-outline', label: 'Live' },
+  { key: 'sleep',  icon: 'moon-outline',          label: 'Dead' },
+  { key: 'dead',   icon: 'skull-outline',         label: 'Cooked' },
+  { key: 'bottle', icon: 'wine-outline',          label: 'VIP' },
 ];
 
 const DEMO_COUNTS: Record<string, number> = {
@@ -72,6 +76,7 @@ export default function EmojiPulse({ venueId, isDemoMode }: Props) {
 
   const handleTap = async (emojiKey: string) => {
     if (sending) return;
+    // haptic: select (one reaction picked)
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
     // Bounce animation
@@ -113,17 +118,15 @@ export default function EmojiPulse({ venueId, isDemoMode }: Props) {
 
   return (
     <View style={styles.wrap}>
-      {/* Label row */}
       <View style={styles.labelRow}>
-        <View style={styles.liveDot} />
-        <Text style={styles.label}>PULSE</Text>
-        {total > 0 && (
-          <Text style={styles.totalPill}>{total} reactions · 30 min</Text>
-        )}
+        <Text style={edType.kicker}>Pulse</Text>
+        <Text style={styles.totalPill}>
+          {total > 0 ? `${total} reaction${total === 1 ? '' : 's'} · last 30 min` : 'One tap, your gut read'}
+        </Text>
       </View>
 
       {loading ? (
-        <ActivityIndicator color="#333" size="small" style={{ marginVertical: 10 }} />
+        <ActivityIndicator color={ed.inkFaint} size="small" style={{ marginVertical: 10 }} />
       ) : (
         <View style={styles.emojiRow}>
           {EMOJIS.map(e => {
@@ -134,21 +137,16 @@ export default function EmojiPulse({ venueId, isDemoMode }: Props) {
                 key={e.key}
                 onPress={() => handleTap(e.key)}
                 activeOpacity={0.75}
-                style={[
-                  styles.emojiBtn,
-                  active && { borderColor: e.color + '60', backgroundColor: e.color + '15' },
-                ]}
+                style={[styles.emojiBtn, active && styles.emojiBtnOn]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={`${e.label}${count > 0 ? `, ${count}` : ''}`}
               >
-                <Animated.Text
-                  style={[styles.glyph, { transform: [{ scale: bounceAnims[e.key] }] }]}
-                >
-                  {e.glyph}
-                </Animated.Text>
-                {count > 0 && (
-                  <Text style={[styles.count, active && { color: e.color }]}>
-                    {count}
-                  </Text>
-                )}
+                <Animated.View style={{ transform: [{ scale: bounceAnims[e.key] }] }}>
+                  <Ionicons name={e.icon} size={20} color={active ? ed.pink : ed.ink} />
+                </Animated.View>
+                <Text style={[styles.btnLabel, active && { color: ed.ink }]}>{e.label}</Text>
+                <Text style={[styles.count, active && { color: ed.pink }]}>{count > 0 ? count : ' '}</Text>
               </TouchableOpacity>
             );
           })}
@@ -160,48 +158,30 @@ export default function EmojiPulse({ venueId, isDemoMode }: Props) {
 
 const styles = StyleSheet.create({
   wrap: {
-    marginHorizontal: 20,
+    marginHorizontal: 16,
     marginBottom: 16,
-    backgroundColor: '#0C0C14',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#111120',
-    paddingVertical: 12,
-    paddingHorizontal: 14,
+    backgroundColor: ed.surface,
+    borderRadius: edRadius.md,
+    padding: 18,
   },
   labelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 10,
-  },
-  liveDot: {
-    width: 5, height: 5, borderRadius: 3,
-    backgroundColor: '#FF3366',
-  },
-  label: {
-    fontSize: 11, fontWeight: '800', color: '#444', letterSpacing: 1.5,
-  },
-  totalPill: {
-    fontSize: 11, color: '#333', fontWeight: '600', marginLeft: 4,
-  },
-  emojiRow: {
-    flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: 6,
+    marginBottom: 12,
   },
+  totalPill: { fontSize: 13, color: ed.inkFaint },
+  emojiRow: { flexDirection: 'row', gap: 6 },
   emojiBtn: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 8,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#1A1A26',
-    backgroundColor: '#0E0E1A',
-    gap: 3,
+    minHeight: 72,
+    paddingVertical: 10,
+    borderRadius: edRadius.sm,
+    backgroundColor: ed.raised,
+    gap: 4,
   },
-  glyph: { fontSize: 20 },
-  count: {
-    fontSize: 11, fontWeight: '800', color: '#8A8A99',
-  },
+  emojiBtnOn: { backgroundColor: ed.pinkSoft },
+  btnLabel: { fontSize: 11, fontWeight: '600', color: ed.inkSoft },
+  count: { fontSize: 12, fontWeight: '700', color: ed.inkSoft },
 });
