@@ -16,7 +16,8 @@ import {
   Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { ed, edRadius } from '../theme/editorial';
+import { ENERGY_COLORS, ENERGY_LABELS, asEnergyState } from '../theme/energy';
 import { rollVariableReward, RewardType } from './VariableRewardOverlay';
 
 interface Props {
@@ -32,24 +33,8 @@ interface Props {
   disabled?: boolean;                          // already dropped a pulse this session
 }
 
-// The canonical energy ladder from docs/ENERGY.md, thermal as energy always is.
-const ENERGY_COLORS: Record<string, string> = {
-  peak:    '#FF3366',
-  lit:     '#FF6B35',
-  charged: '#FFD700',
-  warming: '#9933FF',
-  chill:   '#3399FF',
-  quiet:   '#555',
-};
+// The shared ladder: the nearby room reads in its own energy colour. Peak is gold.
 
-const ENERGY_LABELS: Record<string, string> = {
-  peak:    'PEAK',
-  lit:     'LIT',
-  charged: 'CHARGED',
-  warming: 'WARMING',
-  chill:   'CHILL',
-  quiet:   'QUIET',
-};
 
 export default function NoDulling({ venueName, venueId, energyLevel, onDrop, onFullRate, onVariableReward, disabled }: Props) {
   const [dropped, setDropped] = useState(false);
@@ -59,8 +44,9 @@ export default function NoDulling({ venueName, venueId, energyLevel, onDrop, onF
   const flashOpacity = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
-  const tierColor = ENERGY_COLORS[energyLevel] ?? '#9933FF';
-  const tierLabel = ENERGY_LABELS[energyLevel] ?? 'WARMING';
+  const tierState = asEnergyState(energyLevel);
+  const tierColor = ENERGY_COLORS[tierState];
+  const tierLabel = ENERGY_LABELS[tierState].charAt(0) + ENERGY_LABELS[tierState].slice(1).toLowerCase();
 
   const handleDrop = async () => {
     if (dropped || loading || disabled) return;
@@ -96,10 +82,7 @@ export default function NoDulling({ venueName, venueId, energyLevel, onDrop, onF
 
   return (
     <Animated.View style={[styles.wrap, { transform: [{ scale: scaleAnim }] }]}>
-      <LinearGradient
-        colors={['#111118', '#0E0E16']}
-        style={styles.container}
-      >
+      <View style={styles.container}>
         {/* Flash overlay on drop */}
         <Animated.View
           style={[
@@ -112,9 +95,9 @@ export default function NoDulling({ venueName, venueId, energyLevel, onDrop, onF
 
         {/* Location pin */}
         <View style={styles.locationRow}>
-          <Ionicons name="location" size={11} color={tierColor} />
-          <Text style={[styles.nearbyText, { color: tierColor }]}>YOU'RE NEARBY</Text>
-          <View style={[styles.tierPill, { borderColor: tierColor + '40' }]}>
+          <Ionicons name="location-outline" size={14} color={ed.inkSoft} />
+          <Text style={styles.nearbyText}>You're nearby</Text>
+          <View style={styles.tierPill}>
             <View style={[styles.tierDot, { backgroundColor: tierColor }]} />
             <Text style={[styles.tierText, { color: tierColor }]}>{tierLabel}</Text>
           </View>
@@ -125,7 +108,7 @@ export default function NoDulling({ venueName, venueId, energyLevel, onDrop, onF
           <View style={styles.venueWrap}>
             <Text style={styles.venueName} numberOfLines={1}>{venueName}</Text>
             <Text style={styles.cta}>
-              {dropped ? 'Pulse dropped! 🔥' : 'Drop a pulse, no dulling'}
+              {dropped ? 'Pulse dropped. Thanks for the read.' : 'Drop a pulse, no dulling'}
             </Text>
           </View>
 
@@ -134,24 +117,22 @@ export default function NoDulling({ venueName, venueId, energyLevel, onDrop, onF
             {/* Quick pulse drop */}
             <TouchableOpacity
               style={[styles.dropBtn, !isActionable && styles.dropBtnDone]}
+              // haptic: tap (primary), success once the pulse lands
               onPress={handleDrop}
               disabled={!isActionable}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={isActionable ? `Drop a pulse at ${venueName}` : 'Pulse dropped'}
             >
               {isActionable ? (
-                <LinearGradient
-                  colors={[tierColor, tierColor + 'CC']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.dropBtnGradient}
-                >
-                  <Ionicons name="flash" size={14} color="#FFF" />
-                  <Text style={styles.dropBtnText}>PULSE</Text>
-                </LinearGradient>
+                <View style={[styles.dropBtnGradient, { backgroundColor: ed.pink }]}>
+                  <Ionicons name="flash-outline" size={16} color={ed.ink} />
+                  <Text style={styles.dropBtnText}>Pulse</Text>
+                </View>
               ) : (
                 <View style={styles.dropBtnGradient}>
-                  <Ionicons name="checkmark" size={14} color="#4CAF50" />
-                  <Text style={[styles.dropBtnText, { color: '#4CAF50' }]}>DONE</Text>
+                  <Ionicons name="checkmark" size={16} color={ed.success} />
+                  <Text style={[styles.dropBtnText, { color: ed.success }]}>Done</Text>
                 </View>
               )}
             </TouchableOpacity>
@@ -162,117 +143,42 @@ export default function NoDulling({ venueName, venueId, energyLevel, onDrop, onF
                 style={styles.rateBtn}
                 onPress={onFullRate}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Full rating"
               >
-                <Ionicons name="star-outline" size={14} color="#888" />
+                <Ionicons name="star-outline" size={18} color={ed.ink} />
               </TouchableOpacity>
             )}
           </View>
         </View>
-      </LinearGradient>
+      </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: {
-    marginHorizontal: 16,
-    marginBottom: 12,
-    borderRadius: 14,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#252530',
-  },
-  container: {
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-  },
-  flashOverlay: {
-    zIndex: 0,
-  },
-  locationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    marginBottom: 8,
-  },
-  nearbyText: {
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1.5,
-  },
-  tierPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderWidth: 1,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-    marginLeft: 4,
-  },
-  tierDot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-  },
-  tierText: {
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1,
-  },
-  mainRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  venueWrap: {
-    flex: 1,
-  },
-  venueName: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFF',
-    marginBottom: 2,
-  },
-  cta: {
-    fontSize: 11,
-    color: '#666',
-  },
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  dropBtn: {
-    borderRadius: 10,
-    overflow: 'hidden',
-  },
-  dropBtnDone: {
-    backgroundColor: '#1A1A28',
-    borderRadius: 10,
-  },
+  wrap: { marginHorizontal: 16, marginBottom: 12, borderRadius: edRadius.md, overflow: 'hidden', backgroundColor: ed.surface },
+  container: { paddingHorizontal: 16, paddingVertical: 14 },
+  flashOverlay: { zIndex: 0 },
+  locationRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
+  nearbyText: { fontSize: 13, fontWeight: '600', color: ed.inkSoft },
+  tierPill: { flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 4 },
+  tierDot: { width: 8, height: 8, borderRadius: 4 },
+  tierText: { fontSize: 13, fontWeight: '700' },
+  mainRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  venueWrap: { flex: 1 },
+  venueName: { fontSize: 15, fontWeight: '700', color: ed.ink, marginBottom: 2 },
+  cta: { fontSize: 13, color: ed.inkFaint },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  dropBtn: { borderRadius: edRadius.pill, overflow: 'hidden' },
+  dropBtnDone: { backgroundColor: ed.raised },
   dropBtnGradient: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    paddingHorizontal: 16, height: 44, borderRadius: edRadius.pill,
   },
-  dropBtnText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#FFF',
-    letterSpacing: 0.8,
-  },
+  dropBtnText: { fontSize: 15, fontWeight: '700', color: ed.ink },
   rateBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: '#1A1A28',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#252530',
+    width: 44, height: 44, borderRadius: 22, backgroundColor: ed.raised,
+    alignItems: 'center', justifyContent: 'center',
   },
 });

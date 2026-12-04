@@ -1,14 +1,16 @@
 /**
- * VibeIntelCarousel - Auto-rotating AI narrative for the Trending page
+ * VibeIntelCarousel: the auto-rotating narrative card on Intel (G8, Editorial
+ * Night; the "VIIBE INTEL" card in d1_tonight).
  *
- * Generates 3-4 insight cards from vibeMaster templates + live trending data.
- * Each card: emoji + headline + subtext. Crossfade animation every 5s.
- * Stats strip below (Active | Hot Spots | Avg Vibe).
+ * Generates 3-4 insight cards from vibeMaster templates + the ranked rooms.
+ * Each card: icon + headline + line. Crossfade every 5s.
+ * Stats strip below (active, hot spots, avg Viibe).
  */
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { publicTheme, spacing, borderRadius, typography } from '../theme/floors';
+import { ed, edType, edRadius } from '../theme/editorial';
+import { energyColor, energyStateFor } from '../theme/energy';
 import {
   generateDailyPulse,
   getVenueCommentary,
@@ -16,9 +18,8 @@ import {
   CityMood,
 } from '../utils/vibeMaster';
 
-const { colors } = publicTheme;
-
 // ─── Types ──────────────────────────────────────────────────────
+
 interface TrendingVenue {
   venue: {
     id: string;
@@ -34,10 +35,9 @@ interface TrendingVenue {
 }
 
 interface InsightCard {
-  emoji: string;
+  icon: string;
   headline: string;
   subtext: string;
-  accentColor: string;
 }
 
 interface VibeIntelCarouselProps {
@@ -46,16 +46,21 @@ interface VibeIntelCarouselProps {
   isWeekend: boolean;
 }
 
-// ─── Mood-to-color mapping ──────────────────────────────────────
-const MOOD_COLORS: Record<CityMood, string> = {
-  high: '#FF3366',
-  weekend: '#FFD700',
-  rainy: '#00D4FF',
-  mid: '#FF9800',
-  low: '#888888',
+// One quiet icon per city mood, in place of the templates' emoji.
+const MOOD_ICONS: Record<CityMood, string> = {
+  high: 'flame-outline',
+  weekend: 'sparkles-outline',
+  rainy: 'rainy-outline',
+  mid: 'pulse-outline',
+  low: 'moon-outline',
 };
 
+// The vibeMaster templates end in emoji; the UI shows the words only.
+const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu;
+const plain = (t: string) => t.replace(EMOJI, '').replace(/\s{2,}/g, ' ').trim();
+
 // ─── Component ──────────────────────────────────────────────────
+
 export default function VibeIntelCarousel({
   venues,
   city,
@@ -77,7 +82,7 @@ export default function VibeIntelCarousel({
     };
   }, [venues]);
 
-  // Generate insight cards from live data + vibeMaster
+  // Generate insight cards from the readings + vibeMaster
   const insights = useMemo((): InsightCard[] => {
     if (!venues.length) return [];
 
@@ -108,10 +113,9 @@ export default function VibeIntelCarousel({
     const cards: InsightCard[] = [
       // Card 1: City mood
       {
-        emoji: pulse.emoji,
-        headline: pulse.headline,
-        subtext: pulse.subtext,
-        accentColor: MOOD_COLORS[pulse.mood] || colors.primary,
+        icon: MOOD_ICONS[pulse.mood] || 'pulse-outline',
+        headline: plain(pulse.headline),
+        subtext: plain(pulse.subtext),
       },
     ];
 
@@ -126,30 +130,27 @@ export default function VibeIntelCarousel({
         city,
       );
       cards.push({
-        emoji: '\u{1F451}',
-        headline: `${topVenue.venue.name} is #1`,
-        subtext: commentary,
-        accentColor: '#FFD700',
+        icon: 'trophy-outline',
+        headline: `${topVenue.venue.name} leads with ${Math.round(topVenue.energy_percent)}`,
+        subtext: plain(commentary),
       });
     }
 
     // Card 3: Rising star
     if (risingVenue && risingVenue.venue.id !== topVenue?.venue.id) {
       cards.push({
-        emoji: '\u{1F4C8}',
+        icon: 'trending-up-outline',
         headline: `${risingVenue.venue.name} is rising fast`,
-        subtext: `${risingVenue.check_in_velocity} checks/hr and climbing! The vibe dey increase.`,
-        accentColor: '#00E676',
+        subtext: `${risingVenue.check_in_velocity} check-ins an hour and climbing. The vibe dey increase.`,
       });
     }
 
     // Card 4: Scout activity
     const totalScouts = venues.reduce((s, v) => s + v.scout_count, 0);
     cards.push({
-      emoji: '\u{1F50D}',
-      headline: `${totalScouts} Scouts Active`,
-      subtext: `${totalScouts} vibe scouts checking ${venues.length} spots across ${cityName} tonight.`,
-      accentColor: '#00D4FF',
+      icon: 'eye-outline',
+      headline: `${totalScouts} scouts out`,
+      subtext: `${totalScouts} scouts reading ${venues.length} spots across ${cityName} tonight.`,
     });
 
     return cards;
@@ -191,34 +192,24 @@ export default function VibeIntelCarousel({
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <View style={styles.labelRow}>
-          <Ionicons name="sparkles" size={14} color={colors.primary} />
-          <Text style={styles.label}>VIIBE INTEL</Text>
-        </View>
+        <Text style={edType.kicker}>Viibe intel</Text>
         <View style={styles.dotsRow}>
           {insights.map((_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.dot,
-                i === activeIndex && {
-                  backgroundColor: current.accentColor,
-                  width: 16,
-                },
-              ]}
-            />
+            <View key={i} style={[styles.dot, i === activeIndex && styles.dotOn]} />
           ))}
         </View>
       </View>
 
       {/* Card content with crossfade */}
       <Animated.View style={[styles.cardContent, { opacity: fadeAnim }]}>
-        <Text style={styles.cardEmoji}>{current.emoji}</Text>
+        <View style={styles.icon}>
+          <Ionicons name={current.icon as any} size={18} color={ed.inkSoft} />
+        </View>
         <View style={styles.cardTextWrap}>
-          <Text style={styles.cardHeadline} numberOfLines={1}>
+          <Text style={styles.cardHeadline} numberOfLines={2}>
             {current.headline}
           </Text>
-          <Text style={styles.cardSubtext} numberOfLines={2}>
+          <Text style={styles.cardSubtext} numberOfLines={3}>
             {current.subtext}
           </Text>
         </View>
@@ -226,22 +217,11 @@ export default function VibeIntelCarousel({
 
       {/* Stats strip */}
       <View style={styles.statsStrip}>
-        <View style={styles.stripItem}>
-          <Text style={styles.stripValue}>{cityEnergy.active}</Text>
-          <Text style={styles.stripLabel}>Active</Text>
-        </View>
-        <View style={styles.stripDivider} />
-        <View style={styles.stripItem}>
-          <Text style={[styles.stripValue, { color: colors.vibe.electric }]}>
-            {cityEnergy.hot}
-          </Text>
-          <Text style={styles.stripLabel}>Hot Spots</Text>
-        </View>
-        <View style={styles.stripDivider} />
-        <View style={styles.stripItem}>
-          <Text style={styles.stripValue}>{cityEnergy.avg}</Text>
-          <Text style={styles.stripLabel}>Avg Viibe</Text>
-        </View>
+        <Text style={styles.stat}><Text style={styles.statValue}>{cityEnergy.active}</Text> active</Text>
+        <Text style={styles.stat}><Text style={styles.statValue}>{cityEnergy.hot}</Text> hot spots</Text>
+        <Text style={styles.stat}>
+          <Text style={[styles.statValue, { color: energyColor(energyStateFor(cityEnergy.avg)) }]}>{cityEnergy.avg}</Text> avg Viibe
+        </Text>
       </View>
     </View>
   );
@@ -249,92 +229,35 @@ export default function VibeIntelCarousel({
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: spacing.lg,
-    marginBottom: spacing.lg,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: borderRadius.xl,
-    padding: spacing.md,
+    backgroundColor: ed.surface,
+    borderRadius: edRadius.md,
+    padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: ed.line,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: spacing.sm,
+    marginBottom: 12,
   },
-  labelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  label: {
-    fontSize: typography.fontSize.xs,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.secondary,
-    letterSpacing: 1.5,
-  },
-  dotsRow: {
-    flexDirection: 'row',
-    gap: 4,
-    alignItems: 'center',
-  },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-  },
-  cardContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-    minHeight: 56,
-  },
-  cardEmoji: {
-    fontSize: 28,
-    marginRight: spacing.md,
-  },
-  cardTextWrap: {
-    flex: 1,
-  },
-  cardHeadline: {
-    fontSize: typography.fontSize.md,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-    marginBottom: 2,
-  },
-  cardSubtext: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-    lineHeight: 18,
-  },
+  dotsRow: { flexDirection: 'row', gap: 4, alignItems: 'center' },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: ed.lineStrong },
+  dotOn: { width: 16, backgroundColor: ed.ink },
+  cardContent: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, minHeight: 72 },
+  icon: { width: 36, height: 36, borderRadius: 18, backgroundColor: ed.raised, alignItems: 'center', justifyContent: 'center' },
+  cardTextWrap: { flex: 1 },
+  cardHeadline: { ...edType.title, fontSize: 18, lineHeight: 22, marginBottom: 4 },
+  cardSubtext: { ...edType.body, fontSize: 14, lineHeight: 20 },
   statsStrip: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 16,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
-    paddingTop: spacing.sm,
-    marginTop: spacing.xs,
+    borderTopColor: ed.line,
+    paddingTop: 12,
+    marginTop: 12,
   },
-  stripItem: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  stripValue: {
-    fontSize: typography.fontSize.md,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-  },
-  stripLabel: {
-    fontSize: 10,
-    color: colors.text.muted,
-    marginTop: 2,
-  },
-  stripDivider: {
-    width: 1,
-    height: 20,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-  },
+  stat: { fontSize: 13, color: ed.inkFaint },
+  statValue: { fontSize: 15, fontWeight: '700', color: ed.ink },
 });

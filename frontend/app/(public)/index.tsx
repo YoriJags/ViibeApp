@@ -865,7 +865,8 @@ export default function MapScreen() {
               subtitle: 'The weekend pulse',
               render: () => (
                 <WeekendCard
-                  pulseScore={cityEnergy?.energy_score ?? 50}
+                  // No reading, no number: the card hides the energy line instead of a default 50.
+                  pulseScore={cityEnergy?.energy_score ?? null}
                   onDismiss={() => setWeekendDismissed(true)}
                   onExplore={() => router.push('/(public)/trending')}
                 />
@@ -921,13 +922,18 @@ export default function MapScreen() {
           {filteredVenues.length > 0 && (
             <TouchableOpacity
               style={styles.quickRateStrip}
+              // haptic: none (opens a sheet). Existing call kept for the helper pass.
               onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setShowSwipeRate(true); analytics.track(EVENT.QUICK_RATE_OPENED, { city: selectedCity, venue_count: filteredVenues.length }); }}
               activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Quick rate: swipe through tonight's spots"
             >
-              <View style={styles.quickRateDot} />
-              <Text style={styles.quickRateLabel}>QUICK RATE</Text>
-              <Text style={styles.quickRateSub}>Swipe through tonight's spots</Text>
-              <Ionicons name="chevron-forward" size={14} color="#FF3366" />
+              <View style={styles.quickRateIcon}><Ionicons name="swap-horizontal-outline" size={18} color="#FFF5DE" /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.quickRateLabel}>Quick rate</Text>
+                <Text style={styles.quickRateSub}>Swipe through tonight's spots</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#8F889E" />
             </TouchableOpacity>
           )}
 
@@ -935,7 +941,6 @@ export default function MapScreen() {
           {vibePersona && selectedCategory === 'all' && (
             <View style={styles.personaChip}>
               <Text style={styles.personaChipText}>
-                {vibePersona === 'turn_up' ? '🎉' : vibePersona === 'grown_sexy' ? '🍸' : vibePersona === 'culture' ? '🎵' : '🌙'}{' '}
                 Sorted for your vibe
               </Text>
             </View>
@@ -1333,17 +1338,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255,51,102,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,51,102,0.3)',
-    borderRadius: 20,
+    backgroundColor: '#1D1A23',
+    borderRadius: 999,
     paddingHorizontal: 12,
-    paddingVertical: 5,
+    height: 28,
     marginBottom: 8,
-    marginLeft: 16,
+    marginLeft: 20,
   },
   personaChipText: {
-    color: '#FF3366',
+    color: '#C9C2D6',
     fontSize: 12,
     fontWeight: '600',
   },
@@ -1485,32 +1488,19 @@ const styles = StyleSheet.create({
   quickRateStrip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 12,
     marginHorizontal: 16,
     marginBottom: 14,
-    backgroundColor: '#0D0D1A',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#FF336622',
-    paddingHorizontal: 14,
-    paddingVertical: 11,
+    backgroundColor: '#141218',
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    minHeight: 64,
+    paddingVertical: 12,
   },
-  quickRateDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: '#FF3366',
+  quickRateIcon: {
+    width: 36, height: 36, borderRadius: 18, backgroundColor: '#1D1A23',
+    alignItems: 'center', justifyContent: 'center',
   },
-  quickRateLabel: {
-    fontSize: 11,
-    fontWeight: '900',
-    color: '#FF3366',
-    letterSpacing: 1.5,
-  },
-  quickRateSub: {
-    fontSize: 11,
-    color: '#444',
-    fontWeight: '500',
-    flex: 1,
-  },
+  quickRateLabel: { fontSize: 15, fontWeight: '600', color: '#FFF5DE' },
+  quickRateSub: { fontSize: 13, color: '#8F889E', marginTop: 1 },
 });

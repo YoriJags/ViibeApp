@@ -19,7 +19,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Location from 'expo-location';
 import { getBoltCoordinates } from '../../src/utils/boltLocation';
 import * as Haptics from 'expo-haptics';
-import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useVibeStore } from '../../src/store/vibeStore';
 import WhenToLeaveCard from '../../src/components/WhenToLeaveCard';
@@ -63,7 +62,8 @@ import { useDwellTracker } from '../../src/hooks/useDwellTracker';
 import { useAudioSensor } from '../../src/hooks/useAudioSensor';
 import AmbientOptInModal from '../../src/components/AmbientOptInModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ENERGY_COLORS, ENERGY_LABELS, energyStateFor } from '../../src/theme/energy';
+import { ENERGY_COLORS, ENERGY_LABELS, ENERGY_ORDER, energyStateFor } from '../../src/theme/energy';
+import { ed, edType, edRadius, edScene } from '../../src/theme/editorial';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
@@ -520,14 +520,14 @@ export default function VenueDetailScreen() {
 
   // Persona identity reinforcement — fires after a successful rating
   const PERSONA_MESSAGES: Record<string, Record<string, string>> = {
-    turn_up:    { club: "Turn Up certified 🔥", bar: "The scene knows you 🔥", concert: "You caught the wave ⚡", default: "Turn Up sensor activated 🔥" },
-    grown_sexy: { lounge: "Classic Luxe taste 🥂", restaurant: "Refined as always 🥂", bar: "Curated. That's the Luxe way 🥂", default: "The Luxe eye never misses 🥂" },
-    culture:    { concert: "Pure culture alignment 🎵", default: "Culture documented 🎵" },
-    chill_set:  { restaurant: "Smooth operator 😌", lounge: "Easy living 😌", default: "Low-key, high taste 😌" },
+    turn_up:    { club: 'Turn Up certified', bar: 'The scene knows you', concert: 'You caught the wave', default: 'Turn Up sensor on' },
+    grown_sexy: { lounge: 'Classic Luxe taste', restaurant: 'Refined as always', bar: "Curated. That's the Luxe way", default: 'The Luxe eye never misses' },
+    culture:    { concert: 'Pure culture alignment', default: 'Culture documented' },
+    chill_set:  { restaurant: 'Smooth operator', lounge: 'Easy living', default: 'Low-key, high taste' },
   };
   const showPersonaToast = (persona: string | null, venueType: string | null) => {
     const map = persona ? PERSONA_MESSAGES[persona] : null;
-    const msg = map ? (map[venueType ?? ''] ?? map['default'] ?? null) : "Your signal is live 📡";
+    const msg = map ? (map[venueType ?? ''] ?? map['default'] ?? null) : 'Your signal is live';
     if (!msg) return;
     setPersonaToast(msg);
     personaToastAnim.setValue(0);
@@ -677,20 +677,16 @@ export default function VenueDetailScreen() {
 const getVibeColor = (score: number, capacity = 'sparse') =>
     ENERGY_COLORS[energyStateFor(score, capacity)];
 
+  // When a scout last confirmed the room with a photo. Only said when there is
+  // one: the demo has no snapshot time, so it says nothing rather than invent one.
   const getSnapshotTimeAgo = () => {
-    // Demo venues carry a reading but no snapshot time, so the header said
-    // "No recent snapshot" beside a 96 score and "Fresh".
-    if (!venue?.last_snapshot_time) return isDemoMode ? 'Verified 4m ago' : 'No recent snapshot';
-    const now = new Date();
-    const snapshot = new Date(venue.last_snapshot_time);
-    const diffMs = now.getTime() - snapshot.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    
-    if (diffMins < 1) return 'Verified just now';
-    if (diffMins < 60) return `Verified ${diffMins}m ago`;
+    if (!venue?.last_snapshot_time) return '';
+    const diffMins = Math.floor((Date.now() - new Date(venue.last_snapshot_time).getTime()) / 60000);
+    if (diffMins < 1) return 'Scout photo just now';
+    if (diffMins < 60) return `Scout photo ${diffMins} min ago`;
     const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) return `Verified ${diffHours}h ago`;
-    return `Verified ${Math.floor(diffHours / 24)}d ago`;
+    if (diffHours < 24) return `Scout photo ${diffHours}h ago`;
+    return `Scout photo ${Math.floor(diffHours / 24)} days ago`;
   };
 
   const getPlaceholderImage = () => {
@@ -748,10 +744,10 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.errorContainer}>
-          <Ionicons name="alert-circle" size={64} color="#FF5252" />
+          <Ionicons name="alert-circle-outline" size={48} color={ed.inkFaint} />
           <Text style={styles.errorText}>Venue not found</Text>
           <TouchableOpacity style={styles.backButtonLarge} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back">
-            <Text style={styles.backButtonText}>Go Back</Text>
+            <Text style={styles.backButtonText}>Go back</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -760,7 +756,20 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
 
   const vibeColor = getVibeColor(venue.current_vibe_score, venue.capacity_level ?? 'sparse');
   const vibeStateLabel = getVibeState(venue.current_vibe_score, venue.capacity_level ?? 'sparse');
-  const hasPulseDrop = venue.active_pulse_tier !== null;
+  // `!= null`: a venue without the field has no pulse drop (undefined used to count as one).
+  const hasPulseDrop = venue.active_pulse_tier != null;
+  // A reading backs the number, the crowd, the door and the trend. The demo
+  // walks a fully read city; live with no scout reading shows none of them.
+  const hasReading = isDemoMode || heroSource !== 'none';
+  const scene = edScene[(venue as any).venue_type] ?? edScene[(venue as any).kind] ?? null;
+  const velocityWord = venue.vibe_velocity === 'heating_up' ? 'Heating up'
+    : venue.vibe_velocity === 'cooling_down' ? 'Cooling down' : 'Steady';
+  const crowdWord = venue.capacity_level === 'full' ? 'Packed' : venue.capacity_level === 'vibrant' ? 'Filling up' : 'Plenty of room';
+  const doorWord = venue.gate_level === 'blocked' ? 'Long queue' : venue.gate_level === 'slow' ? 'Short wait' : 'Walk in';
+  const snapshotAgo = getSnapshotTimeAgo();
+  const canRateNow = !!user && (isWithinGeofence || isDemoMode) && (ratingStatus?.can_rate || isDemoMode);
+  const showCheckin = (isWithinGeofence || isDemoMode) && !!user;
+  const checkedInHere = activeCheckin?.venue_id === venue?.id;
 
   return (
     <SafeAreaView style={styles.container} edges={[]}>
@@ -772,18 +781,17 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
         bounces={true}
       >
 
-        {/* ====== CINEMATIC HERO ====== */}
+        {/* ====== HERO: photo, scene, name, the reading ====== */}
         <View style={styles.heroContainer}>
           <Image
             source={{ uri: eventCoverUrl((venue as any).cover_image_url) || venue.last_snapshot_url || placePhoto?.url || getPlaceholderImage() }}
             style={styles.heroImage}
             resizeMode="cover"
           />
-
-          {/* Cinematic bottom gradient */}
           <LinearGradient
-            colors={['transparent', 'rgba(0,0,0,0.5)', '#000']}
-            style={styles.heroGradient}
+            colors={['rgba(10,9,13,0.35)', 'rgba(10,9,13,0)', 'rgba(10,9,13,0.75)', ed.bg]}
+            locations={[0, 0.25, 0.7, 1]}
+            style={StyleSheet.absoluteFillObject}
           />
 
           {/* Google requires its photos to carry the author's name. */}
@@ -795,96 +803,120 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
             </Text>
           )}
 
-          {/* Pulse-drop gold shimmer */}
-          {hasPulseDrop && (
-            <LinearGradient
-              colors={['rgba(201,168,76,0.18)', 'transparent']}
-              style={StyleSheet.absoluteFillObject}
-            />
-          )}
-
-          {/* Top row: back + snapshot pill + actions */}
+          {/* Top row: back on the left, share, save and alerts on the right */}
           <View style={styles.heroTopRow}>
-            <TouchableOpacity style={styles.heroBackBtn} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back">
-              <Ionicons name="arrow-back" size={20} color="#FFF" />
+            <TouchableOpacity style={styles.heroIconBtn} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back">
+              <Ionicons name="chevron-back" size={22} color={ed.ink} />
             </TouchableOpacity>
-
-            {/* Snapshot time pill — centered */}
-            <View style={styles.heroSnapshotPill}>
-              <Ionicons name="eye" size={10} color="#4CAF50" />
-              <Text style={styles.heroSnapshotText}>{getSnapshotTimeAgo()}</Text>
-            </View>
-
-            {/* Right-side action buttons */}
             <View style={styles.heroActionsRow}>
-              <TouchableOpacity style={styles.heroActionBtn} onPress={handleShare} accessibilityRole="button" accessibilityLabel="Share venue">
-                <Ionicons name="share-social-outline" size={18} color="#FFF" />
+              <TouchableOpacity style={styles.heroIconBtn} onPress={handleShare} accessibilityRole="button" accessibilityLabel="Share venue">
+                <Ionicons name="share-outline" size={20} color={ed.ink} />
               </TouchableOpacity>
               {isAuthenticated && (
-                <TouchableOpacity style={styles.heroActionBtn} onPress={handleToggleLobby} accessibilityRole="button" accessibilityLabel={inLobby ? 'Remove from your lobby' : 'Save to your lobby'}>
-                  <Ionicons
-                    name={inLobby ? 'bookmark' : 'bookmark-outline'}
-                    size={18}
-                    color={inLobby ? '#C9A84C' : '#FFF'}
-                  />
+                <TouchableOpacity style={styles.heroIconBtn} onPress={handleToggleLobby} accessibilityRole="button" accessibilityLabel={inLobby ? 'Remove from your lobby' : 'Save to your lobby'}>
+                  <Ionicons name={inLobby ? 'bookmark' : 'bookmark-outline'} size={20} color={inLobby ? ed.gold : ed.ink} />
                 </TouchableOpacity>
               )}
               {isAuthenticated && (
-                <TouchableOpacity style={styles.heroActionBtn} onPress={() => setShowAlertModal(true)} accessibilityRole="button" accessibilityLabel="Venue alerts">
-                  <Ionicons
-                    name={venueAlerts.length > 0 ? 'notifications' : 'notifications-outline'}
-                    size={18}
-                    color={venueAlerts.length > 0 ? '#C9A84C' : '#FFF'}
-                  />
+                <TouchableOpacity style={styles.heroIconBtn} onPress={() => setShowAlertModal(true)} accessibilityRole="button" accessibilityLabel="Venue alerts">
+                  <Ionicons name={venueAlerts.length > 0 ? 'notifications' : 'notifications-outline'} size={20} color={venueAlerts.length > 0 ? ed.gold : ed.ink} />
                 </TouchableOpacity>
               )}
             </View>
-          </View>
-
-          {/* Bottom hero info: name + vibe state label + score badge */}
-          <View style={styles.heroBottom}>
-            <Text style={[styles.heroVenueName, { paddingRight: 110 }]} numberOfLines={2}>{venue.name}</Text>
-            {/* Only a scouts' reading is the energy. Demo is labelled; no reading says so. */}
-            {heroSource === 'scouts' ? (
-              <Text style={[styles.heroVenueState, { color: vibeColor }]}>{vibeStateLabel}</Text>
-            ) : heroSource === 'demo' ? (
-              <Text style={[styles.heroVenueState, { color: vibeColor }]}>{vibeStateLabel} · DEMO</Text>
-            ) : (
-              <Text style={[styles.heroVenueState, { color: '#A89B8C' }]}>No reading yet</Text>
-            )}
-
-            {/* Vibe score badge — bottom-right */}
-            {heroSource !== 'none' ? (
-              <View style={styles.heroScoreBadge}>
-                <Text style={[styles.heroScoreNumber, { color: vibeColor }]}>
-                  {Math.round(venue.current_vibe_score)}
-                  <Text style={{ fontSize: 20, fontWeight: '700' }}>%</Text>
-                </Text>
-                <Text style={styles.heroScoreLabel}>
-                  {heroSource === 'scouts' ? 'VIIBE SCORE' : 'DEMO SCORE'}
-                </Text>
-              </View>
-            ) : null}
-
-            {/* Certified + Verified badges */}
-            {(venue.vibe_certified || venue.is_verified || venueIsCertified(venue)) && (
-              <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-                {venueIsCertified(venue) && <CertifiedPill />}
-                {venue.vibe_certified && <CertifiedBadge compact />}
-                {venue.is_verified && (
-                  <View style={styles.heroCertBadge}>
-                    <Ionicons name="checkmark-circle" size={12} color="#4CAF50" />
-                    <Text style={{ fontSize: 11, color: '#4CAF50', fontWeight: '700', letterSpacing: 1 }}>VERIFIED</Text>
-                  </View>
-                )}
-              </View>
-            )}
           </View>
         </View>
 
+        <View style={styles.head}>
+          {/* Scene, area and the marks a person or the signal has earned */}
+          <View style={styles.tagRow}>
+            {scene && (
+              <View style={styles.sceneTag}>
+                <Ionicons name={scene.icon as any} size={13} color={scene.accent} />
+                <Text style={[styles.sceneTagText, { color: scene.accent }]}>{scene.label}</Text>
+              </View>
+            )}
+            {!!venue.area && <Text style={styles.areaText} numberOfLines={1}>{venue.area}</Text>}
+            {venueIsCertified(venue) && <CertifiedPill />}
+            {venue.vibe_certified && <CertifiedBadge compact />}
+            {venue.is_verified && (
+              <View style={styles.verifiedPill}>
+                <Ionicons name="checkmark-circle-outline" size={13} color={ed.inkSoft} />
+                <Text style={styles.verifiedText}>Verified venue</Text>
+              </View>
+            )}
+          </View>
+
+          <Text style={[styles.heroVenueName, venue.name?.length > 18 && { fontSize: 34, lineHeight: 38 }]} numberOfLines={2}>
+            {venue.name}
+          </Text>
+
+          {/* The reading. Only a scouts' reading is the energy; the demo's
+              sample says so quietly; no reading says so plainly. */}
+          {hasReading && heroSource !== 'none' ? (
+            <View style={styles.scoreRow}>
+              <Text style={[styles.scoreNumber, { color: vibeColor }]}>{Math.round(venue.current_vibe_score)}</Text>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <View style={styles.statePill}>
+                  <View style={[styles.stateDot, { backgroundColor: vibeColor }]} />
+                  <Text style={[styles.stateText, { color: vibeColor }]} numberOfLines={1}>
+                    {vibeStateLabel} · {velocityWord}
+                  </Text>
+                </View>
+                <Text style={styles.scoreCaption} numberOfLines={1}>
+                  {heroSource === 'demo'
+                    ? 'Sample reading'
+                    : (venue.active_scouts ?? 0) > 0
+                      ? `${venue.active_scouts} scout${venue.active_scouts !== 1 ? 's' : ''}${venue.last_rated_mins_ago != null ? ` · ${venue.last_rated_mins_ago <= 1 ? 'just now' : `${venue.last_rated_mins_ago}m ago`}` : ''}`
+                      : 'From scouts inside'}
+                </Text>
+              </View>
+              {venueCheckinCount > 0 && (
+                <>
+                  <View style={styles.vline} />
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <Text style={styles.hereNumber}>{venueCheckinCount}</Text>
+                    <Text style={styles.scoreCaption}>here now</Text>
+                  </View>
+                </>
+              )}
+            </View>
+          ) : (
+            <View style={styles.scoreRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.noReadingTitle}>No reading yet</Text>
+                <Text style={styles.scoreCaption}>A score appears the moment a scout inside taps in.</Text>
+              </View>
+              {venueCheckinCount > 0 && (
+                <>
+                  <View style={styles.vline} />
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <Text style={styles.hereNumber}>{venueCheckinCount}</Text>
+                    <Text style={styles.scoreCaption}>here now</Text>
+                  </View>
+                </>
+              )}
+            </View>
+          )}
+
+          {snapshotAgo ? <Text style={styles.snapshotText}>{snapshotAgo}</Text> : null}
+
+          {/* Pulse drop: a promoted night, marked quietly in gold */}
+          {hasPulseDrop && (
+            <View style={styles.pulseDropRow}>
+              <Ionicons name="sparkles-outline" size={13} color={ed.gold} />
+              <Text style={styles.pulseDropText}>Pulse drop running tonight</Text>
+            </View>
+          )}
+        </View>
+
+        {/* ====== AFTERGLOW SLOT (reserved, SCREEN_MAP.md problem 5) ======
+            Once an event has ended, "How it went" and "Give verdict" sit here,
+            straight under the hero and above the scene module. Added after the
+            G8 merge; keep this spot free when restyling. */}
+
         {/* ====== SCENE MODULE: the set, the service, the crowd (G5) ====== */}
         <ErrorBoundary label="Scene module">
-          <SceneModule venue={venue} isDemoMode={isDemoMode} hasReading={isDemoMode || heroSource !== 'none'} />
+          <SceneModule venue={venue} isDemoMode={isDemoMode} hasReading={hasReading} />
         </ErrorBoundary>
 
         {/* ====== EVENT DETAILS (what the host added) ====== */}
@@ -903,132 +935,108 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
           </ErrorBoundary>
         )}
 
-        {/* ====== LIVE CHECKIN BANNER ====== */}
+        {/* ====== YOU'RE IN ====== */}
         {isWithinGeofence && (
           <Animated.View style={[styles.checkinBanner, {
             opacity: checkinBannerAnim,
             transform: [{ translateY: checkinBannerAnim.interpolate({ inputRange: [0, 1], outputRange: [-12, 0] }) }],
           }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Animated.View style={[styles.checkinBannerDot, { opacity: checkinDotAnim }]} />
-              <Text style={styles.checkinBannerText}>
-                YOU'RE IN
-                {checkinMinutes > 0 ? ` · ${checkinMinutes}m` : ' · Just arrived'}
-                {venueCheckinCount > 0 ? ` · ${venueCheckinCount} here` : ''}
-              </Text>
-            </View>
-            <Ionicons name="people" size={14} color="#00E676" />
+            <Animated.View style={[styles.checkinBannerDot, { opacity: checkinDotAnim }]} />
+            <Text style={styles.checkinBannerText}>
+              You're in
+              {checkinMinutes > 0 ? ` · ${checkinMinutes} min` : ' · just arrived'}
+              {venueCheckinCount > 0 ? ` · ${venueCheckinCount} here` : ''}
+            </Text>
           </Animated.View>
         )}
 
-        {/* ====== STORY BUBBLES + CROWD COUNT ====== */}
-        {(venueStories.length > 0 || venueCheckinCount > 0) && (
-          <View style={styles.storyRow}>
-            {venueStories.length > 0 && (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.storyScroll}
-              >
-                {venueStories.map((story, i) => (
-                  <StoryBubble
-                    key={story.id}
-                    username={story.username}
-                    onPress={() => {
-                      setSelectedStoryIndex(i);
-                      setShowStoryViewer(true);
-                    }}
-                  />
-                ))}
-              </ScrollView>
-            )}
-            {venueCheckinCount > 0 && (
-              <View style={styles.crowdBadge}>
-                <Ionicons name="people" size={14} color="#00E676" />
-                <Text style={styles.crowdText}>{venueCheckinCount} here now</Text>
-              </View>
-            )}
-          </View>
+        {/* ====== STORIES ====== */}
+        {venueStories.length > 0 && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.storyScroll}
+            style={{ marginTop: 16 }}
+          >
+            {venueStories.map((story, i) => (
+              <StoryBubble
+                key={story.id}
+                username={story.username}
+                onPress={() => {
+                  setSelectedStoryIndex(i);
+                  setShowStoryViewer(true);
+                }}
+              />
+            ))}
+          </ScrollView>
         )}
 
-        {/* ====== QUICK STATS STRIP ====== */}
-        <View style={styles.statsStrip}>
-          {/* VIBE — pulsing live dot */}
-          <TouchableOpacity style={styles.statCol} activeOpacity={0.7} onPress={() => setActiveTab('now')}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-              <Text style={[styles.statNumber, { color: vibeColor }]}>
-                {Math.round(venue.current_vibe_score)}
-              </Text>
-              <Animated.View style={{
-                width: 6, height: 6, borderRadius: 3, backgroundColor: vibeColor,
-                opacity: pulseAnim.interpolate({ inputRange: [1, 1.3], outputRange: [0.5, 1] }),
-              }} />
+        {/* ====== AT A GLANCE: crowd, door, entry, tables ====== */}
+        <View style={styles.tileGrid}>
+          <TouchableOpacity style={styles.tile} activeOpacity={0.8} onPress={() => setActiveTab('intel')} accessibilityRole="button" accessibilityLabel={`Crowd: ${hasReading ? crowdWord : 'no reading yet'}. Open Intel`}>
+            <View style={styles.tileHead}>
+              <Ionicons name="people-outline" size={14} color={ed.inkFaint} />
+              <Text style={styles.tileKicker}>Crowd</Text>
             </View>
-            <Text style={styles.statLabel}>VIIBE</Text>
+            <Text style={[styles.tileValue, !hasReading && styles.tileValueMuted]}>{hasReading ? crowdWord : 'No reading yet'}</Text>
           </TouchableOpacity>
-          <View style={styles.statDivider} />
-          {/* CROWD — color-coded */}
-          <TouchableOpacity style={styles.statCol} activeOpacity={0.7} onPress={() => setActiveTab('intel')}>
-            <Text style={[styles.statNumber, {
-              color: venue.capacity_level === 'full' ? '#FF3366' : venue.capacity_level === 'vibrant' ? '#FF9933' : '#3399FF',
-              fontSize: 14,
-            }]}>
-              {venue.capacity_level === 'full' ? 'Packed' : venue.capacity_level === 'vibrant' ? 'Filling' : 'Quiet'}
-            </Text>
-            <Text style={styles.statLabel}>CROWD</Text>
+          <TouchableOpacity style={styles.tile} activeOpacity={0.8} onPress={() => setActiveTab('intel')} accessibilityRole="button" accessibilityLabel={`Door: ${hasReading ? doorWord : 'no reading yet'}. Open Intel`}>
+            <View style={styles.tileHead}>
+              <Ionicons name="enter-outline" size={14} color={ed.inkFaint} />
+              <Text style={styles.tileKicker}>Door</Text>
+            </View>
+            <Text style={[styles.tileValue, !hasReading && styles.tileValueMuted]}>{hasReading ? doorWord : 'No reading yet'}</Text>
           </TouchableOpacity>
-          <View style={styles.statDivider} />
-          {/* ENTRY — taps to booking */}
-          <TouchableOpacity style={styles.statCol} activeOpacity={0.7} onPress={() => setShowBookingModal(true)}>
-            <Text style={[styles.statNumber, { color: '#C9A84C' }]}>
-              {venue.entry_fee || 'FREE'}
-            </Text>
-            <Text style={styles.statLabel}>ENTRY ›</Text>
+          <TouchableOpacity style={styles.tile} activeOpacity={0.8} onPress={() => setShowBookingModal(true)} accessibilityRole="button" accessibilityLabel={`Entry ${venue.entry_fee || 'free'}. Open booking`}>
+            <View style={styles.tileHead}>
+              <Ionicons name="ticket-outline" size={14} color={ed.inkFaint} />
+              <Text style={styles.tileKicker}>Entry</Text>
+            </View>
+            <Text style={styles.tileValue} numberOfLines={1}>{venue.entry_fee || 'Free'}</Text>
+            <Text style={styles.tileSub}>Book or reserve</Text>
           </TouchableOpacity>
+          <View style={styles.tile}>
+            <View style={styles.tileHead}>
+              <Ionicons name="restaurant-outline" size={14} color={ed.inkFaint} />
+              <Text style={styles.tileKicker}>Tables</Text>
+            </View>
+            <Text style={styles.tileValue}>{venue.tables_available ? 'Available' : 'Full tonight'}</Text>
+          </View>
         </View>
 
-        {/* ====== VIIBE CERTIFIED BAR ====== */}
+        {/* ====== VIIBE CERTIFIED (the automatic energy mark) ====== */}
         {venue.viibe_certified && (
           <View style={styles.viibeBar}>
-            <Text style={styles.viibeBarText}>✦ VIIBE CERTIFIED: PEAK ENERGY, SATURATED SIGNAL</Text>
+            <Ionicons name="ribbon-outline" size={14} color={ed.gold} />
+            <Text style={styles.viibeBarText}>Viibe Certified: peak energy, saturated signal</Text>
           </View>
         )}
 
-        {/* ====== VELOCITY CHIP ====== */}
-        <View style={styles.velocityChip}>
-          <Ionicons
-            name={venue.vibe_velocity === 'heating_up' ? 'trending-up' : venue.vibe_velocity === 'cooling_down' ? 'trending-down' : 'remove'}
-            size={16}
-            color={venue.vibe_velocity === 'heating_up' ? '#4CAF50' : venue.vibe_velocity === 'cooling_down' ? '#FF5252' : 'rgba(255,255,255,0.3)'}
-          />
-          <Text style={[styles.velocityText, {
-            color: venue.vibe_velocity === 'heating_up' ? '#4CAF50' : venue.vibe_velocity === 'cooling_down' ? '#FF5252' : 'rgba(255,255,255,0.3)',
-          }]}>
-            {venue.vibe_velocity === 'heating_up' ? 'HEATING UP' : venue.vibe_velocity === 'cooling_down' ? 'COOLING DOWN' : 'HOLDING STEADY'}
-          </Text>
-        </View>
-
-
-        {/* ====== TAB BAR ====== */}
-        <View style={styles.tabBar}>
+        {/* ====== TABS ====== */}
+        <View style={styles.tabBar} accessibilityRole="tablist">
           {([
-            { key: 'now',   label: 'NOW' },
-            { key: 'intel', label: 'INTEL' },
-            { key: 'crew',  label: 'CREW' },
-            { key: 'info',  label: 'INFO' },
-          ] as const).map(tab => (
-            <TouchableOpacity
-              key={tab.key}
-              style={styles.tabItem}
-              onPress={() => setActiveTab(tab.key)}
-              activeOpacity={0.7}
-            >
-              <Text style={[styles.tabLabel, activeTab === tab.key && styles.tabLabelActive]}>
-                {tab.label}
-              </Text>
-              {activeTab === tab.key && <View style={styles.tabUnderline} />}
-            </TouchableOpacity>
-          ))}
+            { key: 'now',   label: 'Now' },
+            { key: 'intel', label: 'Intel' },
+            { key: 'crew',  label: 'Crew' },
+            { key: 'info',  label: 'Info' },
+          ] as const).map(tab => {
+            const on = activeTab === tab.key;
+            return (
+              <TouchableOpacity
+                key={tab.key}
+                style={styles.tabItem}
+                // haptic: none (navigation within the page)
+                onPress={() => setActiveTab(tab.key)}
+                activeOpacity={0.7}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={tab.label}
+              >
+                <Text style={[styles.tabLabel, on && styles.tabLabelActive]}>{tab.label}</Text>
+                <View style={[styles.tabUnderline, !on && { backgroundColor: 'transparent' }]} />
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
         {/* ====== TAB CONTENT ====== */}
@@ -1037,80 +1045,65 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
           {/* NOW TAB */}
           {activeTab === 'now' && (
             <>
-              {/* ── Emoji Milestone Energy Bar ── */}
+              {/* The reading, in full: where it sits on the ladder and what backs it */}
               {(() => {
-                const score = Math.round(venue.current_vibe_score);
-                const MILESTONES = [
-                  { pct: 0,   emoji: '😴', label: '0'   },
-                  { pct: 20,  emoji: '👀', label: '20'  },
-                  { pct: 40,  emoji: '⚡', label: '40'  },
-                  { pct: 60,  emoji: '🔥', label: '60'  },
-                  { pct: 80,  emoji: '💜', label: '80'  },
-                  { pct: 100, emoji: '👑', label: '100' },
-                ];
-                const currentBracket = [80, 60, 40, 20, 0].find(b => score >= b) ?? 0;
+                const state = energyStateFor(venue.current_vibe_score, venue.capacity_level ?? 'sparse');
+                const at = ENERGY_ORDER.indexOf(state);
                 return (
                   <TouchableOpacity
-                    style={styles.contentPad}
+                    style={styles.readingCard}
                     onPress={() => setShowRateModal(true)}
                     activeOpacity={0.85}
+                    accessibilityRole="button"
+                    accessibilityLabel={hasReading ? `Reading ${Math.round(venue.current_vibe_score)}, ${vibeStateLabel}. Rate the Viibe` : 'No reading yet. Rate the Viibe'}
                   >
-                    {/* Big score */}
-                    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5, marginBottom: 16 }}>
-                      <Text style={{ fontSize: 56, fontWeight: '900', color: vibeColor, letterSpacing: -2 }}>
-                        {score}
-                      </Text>
-                      <Text style={{ fontSize: 22, color: 'rgba(255,255,255,0.25)', fontWeight: '600' }}>/100</Text>
+                    <View style={styles.readingHead}>
+                      <Text style={styles.sectionKicker}>The reading</Text>
+                      <Text style={styles.readingHint}>Tap to rate</Text>
                     </View>
-                    {/* Bar */}
-                    <View style={{ height: 8, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 4, marginBottom: 14, overflow: 'hidden' }}>
-                      <View style={{ height: 8, width: `${score}%` as any, backgroundColor: vibeColor, borderRadius: 4 }} />
-                    </View>
-                    {/* Emoji markers */}
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                      {MILESTONES.map(m => {
-                        const isCurrent = m.pct === currentBracket;
-                        const isPast    = m.pct < currentBracket;
-                        return (
-                          <View key={m.pct} style={{ alignItems: 'center', gap: 3 }}>
-                            <Text style={{
-                              fontSize: isCurrent ? 22 : 16,
-                              opacity: isCurrent ? 1 : isPast ? 0.55 : 0.2,
-                            }}>
-                              {m.emoji}
-                            </Text>
-                            <Text style={{
-                              fontSize: 11, fontWeight: '700',
-                              color: isCurrent ? vibeColor : 'rgba(255,255,255,0.25)',
-                            }}>
-                              {m.label}
-                            </Text>
-                          </View>
-                        );
-                      })}
-                    </View>
-                    {/* Score transparency pill */}
-                    {(() => {
-                      const scouts = venue.active_scouts ?? 0;
-                      const minsAgo = venue.last_rated_mins_ago;
-                      const conf = venue.score_confidence ?? 'low';
-                      if (scouts === 0) return null;
-                      const confColor = conf === 'high' ? '#22c55e' : conf === 'medium' ? '#f59e0b' : 'rgba(255,255,255,0.3)';
-                      const confLabel = conf === 'high' ? 'High confidence' : conf === 'medium' ? 'Mid confidence' : 'Low confidence';
-                      const minsLabel = minsAgo != null ? (minsAgo <= 1 ? 'just now' : `${minsAgo}m ago`) : '';
-                      return (
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }}>
-                          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: confColor }} />
-                          <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)', fontWeight: '600' }}>
-                            {scouts} scout{scouts !== 1 ? 's' : ''}{minsLabel ? `  ·  ${minsLabel}` : ''}{'  ·  '}
-                            <Text style={{ color: confColor }}>{confLabel}</Text>
-                          </Text>
-                        </View>
-                      );
-                    })()}
 
-                    {/* Reading expiry countdown: decay honesty, made visible */}
-                    <FreshnessCountdown lastRatedMinsAgo={venue.last_rated_mins_ago} />
+                    {hasReading ? (
+                      <>
+                        <View style={styles.ladder}>
+                          {ENERGY_ORDER.map((s, i) => (
+                            <View key={s} style={styles.ladderCol}>
+                              <View style={[styles.ladderSeg, i <= at && { backgroundColor: ENERGY_COLORS[s] }]} />
+                              <Text style={[styles.ladderLabel, i === at && { color: ENERGY_COLORS[s], fontWeight: '700' }]}>
+                                {ENERGY_LABELS[s].charAt(0) + ENERGY_LABELS[s].slice(1).toLowerCase()}
+                              </Text>
+                            </View>
+                          ))}
+                        </View>
+
+                        {/* Score transparency */}
+                        {(() => {
+                          const scouts = venue.active_scouts ?? 0;
+                          const minsAgo = venue.last_rated_mins_ago;
+                          const conf = venue.score_confidence ?? 'low';
+                          if (scouts === 0) return null;
+                          const confColor = conf === 'high' ? ed.success : conf === 'medium' ? ed.gold : ed.inkFaint;
+                          const confLabel = conf === 'high' ? 'High confidence' : conf === 'medium' ? 'Mid confidence' : 'Low confidence';
+                          const minsLabel = minsAgo != null ? (minsAgo <= 1 ? 'just now' : `${minsAgo}m ago`) : '';
+                          return (
+                            <View style={styles.factLine}>
+                              <View style={[styles.factDot, { backgroundColor: confColor }]} />
+                              <Text style={styles.factText}>
+                                {scouts} scout{scouts !== 1 ? 's' : ''}{minsLabel ? ` · ${minsLabel}` : ''}{' · '}
+                                <Text style={{ color: confColor }}>{confLabel}</Text>
+                              </Text>
+                            </View>
+                          );
+                        })()}
+                      </>
+                    ) : (
+                      <Text style={styles.readingEmpty}>
+                        Nobody inside has rated it yet tonight. Be the first: a reading needs you at the venue.
+                      </Text>
+                    )}
+
+                    {/* Reading expiry countdown: decay honesty, made visible.
+                        With no reading, the empty line above already says so. */}
+                    {hasReading && <FreshnessCountdown lastRatedMinsAgo={venue.last_rated_mins_ago} />}
 
                     {/* Peak countdown: when should I actually be here */}
                     <View style={{ marginTop: 12 }}>
@@ -1119,58 +1112,46 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
 
                     {/* AI-04: Comparative framing */}
                     {comparative && comparative.label !== 'no_history' && comparative.framing && (
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 }}>
+                      <View style={styles.factLine}>
                         <Ionicons
-                          name={comparative.label === 'hotter' ? 'flame' : comparative.label === 'cooler' ? 'snow' : 'remove'}
-                          size={12}
-                          color={comparative.label === 'hotter' ? '#FF6B35' : comparative.label === 'cooler' ? '#60A5FA' : 'rgba(255,255,255,0.3)'}
+                          name={comparative.label === 'hotter' ? 'trending-up' : comparative.label === 'cooler' ? 'trending-down' : 'remove'}
+                          size={14}
+                          color={comparative.label === 'hotter' ? ENERGY_COLORS.lit : comparative.label === 'cooler' ? ENERGY_COLORS.chill : ed.inkFaint}
                         />
-                        <Text style={{ fontSize: 11, fontWeight: '600', color: comparative.label === 'hotter' ? '#FF6B35' : comparative.label === 'cooler' ? '#60A5FA' : 'rgba(255,255,255,0.35)' }}>
-                          {comparative.framing}
-                        </Text>
+                        <Text style={styles.factText}>{comparative.framing}</Text>
                       </View>
                     )}
 
                     {/* Scout consensus */}
                     {(venue.consensus_count ?? 0) >= 2 && venue.consensus_label !== 'insufficient' && (
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 }}>
-                        <Text style={{ fontSize: 13 }}>
-                          {venue.consensus_label === 'mixed' ? '🔀' : '🎯'}
-                        </Text>
-                        <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', fontWeight: '600' }}>
+                      <View style={styles.factLine}>
+                        <Ionicons name={venue.consensus_label === 'mixed' ? 'git-compare-outline' : 'checkmark-done-outline'} size={14} color={ed.inkSoft} />
+                        <Text style={styles.factText}>
                           {venue.consensus_label === 'mixed'
                             ? `${venue.consensus_count} scouts, mixed reads right now`
-                            : `${venue.consensus_count} scouts agree: ${venue.consensus_label}`
-                          }
+                            : `${venue.consensus_count} scouts agree: ${venue.consensus_label}`}
                         </Text>
                       </View>
                     )}
 
                     {/* Scouts still here */}
                     {(venue.long_dwell_count ?? 0) > 0 && (
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 }}>
-                        <Text style={{ fontSize: 13 }}>🕐</Text>
-                        <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', fontWeight: '600' }}>
-                          {venue.long_dwell_count} scout{(venue.long_dwell_count ?? 0) !== 1 ? 's' : ''} still here 30+ mins
+                      <View style={styles.factLine}>
+                        <Ionicons name="time-outline" size={14} color={ed.inkSoft} />
+                        <Text style={styles.factText}>
+                          {venue.long_dwell_count} scout{(venue.long_dwell_count ?? 0) !== 1 ? 's' : ''} still here after 30 min
                         </Text>
                       </View>
                     )}
 
-                    {/* Sports-broadcast narrative line */}
-                    {venue.venue_narrative ? (
-                      <View style={{
-                        flexDirection: 'row', alignItems: 'flex-start', gap: 7,
-                        marginTop: 14, backgroundColor: 'rgba(255,255,255,0.04)',
-                        borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9,
-                        borderLeftWidth: 3, borderLeftColor: vibeColor,
-                      }}>
-                        <Text style={{ fontSize: 11, fontWeight: '900', color: vibeColor, letterSpacing: 1.5, marginTop: 1 }}>LAST 20 MIN</Text>
-                        <Text style={{ flex: 1, fontSize: 12, color: 'rgba(255,255,255,0.7)', fontWeight: '600', lineHeight: 17 }}>
-                          {venue.venue_narrative}
-                        </Text>
+                    {/* The last 20 minutes, in words. Only said over a reading. */}
+                    {hasReading && venue.venue_narrative ? (
+                      <View style={styles.narrative}>
+                        <Text style={styles.narrativeKicker}>Last 20 min</Text>
+                        <Text style={styles.narrativeText}>{venue.venue_narrative}</Text>
                       </View>
                     ) : venueCheckinCount > 0 ? (
-                      <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)', marginTop: 10, fontWeight: '600' }}>
+                      <Text style={[styles.factText, { marginTop: 12 }]}>
                         {venueCheckinCount} scouts here tonight
                       </Text>
                     ) : null}
@@ -1206,21 +1187,6 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
 
               {/* Venue Intent Bar */}
               {id && <VenueIntentBar venueId={id} venueName={venue?.name} />}
-
-              {/* Context stats */}
-              <View style={[styles.contentPad, { marginTop: 16, marginBottom: 8 }]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Ionicons name="people" size={14} color="rgba(255,255,255,0.3)" />
-                  <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', fontWeight: '600' }}>
-                    {venue.capacity_level === 'full' ? 'Packed' : venue.capacity_level === 'vibrant' ? 'Filling Up' : 'Almost Empty'}
-                  </Text>
-                  <View style={{ width: 1, height: 12, backgroundColor: 'rgba(255,255,255,0.08)', marginHorizontal: 4 }} />
-                  <Ionicons name="enter" size={14} color="rgba(255,255,255,0.3)" />
-                  <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', fontWeight: '600' }}>
-                    {venue.gate_level === 'blocked' ? 'Long Queue' : venue.gate_level === 'slow' ? 'Short Wait' : 'Walk In'}
-                  </Text>
-                </View>
-              </View>
             </>
           )}
 
@@ -1275,108 +1241,95 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
                 </View>
               )}
 
-              {/* Action buttons */}
-              <Text style={styles.sectionLabel}>ACTIONS</Text>
-              <View style={styles.actionButtonStack}>
-                <TouchableOpacity style={styles.actionFullBtn} onPress={handleGetDirections} activeOpacity={0.85}>
-                  <Ionicons name="navigate" size={20} color="#1E88E5" />
-                  <Text style={styles.actionFullBtnText}>GET DIRECTIONS</Text>
-                  <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.3)" />
+              {/* Actions */}
+              <View style={styles.listBlock}>
+                <TouchableOpacity style={styles.listRow} onPress={handleGetDirections} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel="Get directions">
+                  <View style={styles.listIcon}><Ionicons name="navigate-outline" size={18} color={ed.ink} /></View>
+                  <Text style={styles.listTitle}>Get directions</Text>
+                  <Ionicons name="chevron-forward" size={18} color={ed.inkFaint} />
                 </TouchableOpacity>
                 {isAuthenticated && (
-                  <TouchableOpacity style={styles.actionFullBtn} onPress={() => setShowBookingModal(true)} activeOpacity={0.85}>
-                    <Ionicons name="calendar" size={20} color="#FF3366" />
-                    <Text style={styles.actionFullBtnText}>RESERVE TABLE</Text>
-                    <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.3)" />
+                  <TouchableOpacity style={styles.listRow} onPress={() => setShowBookingModal(true)} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel="Reserve a table">
+                    <View style={styles.listIcon}><Ionicons name="calendar-outline" size={18} color={ed.ink} /></View>
+                    <Text style={styles.listTitle}>Reserve a table</Text>
+                    <Ionicons name="chevron-forward" size={18} color={ed.inkFaint} />
                   </TouchableOpacity>
                 )}
               </View>
 
-              {/* Venue Details */}
-              <Text style={styles.sectionLabel}>VENUE DETAILS</Text>
-              <View style={styles.infoCard}>
-                <View style={styles.infoRow}>
-                  <Ionicons name="location" size={16} color="#FF3366" />
-                  <Text style={styles.infoLabel}>Address</Text>
-                  <Text style={styles.infoValue} numberOfLines={2}>{venue.address}</Text>
-                </View>
-                <View style={styles.infoRow}>
-                  <Ionicons name="map" size={16} color="#C9A84C" />
-                  <Text style={styles.infoLabel}>Area</Text>
-                  <Text style={styles.infoValue}>{venue.area} · {venue.city}</Text>
-                </View>
-                <View style={styles.infoRow}>
-                  <Ionicons name="ticket-outline" size={16} color="#FFD700" />
-                  <Text style={styles.infoLabel}>Entry</Text>
-                  <Text style={styles.infoValue}>{venue.entry_fee || 'Free'}</Text>
-                </View>
-                <View style={styles.infoRow}>
-                  <Ionicons name="musical-notes" size={16} color="#9933FF" />
-                  <Text style={styles.infoLabel}>Music</Text>
-                  <Text style={styles.infoValue}>{venue.music_genre || 'Mixed'}</Text>
-                </View>
-                <View style={styles.infoRow}>
-                  <Ionicons name={venue.tables_available ? 'checkmark-circle' : 'close-circle'} size={16} color={venue.tables_available ? '#4CAF50' : '#FF5252'} />
-                  <Text style={styles.infoLabel}>Tables</Text>
-                  <Text style={[styles.infoValue, { color: venue.tables_available ? '#4CAF50' : '#FF5252' }]}>
-                    {venue.tables_available ? 'Available' : 'Full tonight'}
-                  </Text>
-                </View>
-                <View style={styles.infoRow}>
-                  <Ionicons name="people" size={16} color="#33CCFF" />
-                  <Text style={styles.infoLabel}>Crowd</Text>
-                  <Text style={styles.infoValue}>
-                    {venue.capacity_level === 'full' ? 'Packed' : venue.capacity_level === 'vibrant' ? 'Filling Up' : 'Plenty of Room'}
-                  </Text>
-                </View>
-                <View style={[styles.infoRow, { borderBottomWidth: 0 }]}>
-                  <Ionicons name="enter" size={16} color="#FF9933" />
-                  <Text style={styles.infoLabel}>Entry Queue</Text>
-                  <Text style={styles.infoValue}>
-                    {venue.gate_level === 'blocked' ? 'Long Queue' : venue.gate_level === 'slow' ? 'Short Wait' : 'Walk In'}
-                  </Text>
-                </View>
+              {/* Venue details */}
+              <Text style={styles.sectionTitle}>Venue details</Text>
+              <View style={styles.listBlock}>
+                {([
+                  { icon: 'location-outline', label: 'Address', value: venue.address },
+                  { icon: 'map-outline', label: 'Area', value: [venue.area, venue.city ? venue.city.charAt(0).toUpperCase() + venue.city.slice(1) : null].filter(Boolean).join(' · ') },
+                  { icon: 'ticket-outline', label: 'Entry', value: venue.entry_fee || 'Free' },
+                  { icon: 'musical-notes-outline', label: 'Music', value: venue.music_genre || 'Mixed' },
+                  { icon: 'restaurant-outline', label: 'Tables', value: venue.tables_available ? 'Available' : 'Full tonight' },
+                  { icon: 'people-outline', label: 'Crowd', value: hasReading ? crowdWord : 'No reading yet' },
+                  { icon: 'enter-outline', label: 'Entry queue', value: hasReading ? doorWord : 'No reading yet' },
+                ] as const).map((r) => (
+                  <View key={r.label} style={styles.listRow}>
+                    <View style={styles.listIcon}><Ionicons name={r.icon} size={18} color={ed.inkSoft} /></View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.listLabel}>{r.label}</Text>
+                      <Text style={styles.listValue} numberOfLines={2}>{r.value}</Text>
+                    </View>
+                  </View>
+                ))}
               </View>
 
-              {/* Your Status */}
-              <Text style={styles.sectionLabel}>YOUR STATUS</Text>
-              <View style={styles.infoCard}>
-                <View style={[styles.infoRow, { borderBottomWidth: user && ratingStatus ? 1 : 0, borderBottomColor: 'rgba(255,255,255,0.05)' }]}>
-                  <Animated.View style={{ transform: [{ scale: isWithinGeofence ? pulseAnim : 1 }] }}>
-                    <Ionicons name={isWithinGeofence ? 'location' : 'location-outline'} size={16} color={isWithinGeofence ? '#4CAF50' : '#555'} />
+              {/* Your status */}
+              <Text style={styles.sectionTitle}>Your status</Text>
+              <View style={styles.listBlock}>
+                <View style={styles.listRow}>
+                  <Animated.View style={[styles.listIcon, { transform: [{ scale: isWithinGeofence ? pulseAnim : 1 }] }]}>
+                    <Ionicons name={isWithinGeofence ? 'location' : 'location-outline'} size={18} color={isWithinGeofence ? ed.success : ed.inkSoft} />
                   </Animated.View>
-                  <Text style={styles.infoLabel}>Location</Text>
-                  <Text style={[styles.infoValue, { color: isWithinGeofence ? '#4CAF50' : '#888' }]}>
-                    {checkingLocation ? 'Verifying...' : isWithinGeofence ? 'At the venue' : `Within ${venue?.geofence_radius_m || 100}m to rate`}
-                  </Text>
-                  {checkingLocation && <ActivityIndicator size="small" color="#FF3366" />}
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.listLabel}>Location</Text>
+                    <Text style={[styles.listValue, isWithinGeofence && { color: ed.success }]}>
+                      {checkingLocation ? 'Checking where you are' : isWithinGeofence ? 'At the venue' : `Be within ${venue?.geofence_radius_m || 100}m to rate`}
+                    </Text>
+                  </View>
+                  {checkingLocation && <ActivityIndicator size="small" color={ed.pink} />}
                 </View>
 
                 {user && ratingStatus && (
-                  <View style={[styles.infoRow, { borderBottomWidth: user && isWithinGeofence ? 1 : 0, borderBottomColor: 'rgba(255,255,255,0.05)' }]}>
-                    <Ionicons name={ratingStatus.can_rate ? 'star' : 'time'} size={16} color={ratingStatus.can_rate ? '#FF3366' : '#FF9800'} />
-                    <Text style={styles.infoLabel}>Rating</Text>
-                    <Text style={[styles.infoValue, { color: ratingStatus.can_rate ? '#FF3366' : '#888' }]}>
-                      {ratingStatus.is_correction_available ? 'Correction available' : ratingStatus.can_rate ? 'Ready to rate' : 'Limit reached'}
-                    </Text>
-                    <View style={{ backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3 }}>
-                      <Text style={{ color: 'rgba(255,255,255,0.4)', fontSize: 11, fontWeight: '700' }}>{ratingStatus.ratings_count}/2</Text>
+                  <View style={styles.listRow}>
+                    <View style={styles.listIcon}>
+                      <Ionicons name={ratingStatus.can_rate ? 'flash-outline' : 'time-outline'} size={18} color={ratingStatus.can_rate ? ed.pink : ed.inkSoft} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.listLabel}>Rating</Text>
+                      <Text style={styles.listValue}>
+                        {ratingStatus.is_correction_available ? 'Correction available' : ratingStatus.can_rate ? 'Ready to rate' : 'Limit reached'}
+                      </Text>
+                    </View>
+                    <View style={styles.countPill}>
+                      <Text style={styles.countPillText}>{ratingStatus.ratings_count} of 2</Text>
                     </View>
                   </View>
                 )}
 
                 {user && isWithinGeofence && (
                   <TouchableOpacity
-                    style={[styles.infoRow, { borderBottomWidth: 0 }]}
+                    style={styles.listRow}
                     onPress={handleGhostCheckin}
                     disabled={checkinLoading}
                     activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel={checkedInHere ? 'Checked in. Tap to check out' : 'Ghost check in'}
                   >
-                    <Ionicons name={activeCheckin?.venue_id === venue?.id ? 'radio-button-on' : 'radio-button-off'} size={16} color={activeCheckin?.venue_id === venue?.id ? '#00E676' : '#555'} />
-                    <Text style={styles.infoLabel}>Check-in</Text>
-                    <Text style={[styles.infoValue, { color: activeCheckin?.venue_id === venue?.id ? '#00E676' : '#888' }]}>
-                      {checkinLoading ? 'Updating...' : activeCheckin?.venue_id === venue?.id ? "You're Here (ghost mode)" : "Tap to ghost check-in"}
-                    </Text>
+                    <View style={styles.listIcon}>
+                      <Ionicons name={checkedInHere ? 'radio-button-on' : 'radio-button-off'} size={18} color={checkedInHere ? ed.success : ed.inkSoft} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.listLabel}>Check-in</Text>
+                      <Text style={[styles.listValue, checkedInHere && { color: ed.success }]}>
+                        {checkinLoading ? 'Updating' : checkedInHere ? "You're here (ghost mode)" : 'Tap to ghost check in'}
+                      </Text>
+                    </View>
                   </TouchableOpacity>
                 )}
               </View>
@@ -1384,7 +1337,7 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
               {/* Geofence Tooltip */}
               {showGeofenceTooltip && (
                 <Animated.View style={[styles.tooltip, { opacity: tooltipAnim }]}>
-                  <Ionicons name="location-outline" size={16} color="#FFF" />
+                  <Ionicons name="location-outline" size={16} color={ed.ink} />
                   <Text style={styles.tooltipText}>You must be at the venue to rate it</Text>
                 </Animated.View>
               )}
@@ -1393,29 +1346,27 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
         </View>
 
         {/* ====== SCOUT PULSE / NARRATIVE INDICATOR ====== */}
-        {venue && (venue.venue_narrative || venueCheckinCount > 1) && (
-          <Animated.View style={[styles.scoutPulseRow, {
-            opacity: pulseAnim.interpolate({ inputRange: [1, 1.3], outputRange: [0.7, 1] }),
-          }]}>
+        {venue && hasReading && (venue.venue_narrative || venueCheckinCount > 1) && (
+          <View style={styles.scoutPulseRow}>
             <Animated.View style={[styles.scoutPulseDot, {
-              transform: [{ scale: pulseAnim }],
               backgroundColor: vibeColor,
+              opacity: pulseAnim.interpolate({ inputRange: [1, 1.3], outputRange: [0.5, 1] }),
             }]} />
             {venue.venue_narrative ? (
-              <Text style={[styles.scoutPulseText, { color: vibeColor, flex: 1 }]} numberOfLines={1}>
+              <Text style={[styles.scoutPulseText, { flex: 1 }]} numberOfLines={1}>
                 {venue.venue_narrative}
               </Text>
             ) : (
-              <>
-                <Text style={[styles.scoutPulseText, { color: vibeColor }]}>
-                  {venueCheckinCount} scouts pushing
-                </Text>
+              <Text style={styles.scoutPulseText}>
+                {venueCheckinCount} scouts pushing
                 <Text style={styles.scoutPulseGap}>
-                  · {Math.max(0, 85 - Math.round(venue.current_vibe_score))} pts to PEAK
+                  {Math.round(venue.current_vibe_score) >= 85
+                    ? ' · holding Peak'
+                    : ` · ${85 - Math.round(venue.current_vibe_score)} pts to Peak`}
                 </Text>
-              </>
+              </Text>
             )}
-          </Animated.View>
+          </View>
         )}
 
         {/* ====== PERSONAL VENUE STATS (geofence only) ====== */}
@@ -1455,12 +1406,14 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
               style={styles.reactorToggle}
               onPress={() => setShowReactor(v => !v)}
               activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={showReactor ? 'Hide reactor' : 'Open reactor'}
             >
-              <Ionicons name="flash-outline" size={14} color="rgba(255,255,255,0.5)" />
+              <Ionicons name="flash-outline" size={16} color={ed.inkSoft} />
               <Text style={styles.reactorToggleText}>
                 {showReactor ? 'Hide reactor' : 'Open reactor'}
               </Text>
-              <Ionicons name={showReactor ? 'chevron-up' : 'chevron-down'} size={14} color="rgba(255,255,255,0.5)" />
+              <Ionicons name={showReactor ? 'chevron-up' : 'chevron-down'} size={16} color={ed.inkFaint} />
             </TouchableOpacity>
             {showReactor && (
             <View style={styles.reactorWrap}>
@@ -1489,7 +1442,7 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
         <View style={{ height: 120 }} />
       </ScrollView>
 
-      {/* ═══ GPS Ready to Rate Banner ═══ */}
+      {/* ═══ GPS ready to rate ═══ */}
       {(isWithinGeofence || isDemoMode) && (
         <Animated.View style={[styles.readyToRateBanner, {
           opacity: readyBannerAnim,
@@ -1497,95 +1450,68 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
         }]}>
           <View style={styles.readyToRateRow}>
             <Animated.View style={[styles.readyToRateDot, { opacity: readyDotAnim }]} />
-            <Text style={styles.readyToRateText}>GPS LOCKED IN · READY TO RATE</Text>
-            <Ionicons name="star" size={16} color="#00E676" />
+            <Text style={styles.readyToRateText}>Location confirmed. Ready to rate</Text>
           </View>
         </Animated.View>
       )}
 
-      {/* ═══ Sticky Footer — Rate + Check In ═══ */}
-      <View style={styles.stickyRateFooter}>
-        <BlurView intensity={30} tint="dark" style={styles.stickyBlur}>
-          <LinearGradient
-            colors={['rgba(15,15,25,0.92)', 'rgba(10,10,18,0.98)']}
-            style={[styles.stickyGradient, insets.bottom > 0 && { paddingBottom: insets.bottom + 10 }]}
+      {/* ═══ Footer: one quiet action, one pink action ═══ */}
+      <View style={[styles.stickyRateFooter, { paddingBottom: Math.max(insets.bottom, 12) + 12 }]}>
+        {showCheckin ? (
+          <TouchableOpacity
+            style={[styles.footBtn, styles.footBtnGhost, checkedInHere && styles.footBtnChecked]}
+            activeOpacity={0.8}
+            // haptic: toggle (check in / out); success once the server confirms
+            onPress={handleGhostCheckin}
+            disabled={checkinLoading}
+            accessibilityRole="button"
+            accessibilityLabel={checkedInHere ? 'Checked in. Tap to check out' : 'Check in'}
           >
-            <View style={styles.stickyFooterRow}>
-              {/* Check In — primary when geofenced */}
-              {(isWithinGeofence || isDemoMode) && user && (
-                <Animated.View style={[styles.stickyCheckinBtn, {
-                  transform: [{ scale: readyDotAnim.interpolate({ inputRange: [0.2, 1], outputRange: [0.97, 1.02] }) }],
-                }]}>
-                <TouchableOpacity
-                  style={{ flex: 1 }}
-                  activeOpacity={0.8}
-                  onPress={handleGhostCheckin}
-                  disabled={checkinLoading}
-                >
-                  <LinearGradient
-                    colors={activeCheckin?.venue_id === venue?.id ? ['#00C853', '#00A846'] : ['#00E676', '#00C853']}
-                    start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-                    style={styles.stickyRateGradient}
-                  >
-                    <Ionicons
-                      name={activeCheckin?.venue_id === venue?.id ? 'radio-button-on' : 'radio-button-off'}
-                      size={20} color="#000"
-                    />
-                    <Text style={[styles.stickyRateText, { color: '#000' }]}>
-                      {checkinLoading ? 'UPDATING...' : activeCheckin?.venue_id === venue?.id ? 'CHECKED IN' : 'CHECK IN'}
-                    </Text>
-                  </LinearGradient>
-                </TouchableOpacity>
-                </Animated.View>
-              )}
+            <Ionicons name={checkedInHere ? 'checkmark-circle' : 'location-outline'} size={20} color={checkedInHere ? ed.success : ed.ink} />
+            <Text style={styles.footBtnText}>
+              {checkinLoading ? 'Updating' : checkedInHere ? 'Checked in' : 'Check in'}
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            style={[styles.footBtn, styles.footBtnGhost]}
+            activeOpacity={0.8}
+            onPress={handleGetDirections}
+            accessibilityRole="button"
+            accessibilityLabel="Get directions"
+          >
+            <Ionicons name="navigate-outline" size={20} color={ed.ink} />
+            <Text style={styles.footBtnText}>Directions</Text>
+          </TouchableOpacity>
+        )}
 
-              {/* Rate */}
-              <Animated.View style={[
-                styles.stickyRateBtn,
-                (isWithinGeofence || isDemoMode) && user && { flex: 0.9 },
-                user && (isWithinGeofence || isDemoMode) && {
-                  transform: [{ scale: readyDotAnim.interpolate({ inputRange: [0.2, 1], outputRange: [1, 1.02] }) }],
-                  shadowColor: '#FF3366',
-                  shadowOpacity: readyDotAnim.interpolate({ inputRange: [0.2, 1], outputRange: [0, 0.6] }),
-                  shadowRadius: 12,
-                  elevation: 8,
-                },
-              ]}>
-              <TouchableOpacity
-                style={{ flex: 1 }}
-                activeOpacity={0.8}
-                onPress={() => {
-                  if (!user) { router.push('/profile'); }
-                  else if (!isWithinGeofence && !isDemoMode) {
-                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-                    checkUserLocation();
-                  } else {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    setShowRateModal(true);
-                  }
-                }}
-              >
-                <LinearGradient
-                  colors={
-                    user && (isWithinGeofence || isDemoMode) && (ratingStatus?.can_rate || isDemoMode)
-                      ? ['#FF3366', '#FF6B35'] : ['#2A2A3E', '#1A1A2E']
-                  }
-                  start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-                  style={styles.stickyRateGradient}
-                >
-                  <Ionicons
-                    name={!user ? 'person' : (!isWithinGeofence && !isDemoMode) ? 'location-outline' : 'star'}
-                    size={20} color="#FFF"
-                  />
-                  <Text style={styles.stickyRateText}>
-                    {!user ? 'Sign in' : !isWithinGeofence && !isDemoMode ? 'Get Closer' : ratingStatus?.can_rate || isDemoMode ? 'Rate the Viibe' : 'Limit Reached'}
-                  </Text>
-                </LinearGradient>
-              </TouchableOpacity>
-              </Animated.View>
-            </View>
-          </LinearGradient>
-        </BlurView>
+        <TouchableOpacity
+          style={[styles.footBtn, canRateNow ? styles.footBtnPrimary : styles.footBtnGhost]}
+          activeOpacity={0.8}
+          onPress={() => {
+            if (!user) { router.push('/profile'); }
+            else if (!isWithinGeofence && !isDemoMode) {
+              // haptic: warn (blocked: not at the venue yet)
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+              checkUserLocation();
+            } else {
+              // haptic: tap (primary action)
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              setShowRateModal(true);
+            }
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={!user ? 'Sign in to rate' : !isWithinGeofence && !isDemoMode ? 'Get closer to rate' : canRateNow ? 'Rate the Viibe' : 'Rating limit reached'}
+        >
+          <Ionicons
+            name={!user ? 'person-outline' : (!isWithinGeofence && !isDemoMode) ? 'location-outline' : 'flash-outline'}
+            size={20}
+            color={ed.ink}
+          />
+          <Text style={styles.footBtnText}>
+            {!user ? 'Sign in to rate' : !isWithinGeofence && !isDemoMode ? 'Get closer' : ratingStatus?.can_rate || isDemoMode ? 'Rate the Viibe' : 'Limit reached'}
+          </Text>
+        </TouchableOpacity>
       </View>
 
       {/* Vibe+ Upgrade Modal */}
@@ -1737,9 +1663,9 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
             position: 'absolute',
             bottom: 100,
             alignSelf: 'center',
-            backgroundColor: '#0D0D1E',
+            backgroundColor: ed.raised,
             borderWidth: 1,
-            borderColor: '#FF336640',
+            borderColor: ed.lineStrong,
             borderRadius: 24,
             paddingHorizontal: 20,
             paddingVertical: 10,
@@ -1748,7 +1674,7 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
           }]}
           pointerEvents="none"
         >
-          <Text style={{ color: '#FFF', fontSize: 14, fontWeight: '700' }}>{personaToast}</Text>
+          <Text style={{ color: ed.ink, fontSize: 15, fontWeight: '600' }}>{personaToast}</Text>
         </Animated.View>
       )}
     </SafeAreaView>
@@ -1757,573 +1683,188 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
 
 const styles = StyleSheet.create({
   // ====== BASE ======
-  container: {
-    flex: 1,
-    backgroundColor: '#000',
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: 120,
-  },
+  container: { flex: 1, backgroundColor: ed.bg },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingBottom: 120 },
 
   // ====== ERROR / LOADING ======
-  errorContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 16,
-  },
-  errorText: {
-    fontSize: 16,
-    color: '#888',
-    fontWeight: '600',
-  },
+  errorContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, paddingHorizontal: 32 },
+  errorText: { ...edType.title },
   backButtonLarge: {
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    backgroundColor: '#1A1A2E',
-    borderRadius: 8,
+    height: 48, paddingHorizontal: 24, borderRadius: edRadius.pill,
+    backgroundColor: ed.raised, alignItems: 'center', justifyContent: 'center',
   },
-  backButtonText: {
-    color: '#FFF',
-    fontWeight: '700',
-  },
+  backButtonText: { ...edType.bodyStrong },
 
-  // ====== CINEMATIC HERO ======
-  heroContainer: {
-    width: '100%',
-    height: 380,
-    position: 'relative',
-  },
-  heroImage: {
-    width: '100%',
-    height: '100%',
-  },
+  // ====== HERO ======
+  heroContainer: { width: '100%', height: 300, position: 'relative', backgroundColor: ed.surface },
+  heroImage: { width: '100%', height: '100%' },
   heroPhotoCredit: {
-    position: 'absolute',
-    top: 96,
-    right: 12,
-    maxWidth: '70%',
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.75)',
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-    overflow: 'hidden',
-  },
-  heroGradient: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 240,
+    position: 'absolute', top: 104, right: 16, maxWidth: '70%',
+    fontSize: 11, color: ed.inkSoft, backgroundColor: 'rgba(10,9,13,0.55)',
+    paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden',
   },
   heroTopRow: {
-    position: 'absolute',
-    top: 52,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    position: 'absolute', top: 48, left: 16, right: 16,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
-  heroBackBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    alignItems: 'center',
-    justifyContent: 'center',
+  heroIconBtn: {
+    width: 44, height: 44, borderRadius: 22,
+    backgroundColor: 'rgba(10,9,13,0.55)', alignItems: 'center', justifyContent: 'center',
   },
-  heroActionsRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  heroActionBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroSnapshotPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  heroSnapshotText: {
-    fontSize: 11,
-    color: '#4CAF50',
-    fontWeight: '600',
-    letterSpacing: 0.5,
-  },
-  heroBottom: {
-    position: 'absolute',
-    bottom: 20,
-    left: 20,
-    right: 20,
-  },
-  heroVenueName: {
-    fontSize: 34,
-    fontWeight: '800',
-    color: '#FFF',
-    letterSpacing: 0.5,
-    marginBottom: 4,
-  },
-  heroVenueState: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 3,
-  },
-  heroScoreBadge: {
-    position: 'absolute',
-    right: 0,
-    bottom: 0,
-    alignItems: 'flex-end',
-  },
-  heroScoreNumber: {
-    fontSize: 44,
-    fontWeight: '900',
-    lineHeight: 44,
-  },
-  heroScoreLabel: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.5)',
-    letterSpacing: 2,
-    textAlign: 'right',
-    marginTop: 2,
-  },
-  heroCertBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
+  heroActionsRow: { flexDirection: 'row', gap: 8 },
 
-  // ====== CHECKIN BANNER ======
+  // ====== HEAD (scene, name, reading) ======
+  head: { paddingHorizontal: 20, marginTop: -56 },
+  tagRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10 },
+  sceneTag: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  sceneTagText: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, textTransform: 'uppercase' },
+  areaText: { fontSize: 13, color: ed.inkSoft, flexShrink: 1 },
+  verifiedPill: {
+    flexDirection: 'row', alignItems: 'center', gap: 4, height: 24, paddingHorizontal: 9,
+    borderRadius: edRadius.pill, backgroundColor: 'rgba(255,245,222,0.08)',
+  },
+  verifiedText: { fontSize: 12, fontWeight: '600', color: ed.inkSoft },
+  heroVenueName: { ...edType.hero, marginTop: 8 },
+  scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 14 },
+  scoreNumber: { fontSize: 56, lineHeight: 58, fontWeight: '700', letterSpacing: -2 },
+  statePill: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  stateDot: { width: 8, height: 8, borderRadius: 4 },
+  stateText: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' },
+  scoreCaption: { fontSize: 13, lineHeight: 18, color: ed.inkSoft, marginTop: 3 },
+  vline: { width: 1, alignSelf: 'stretch', backgroundColor: ed.line },
+  hereNumber: { fontSize: 20, lineHeight: 24, fontWeight: '700', color: ed.ink },
+  noReadingTitle: { ...edType.title },
+  snapshotText: { fontSize: 12, color: ed.inkFaint, marginTop: 10 },
+  pulseDropRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
+  pulseDropText: { fontSize: 13, fontWeight: '600', color: ed.gold },
+
+  // ====== YOU'RE IN ======
   checkinBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    backgroundColor: 'rgba(0,230,118,0.06)',
-    borderLeftWidth: 2,
-    borderLeftColor: '#00E676',
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+    marginHorizontal: 16, marginTop: 16, paddingHorizontal: 16, height: 44,
+    borderRadius: edRadius.md, backgroundColor: 'rgba(123,216,143,0.10)',
   },
-  checkinBannerDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#00E676',
-    marginRight: 8,
-  },
-  checkinBannerText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#00E676',
-    letterSpacing: 1.5,
-  },
+  checkinBannerDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: ed.success },
+  checkinBannerText: { fontSize: 13, fontWeight: '600', color: ed.success },
 
-  // ====== STORY ROW ======
-  storyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    gap: 12,
-  },
-  storyScroll: {
-    gap: 10,
-  },
-  crowdBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(0,230,118,0.1)',
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  crowdText: {
-    fontSize: 11,
-    color: '#00E676',
-    fontWeight: '700',
-  },
+  // ====== STORIES ======
+  storyScroll: { gap: 10, paddingHorizontal: 20 },
 
-  // ====== QUICK STATS STRIP ======
-  statsStrip: {
-    flexDirection: 'row',
-    marginHorizontal: 20,
-    marginTop: 20,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    overflow: 'hidden',
+  // ====== AT A GLANCE TILES ======
+  tileGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16, marginTop: 16 },
+  tile: {
+    width: '48.5%', flexGrow: 1, flexBasis: '45%', minHeight: 84, padding: 14,
+    borderRadius: edRadius.md, backgroundColor: ed.surface,
   },
-  statCol: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 16,
-  },
-  statDivider: {
-    width: 1,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    marginVertical: 12,
-  },
-  statNumber: {
-    fontSize: 22,
-    fontWeight: '800',
-  },
-  statLabel: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 2,
-    marginTop: 4,
-    fontWeight: '700',
-  },
+  tileHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  tileKicker: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, textTransform: 'uppercase', color: ed.inkFaint },
+  tileValue: { fontSize: 20, lineHeight: 24, fontWeight: '700', color: ed.ink, marginTop: 8 },
+  tileValueMuted: { fontSize: 15, lineHeight: 20, fontWeight: '600', color: ed.inkSoft },
+  tileSub: { fontSize: 12, color: ed.inkFaint, marginTop: 2 },
 
-  // ====== VIIBE CERTIFIED BAR ======
-  viibeBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 8,
-    marginBottom: 8,
-    marginTop: 12,
-    marginHorizontal: 20,
-  },
-  viibeBarText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#C9A84C',
-    letterSpacing: 2,
-  },
+  // ====== VIIBE CERTIFIED (energy mark) ======
+  viibeBar: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 20, marginTop: 14 },
+  viibeBarText: { fontSize: 13, fontWeight: '600', color: ed.gold },
 
+  // ====== SECTION HEADINGS ======
+  sectionKicker: { ...edType.kicker },
+  sectionTitle: { ...edType.title, paddingHorizontal: 20, marginTop: 32, marginBottom: 4 },
 
-  // ====== VELOCITY CHIP ======
-  velocityChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-  },
-  velocityText: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1,
-  },
-
-  // ====== SECTION LABEL ======
-  sectionLabel: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#C9A84C',
-    letterSpacing: 3,
-    marginBottom: 12,
-    paddingHorizontal: 20,
-    marginTop: 28,
-  },
-
-  // ====== REACTOR WRAP ======
-  reactorToggle: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
-    paddingVertical: 11, marginHorizontal: 16, marginBottom: 10,
-    borderRadius: 10, borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.04)',
-  },
-  reactorToggleText: { color: 'rgba(255,255,255,0.5)', fontSize: 12, fontWeight: '600', letterSpacing: 0.6 },
-  reactorWrap: {
-    paddingHorizontal: 20,
-  },
-
-  // ====== ACTION BAR ======
-  actionBar: {
-    flexDirection: 'row',
-    gap: 10,
-    paddingHorizontal: 20,
-    marginTop: 20,
-  },
-  actionBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    paddingVertical: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  actionBtnText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: '#FFF',
-    letterSpacing: 1.5,
-  },
-  actionBtnSecondary: {
-    flex: 1,
-    paddingVertical: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-  },
-
-  // ====== TAB BAR ======
+  // ====== TABS ======
   tabBar: {
-    flexDirection: 'row',
-    marginTop: 28,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
-    backgroundColor: '#000',
+    flexDirection: 'row', gap: 24, marginTop: 28, paddingHorizontal: 20,
+    borderBottomWidth: 1, borderBottomColor: ed.line,
   },
-  tabItem: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 14,
-    position: 'relative',
-  },
-  tabLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.3)',
-    letterSpacing: 2,
-  },
-  tabLabelActive: {
-    color: '#C9A84C',
-  },
-  tabUnderline: {
-    position: 'absolute',
-    bottom: 0,
-    left: '25%',
-    right: '25%',
-    height: 2,
-    backgroundColor: '#C9A84C',
-    borderRadius: 1,
-  },
+  tabItem: { minHeight: 44, paddingTop: 12, alignItems: 'stretch' },
+  tabLabel: { fontSize: 15, fontWeight: '600', color: ed.inkFaint, textAlign: 'center' },
+  tabLabelActive: { color: ed.ink },
+  tabUnderline: { height: 2, borderRadius: 1, backgroundColor: ed.pink, marginTop: 11 },
 
   // ====== TAB CONTENT ======
-  tabContent: {
-    paddingTop: 8,
-  },
-  contentPad: {
-    paddingHorizontal: 20,
-  },
+  tabContent: { paddingTop: 8 },
+  contentPad: { paddingHorizontal: 20 },
 
-  // ====== INFO TAB ======
-  infoCard: {
-    marginHorizontal: 20,
-    marginTop: 12,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    padding: 16,
+  // ====== THE READING (Now tab) ======
+  readingCard: {
+    marginHorizontal: 16, marginTop: 12, marginBottom: 16, padding: 18,
+    borderRadius: edRadius.md, backgroundColor: ed.surface,
   },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.05)',
+  readingHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  readingHint: { fontSize: 13, fontWeight: '600', color: ed.inkFaint },
+  readingEmpty: { ...edType.body, marginTop: 10 },
+  ladder: { flexDirection: 'row', gap: 4, marginTop: 14 },
+  ladderCol: { flex: 1 },
+  ladderSeg: { height: 6, borderRadius: 3, backgroundColor: ed.raised },
+  ladderLabel: { fontSize: 11, color: ed.inkFaint, marginTop: 6 },
+  factLine: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
+  factDot: { width: 8, height: 8, borderRadius: 4 },
+  factText: { fontSize: 13, lineHeight: 18, color: ed.inkSoft, flexShrink: 1 },
+  narrative: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: ed.line },
+  narrativeKicker: { ...edType.kicker, marginBottom: 4 },
+  narrativeText: { ...edType.body, color: ed.ink },
+
+  // ====== INFO TAB LISTS ======
+  listBlock: { marginHorizontal: 20, marginTop: 8 },
+  listRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingVertical: 10,
+    borderBottomWidth: 1, borderBottomColor: ed.line,
   },
-  infoLabel: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.5)',
-    fontWeight: '600',
-    flex: 1,
+  listIcon: {
+    width: 36, height: 36, borderRadius: 18, backgroundColor: ed.raised,
+    alignItems: 'center', justifyContent: 'center',
   },
-  infoValue: {
-    fontSize: 12,
-    color: '#FFF',
-    fontWeight: '700',
-    textAlign: 'right',
+  listTitle: { ...edType.bodyStrong, flex: 1 },
+  listLabel: { fontSize: 13, color: ed.inkFaint },
+  listValue: { fontSize: 15, lineHeight: 20, fontWeight: '600', color: ed.ink, marginTop: 1 },
+  countPill: { paddingHorizontal: 10, height: 26, borderRadius: edRadius.pill, backgroundColor: ed.raised, justifyContent: 'center' },
+  countPillText: { fontSize: 12, fontWeight: '600', color: ed.inkSoft },
+
+  // ====== REACTOR ======
+  reactorToggle: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    height: 48, marginHorizontal: 16, marginBottom: 10,
+    borderRadius: edRadius.pill, backgroundColor: ed.surface,
   },
-  actionButtonStack: {
-    paddingHorizontal: 20,
-    gap: 10,
-    marginTop: 16,
-  },
-  actionFullBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
-  actionFullBtnText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#FFF',
-    flex: 1,
-  },
+  reactorToggleText: { color: ed.inkSoft, fontSize: 13, fontWeight: '600' },
+  reactorWrap: { paddingHorizontal: 20 },
 
   // ====== TOOLTIP ======
   tooltip: {
-    position: 'absolute',
-    bottom: 180,
-    left: 32,
-    right: 32,
-    backgroundColor: '#FF5252',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    zIndex: 100,
+    position: 'absolute', bottom: 180, left: 32, right: 32, zIndex: 100,
+    backgroundColor: ed.raised, borderWidth: 1, borderColor: ed.lineStrong,
+    paddingHorizontal: 16, paddingVertical: 12, borderRadius: edRadius.md,
+    flexDirection: 'row', alignItems: 'center', gap: 8,
   },
-  tooltipText: {
-    color: '#FFF',
-    fontSize: 13,
-    fontWeight: '500',
-    flex: 1,
-  },
+  tooltipText: { color: ed.ink, fontSize: 13, fontWeight: '500', flex: 1 },
 
   // ====== GPS READY BANNER ======
   readyToRateBanner: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: '#000',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.1)',
-    padding: 16,
+    position: 'absolute', bottom: 0, left: 0, right: 0,
+    backgroundColor: ed.bg, borderTopWidth: 1, borderTopColor: ed.line, padding: 16,
   },
-  readyToRateRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  readyToRateDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#00E676',
-  },
-  readyToRateText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#FFF',
-    flex: 1,
-  },
+  readyToRateRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  readyToRateDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: ed.success },
+  readyToRateText: { fontSize: 13, fontWeight: '600', color: ed.ink, flex: 1 },
 
   // ====== SCOUT PULSE ======
-  scoutPulseRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginHorizontal: 20,
-    marginTop: 4,
-    marginBottom: 8,
-  },
-  scoutPulseDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  scoutPulseText: {
-    fontSize: 12,
-    fontWeight: '800',
-    letterSpacing: 0.3,
-  },
-  scoutPulseGap: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.4)',
-    fontWeight: '600',
-  },
+  scoutPulseRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 20, marginTop: 4, marginBottom: 12 },
+  scoutPulseDot: { width: 8, height: 8, borderRadius: 4 },
+  scoutPulseText: { fontSize: 13, fontWeight: '600', color: ed.ink },
+  scoutPulseGap: { fontSize: 13, color: ed.inkFaint, fontWeight: '400' },
 
-  // ====== STICKY RATE FOOTER ======
+  // ====== FOOTER ======
   stickyRateFooter: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    overflow: 'hidden',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    position: 'absolute', bottom: 0, left: 0, right: 0,
+    flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 12,
+    backgroundColor: ed.bg, borderTopWidth: 1, borderTopColor: ed.line,
   },
-  stickyBlur: {
-    overflow: 'hidden',
+  footBtn: {
+    flex: 1, height: 52, borderRadius: edRadius.pill,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
   },
-  stickyGradient: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: Platform.OS === 'ios' ? 28 : 16,
-  },
-  stickyFooterRow: {
-    flexDirection: 'row',
-    gap: 10,
-    alignItems: 'stretch',
-  },
-  stickyCheckinBtn: {
-    flex: 1,
-    borderRadius: 16,
-    overflow: 'hidden',
-  },
-  stickyRateBtn: {
-    flex: 1,
-    borderRadius: 16,
-    overflow: 'hidden',
-  },
-  stickyRateGradient: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 16,
-    gap: 10,
-    borderRadius: 16,
-  },
-  stickyRateText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#FFF',
-    letterSpacing: 0.3,
-  },
-
-  // ====== STORY VIEWER MODAL ======
-  storyViewerModal: {
-    flex: 1,
-    backgroundColor: '#000',
-  },
-
-  // ====== PERSONA TOAST ======
-  personaToast: {
-    position: 'absolute',
-    top: 100,
-    alignSelf: 'center',
-    backgroundColor: 'rgba(255,51,102,0.9)',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 20,
-  },
-  personaToastText: {
-    color: '#FFF',
-    fontWeight: '800',
-    fontSize: 12,
-    letterSpacing: 1,
-  },
+  footBtnGhost: { backgroundColor: ed.raised },
+  footBtnChecked: { backgroundColor: 'rgba(123,216,143,0.12)' },
+  footBtnPrimary: { backgroundColor: ed.pink },
+  footBtnText: { fontSize: 15, fontWeight: '700', color: ed.ink },
 });

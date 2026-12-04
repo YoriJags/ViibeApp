@@ -1,15 +1,18 @@
 /**
- * WeekendCard — Friday 6PM+ and Saturday only. Dismissable per session.
- * Previously an inline function inside (public)/index.tsx.
+ * WeekendCard: Friday 6PM+ and Saturday only. Dismissable per session.
+ * Editorial Night (G8): a quiet surface, no gradient, no emoji. The city's
+ * energy shows only when there is a reading behind it.
  */
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { ed, edType, edRadius } from '../theme/editorial';
+import { ENERGY_COLORS, energyStateFor } from '../theme/energy';
 
 interface WeekendCardProps {
   onDismiss: () => void;
-  pulseScore: number;
+  /** The city's live energy score, or null when there is no reading. */
+  pulseScore: number | null;
   onExplore: () => void;
 }
 
@@ -17,67 +20,56 @@ export default function WeekendCard({ onDismiss, pulseScore, onExplore }: Weeken
   const day = new Date().getDay();
   const isFriday = day === 5;
 
-  const label    = isFriday ? 'TGIF 🔥' : 'WEEKEND 🎉';
-  const headline = isFriday ? "It's Friday. No dulling tonight." : "Saturday night. Lagos is yours.";
+  const label    = isFriday ? 'Friday' : 'Weekend';
+  const headline = isFriday ? "It's Friday. No dulling tonight." : 'Saturday night. Lagos is yours.';
   const subline  = isFriday
-    ? 'Weekend starts NOW, find your spot before the queues build up.'
-    : 'Peak night. The city is at max energy. Go claim your moment.';
+    ? 'The weekend starts now. Find your spot before the queues build.'
+    : 'Find the room that is going off and claim your moment.';
 
   return (
-    <LinearGradient colors={['#1C0A22', '#100A18']} style={styles.card}>
-      <TouchableOpacity
-        style={styles.closeBtn}
-        onPress={onDismiss}
-        hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}
-      >
-        <Ionicons name="close" size={14} color="#444" />
+    <View style={styles.card}>
+      <TouchableOpacity style={styles.closeBtn} onPress={onDismiss} accessibilityRole="button" accessibilityLabel="Dismiss">
+        <Ionicons name="close" size={18} color={ed.inkFaint} />
       </TouchableOpacity>
 
       <View style={styles.topRow}>
-        <LinearGradient
-          colors={['#FF3366', '#FF9933']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={styles.labelBadge}
-        >
-          <Text style={styles.labelText}>{label}</Text>
-        </LinearGradient>
-        <View style={styles.energyRow}>
-          <View style={styles.energyDot} />
-          <Text style={styles.energyText}>{pulseScore}% city energy</Text>
-        </View>
+        <Text style={styles.labelText}>{label}</Text>
+        {pulseScore != null && (
+          <View style={styles.energyRow}>
+            <View style={[styles.energyDot, { backgroundColor: ENERGY_COLORS[energyStateFor(pulseScore)] }]} />
+            <Text style={styles.energyText}>City energy {pulseScore}</Text>
+          </View>
+        )}
       </View>
 
       <Text style={styles.headline}>{headline}</Text>
       <Text style={styles.subline}>{subline}</Text>
 
-      <TouchableOpacity style={styles.cta} onPress={onExplore} activeOpacity={0.75}>
-        <Text style={styles.ctaText}>See what's popping</Text>
-        <Ionicons name="arrow-forward" size={12} color="#FF9933" />
+      <TouchableOpacity style={styles.cta} onPress={onExplore} activeOpacity={0.75} accessibilityRole="button">
+        <Text style={styles.ctaText}>See what's on tonight</Text>
+        <Ionicons name="arrow-forward" size={16} color={ed.ink} />
       </TouchableOpacity>
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#FF336622',
+    borderRadius: edRadius.md,
+    backgroundColor: ed.raised,
     padding: 16,
     marginHorizontal: 16,
     marginBottom: 12,
     position: 'relative',
   },
-  closeBtn: { position: 'absolute', top: 12, right: 12, zIndex: 5 },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
-  labelBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  labelText: { fontSize: 11, fontWeight: '900', color: '#FFF', letterSpacing: 0.5 },
-  energyRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  energyDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#FF9933' },
-  energyText: { fontSize: 11, color: '#FF993388', fontWeight: '700' },
-  headline: { fontSize: 20, fontWeight: '900', color: '#FFF', letterSpacing: -0.3, marginBottom: 6 },
-  subline: { fontSize: 12, color: '#888', lineHeight: 17, marginBottom: 14 },
-  cta: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start' },
-  ctaText: { fontSize: 12, color: '#FF9933', fontWeight: '700' },
+  closeBtn: { position: 'absolute', top: 4, right: 4, zIndex: 5, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
+  labelText: { ...edType.kicker, color: ed.gold },
+  energyRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  energyDot: { width: 8, height: 8, borderRadius: 4 },
+  energyText: { fontSize: 13, color: ed.inkSoft },
+  headline: { ...edType.title, marginBottom: 6, paddingRight: 32 },
+  subline: { ...edType.body, marginBottom: 12 },
+  cta: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 44 },
+  ctaText: { fontSize: 15, color: ed.ink, fontWeight: '600' },
 });

@@ -11,14 +11,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-const HEAT = {
-  ember:    '#FF4D00',
-  amber:    '#FFB300',
-  whitehot: '#FFF3D6',
-  smoke:    '#A89B8C',
-  ash:      '#16110D',
-  soot:     '#292019',
-};
+import { ed, edRadius } from '../theme/editorial';
 
 /** How long a reading is treated as current before it goes stale. */
 export const READING_LIFESPAN_MINUTES = 15;
@@ -33,11 +26,11 @@ export interface PeakForecast {
 export function PeakCountdown({ forecast }: { forecast?: PeakForecast | null }) {
   if (!forecast) return null;              // we do not know, so we say nothing
   const peaking = forecast.state === 'peaking_now';
-  const color = peaking ? HEAT.whitehot : HEAT.amber;
+  const color = ed.gold;
 
   return (
-    <View style={[styles.chip, { borderColor: color + '55' }]}>
-      <Ionicons name={peaking ? 'flame' : 'time-outline'} size={13} color={color} />
+    <View style={styles.chip}>
+      <Ionicons name={peaking ? 'flame-outline' : 'time-outline'} size={14} color={color} />
       <Text style={[styles.chipLabel, { color }]}>{forecast.label}</Text>
       {!peaking && (
         <Text style={styles.chipSub}>
@@ -75,8 +68,8 @@ export function FreshnessCountdown({ lastRatedMinsAgo }: { lastRatedMinsAgo?: nu
   if (secondsLeft <= 0) {
     return (
       <View style={styles.expiredRow}>
-        <Ionicons name="alert-circle-outline" size={12} color={HEAT.smoke} />
-        <Text style={styles.expiredText}>READING EXPIRED &middot; NEEDS A FRESH CHECK</Text>
+        <Ionicons name="alert-circle-outline" size={14} color={ed.inkFaint} />
+        <Text style={styles.expiredText}>Reading expired. It needs a fresh check from inside.</Text>
       </View>
     );
   }
@@ -87,9 +80,9 @@ export function FreshnessCountdown({ lastRatedMinsAgo }: { lastRatedMinsAgo?: nu
 
   return (
     <View style={styles.expiredRow}>
-      <Ionicons name="hourglass-outline" size={12} color={urgent ? HEAT.ember : HEAT.smoke} />
-      <Text style={[styles.expiredText, urgent && { color: HEAT.ember }]}>
-        READING EXPIRES IN {mm}:{ss}
+      <Ionicons name="hourglass-outline" size={14} color={urgent ? ed.gold : ed.inkFaint} />
+      <Text style={[styles.expiredText, urgent && { color: ed.gold }]}>
+        Reading expires in {mm}:{ss}
       </Text>
     </View>
   );
@@ -99,16 +92,17 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    flexWrap: 'wrap',
+    gap: 8,
     alignSelf: 'flex-start',
-    backgroundColor: HEAT.ash,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingVertical: 8,
+    backgroundColor: ed.goldSoft,
+    borderRadius: edRadius.pill,
+    minHeight: 32,
+    paddingVertical: 6,
     paddingHorizontal: 12,
   },
-  chipLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 1.2 },
-  chipSub:   { fontSize: 10, color: HEAT.smoke, letterSpacing: 0.6 },
-  expiredRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
-  expiredText: { fontSize: 10, color: HEAT.smoke, letterSpacing: 1.1 },
+  chipLabel: { fontSize: 13, fontWeight: '700' },
+  chipSub:   { fontSize: 12, color: ed.inkSoft },
+  expiredRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
+  expiredText: { fontSize: 13, color: ed.inkFaint, flexShrink: 1 },
 });

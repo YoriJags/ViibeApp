@@ -11,8 +11,8 @@ import {
   Animated,
   ActivityIndicator,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { ed, edType, edRadius } from '../theme/editorial';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
 
@@ -111,7 +111,7 @@ export default function VenueInsiderPanel({
   if (loading) {
     return (
       <View style={styles.loadingWrap}>
-        <ActivityIndicator size="small" color="#C9A84C" />
+        <ActivityIndicator size="small" color={ed.inkFaint} />
       </View>
     );
   }
@@ -123,12 +123,7 @@ export default function VenueInsiderPanel({
 
   return (
     <Animated.View style={[styles.wrap, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
-      <LinearGradient
-        colors={['rgba(201,168,76,0.08)', 'rgba(0,0,0,0)']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.gradient}
-      >
+      <View style={styles.gradient}>
         {/* Header row */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
@@ -144,13 +139,13 @@ export default function VenueInsiderPanel({
         <View style={styles.alignWrap}>
           <View style={styles.alignLabelRow}>
             <Text style={styles.alignLabel}>Taste match</Text>
-            <Text style={[styles.alignPct, { color: data.taste_alignment >= 70 ? '#C9A84C' : 'rgba(255,255,255,0.5)' }]}>
+            <Text style={[styles.alignPct, { color: data.taste_alignment >= 70 ? ed.gold : ed.inkSoft }]}>
               {data.taste_alignment}%
             </Text>
           </View>
           <View style={styles.alignTrack}>
             <Animated.View
-              style={[styles.alignFill, { width: alignWidth, backgroundColor: data.taste_alignment >= 70 ? '#C9A84C' : '#555' }]}
+              style={[styles.alignFill, { width: alignWidth, backgroundColor: data.taste_alignment >= 70 ? ed.gold : ed.inkFaint }]}
             />
           </View>
         </View>
@@ -159,161 +154,72 @@ export default function VenueInsiderPanel({
         <View style={styles.statsRow}>
           <View style={styles.statCell}>
             <Text style={[styles.statValue, { color: vibeColor }]}>{data.peak_score}</Text>
-            <Text style={styles.statKey}>PEAK SCORE</Text>
+            <Text style={styles.statKey}>Peak score</Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statCell}>
             <Text style={styles.statValue}>{data.visit_count}</Text>
-            <Text style={styles.statKey}>VISITED</Text>
+            <Text style={styles.statKey}>Visits</Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statCell}>
             <Text style={styles.statValue}>{data.visits_this_month}</Text>
-            <Text style={styles.statKey}>THIS MONTH</Text>
+            <Text style={styles.statKey}>This month</Text>
           </View>
         </View>
 
         {/* Footer: first visit + last energy */}
         <View style={styles.footer}>
           <View style={styles.footerItem}>
-            <Ionicons name="calendar-outline" size={12} color="rgba(255,255,255,0.3)" />
+            <Ionicons name="calendar-outline" size={12} color={ed.inkFaint} />
             <Text style={styles.footerText}>First here {formatDate(data.first_visit)}</Text>
           </View>
           {data.last_energy && (
             <View style={styles.footerItem}>
-              <Ionicons name="flash-outline" size={12} color="rgba(255,255,255,0.3)" />
+              <Ionicons name="flash-outline" size={12} color={ed.inkFaint} />
               <Text style={styles.footerText}>Last energy: {ENERGY_LABELS[data.last_energy] ?? data.last_energy}</Text>
             </View>
           )}
         </View>
-      </LinearGradient>
+      </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  loadingWrap: {
-    alignItems: 'center',
-    paddingVertical: 16,
-  },
+  loadingWrap: { alignItems: 'center', paddingVertical: 16 },
   wrap: {
-    marginHorizontal: 20,
+    marginHorizontal: 16,
     marginBottom: 16,
-    borderRadius: 16,
+    borderRadius: edRadius.md,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(201,168,76,0.18)',
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: ed.surface,
   },
-  gradient: {
-    padding: 16,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 14,
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  dot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-  },
-  greeting: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.55)',
-    fontWeight: '600',
-    letterSpacing: 0.5,
-  },
+  gradient: { padding: 18 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  greeting: { fontSize: 15, color: ed.ink, fontWeight: '600' },
   regularityBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 20,
-    backgroundColor: 'rgba(201,168,76,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(201,168,76,0.25)',
+    paddingHorizontal: 10, height: 26, justifyContent: 'center',
+    borderRadius: edRadius.pill, backgroundColor: ed.goldSoft,
   },
-  regularityText: {
-    fontSize: 11,
-    color: '#C9A84C',
-    fontWeight: '700',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-  },
-  alignWrap: {
-    marginBottom: 16,
-  },
-  alignLabelRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 6,
-  },
-  alignLabel: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.35)',
-    fontWeight: '600',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-  },
-  alignPct: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  alignTrack: {
-    height: 3,
-    backgroundColor: 'rgba(255,255,255,0.07)',
-    borderRadius: 2,
-  },
-  alignFill: {
-    height: 3,
-    borderRadius: 2,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 14,
-  },
-  statCell: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 3,
-  },
-  statDivider: {
-    width: 1,
-    height: 28,
-    backgroundColor: 'rgba(255,255,255,0.07)',
-  },
-  statValue: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#FFF',
-    letterSpacing: -0.5,
-  },
-  statKey: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.3)',
-    fontWeight: '700',
-    letterSpacing: 1,
-  },
+  regularityText: { fontSize: 12, color: ed.gold, fontWeight: '700' },
+  alignWrap: { marginBottom: 18 },
+  alignLabelRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
+  alignLabel: { fontSize: 13, color: ed.inkSoft },
+  alignPct: { fontSize: 13, fontWeight: '700' },
+  alignTrack: { height: 6, backgroundColor: ed.raised, borderRadius: 3 },
+  alignFill: { height: 6, borderRadius: 3 },
+  statsRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
+  statCell: { flex: 1, alignItems: 'center', gap: 2 },
+  statDivider: { width: 1, height: 32, backgroundColor: ed.line },
+  statValue: { fontSize: 28, lineHeight: 32, fontWeight: '700', color: ed.ink, letterSpacing: -0.6 },
+  statKey: { fontSize: 12, color: ed.inkFaint },
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: 4,
+    flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6,
+    paddingTop: 14, borderTopWidth: 1, borderTopColor: ed.line,
   },
-  footerItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  footerText: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.3)',
-    fontWeight: '500',
-  },
+  footerItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  footerText: { fontSize: 12, color: ed.inkFaint },
 });

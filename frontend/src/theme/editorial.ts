@@ -37,5 +37,21 @@ export const edType = {
   kicker: { fontSize: 11, lineHeight: 14, fontWeight: '700', letterSpacing: 1.6, color: ed.inkFaint, textTransform: 'uppercase' },
 } satisfies Record<string, TextStyle>;
 
-export const edSpace = { gutter: 20, shelf: 32, xs: 6, sm: 10, md: 16, lg: 24 } as const;
+/**
+ * Scene accents (build note: the `scene` token map). Only the scene tag and a
+ * scene's own chrome use these; readings keep the energy colours.
+ */
+export const edScene: Record<string, { label: string; accent: string; icon: string }> = {
+  club: { label: 'Club', accent: '#8FE9FF', icon: 'musical-notes-outline' },
+  lounge: { label: 'Lounge', accent: '#E2A673', icon: 'wine-outline' },
+  rave: { label: 'Rave', accent: '#C8FF3C', icon: 'pulse-outline' },
+  festival: { label: 'Festival', accent: '#6FE0D0', icon: 'flag-outline' },
+  concert: { label: 'Concert', accent: '#FFF1D6', icon: 'mic-outline' },
+  block_party: { label: 'Block party', accent: '#4BE08A', icon: 'people-outline' },
+  bar: { label: 'Bar', accent: '#E2A673', icon: 'beer-outline' },
+  restaurant: { label: 'Eats', accent: '#E2A673', icon: 'restaurant-outline' },
+  event: { label: 'Event', accent: '#FFF1D6', icon: 'calendar-outline' },
+};
+
+export const edSpace ={ gutter: 20, shelf: 32, xs: 6, sm: 10, md: 16, lg: 24 } as const;
 export const edRadius = { sm: 8, md: 16, pill: 999 } as const;

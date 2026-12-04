@@ -14,20 +14,15 @@ import {
 
 const { height: SCREEN_H } = Dimensions.get('window');
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { ed, edType, edRadius } from '../theme/editorial';
+import { ENERGY_COLORS as LADDER, asEnergyState } from '../theme/energy';
 import * as Haptics from 'expo-haptics';
 import { useVibeStore } from '../store/vibeStore';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
 
-const ENERGY_COLORS: Record<string, string> = {
-  peak:    '#FF3366',
-  lit:     '#FF8C00',
-  charged: '#9933FF',
-  warming: '#6655FF',
-  chill:   '#3399FF',
-  quiet:   '#3A3A4E',
-};
+// The shared ladder: a side reads in the same colour as that venue everywhere else. Peak is gold.
+const energyInk = (level: string) => LADDER[asEnergyState(level)];
 
 interface BattleVenue {
   id: string;
@@ -53,8 +48,9 @@ const DEMO_BATTLE: Battle = {
   id: 'demo1',
   status: 'active',
   seconds_left: 847,
-  venue_a: { id: '1', name: 'DNA Nightclub', area: 'Victoria Island', energy_level: 'lit', vibe_score: 78, taps: 143, share: 62 },
-  venue_b: { id: '2', name: 'Club Quilox',   area: 'Victoria Island', energy_level: 'charged', vibe_score: 65, taps: 87,  share: 38 },
+  // The demo city's own venues at their own sample scores (src/data/demoData.ts).
+  venue_a: { id: 'demo_venue_escape', name: 'Escape Nightclub', area: 'Victoria Island', energy_level: 'peak', vibe_score: 94, taps: 143, share: 62 },
+  venue_b: { id: 'demo_venue_quilox', name: 'Quilox Nightclub', area: 'Victoria Island', energy_level: 'peak', vibe_score: 87, taps: 87,  share: 38 },
   total_taps: 230,
   winner: null,
 };
@@ -107,32 +103,34 @@ function BattleArena({
             style={[
               styles.venueTapBtn,
               fullscreen && fs.tapBtn,
-              { borderColor: colorA + '55', backgroundColor: colorA + '12' },
-              tapped === 'a' && { borderColor: colorA, backgroundColor: colorA + '25' },
+              tapped === 'a' && styles.venueTapBtnOn,
             ]}
+            // haptic: select (your side picked)
             onPress={() => onTap('a')}
             activeOpacity={0.7}
             disabled={!!tapped || isEnded}
+            accessibilityRole="button"
+            accessibilityLabel={`Back ${battle.venue_a.name}, ${battle.venue_a.taps} bolts`}
           >
             <Text style={[styles.venueTapNum, fullscreen && fs.tapNum, { color: colorA }]}>{battle.venue_a.taps}</Text>
-            <Ionicons name="flash" size={fullscreen ? 28 : 18} color={colorA} style={{ opacity: tapped === 'a' ? 1 : 0.5 }} />
-            {!tapped && !isEnded && <Text style={[styles.tapHintText, { color: colorA + 'AA' }]}>TAP</Text>}
+            <Ionicons name="flash-outline" size={fullscreen ? 26 : 18} color={tapped === 'a' ? ed.pink : ed.inkSoft} />
+            {!tapped && !isEnded && <Text style={styles.tapHintText}>Tap to back</Text>}
           </TouchableOpacity>
           <Text style={[styles.venueName, fullscreen && fs.venueName]} numberOfLines={2}>{battle.venue_a.name}</Text>
           <Text style={[styles.venueArea, fullscreen && fs.venueArea]}>{battle.venue_a.area}</Text>
-          {tapped === 'a' && <Text style={[styles.votedBadge, { color: colorA }]}>YOUR PICK ⚡</Text>}
+          {tapped === 'a' && <Text style={styles.votedBadge}>Your pick</Text>}
         </Animated.View>
 
         {/* VS block */}
         <View style={styles.vsBlock}>
           <Text style={[styles.vsText, fullscreen && fs.vsText]}>VS</Text>
-          <Text style={[styles.totalTaps, fullscreen && { color: '#8A8A99', fontSize: 12 }]}>
+          <Text style={[styles.totalTaps, fullscreen && { fontSize: 13 }]}>
             {battle.total_taps} bolts
           </Text>
           {isEnded && battle.winner && (
             <View style={fs.winnerBadge}>
               <Text style={fs.winnerText}>
-                {battle.winner === 'tie' ? '🤝 TIE' : battle.winner === 'a' ? '🏆 A WINS' : '🏆 B WINS'}
+                {battle.winner === 'tie' ? 'Tie' : `${(battle.winner === 'a' ? battle.venue_a : battle.venue_b).name.split(' ')[0]} wins`}
               </Text>
             </View>
           )}
@@ -144,20 +142,22 @@ function BattleArena({
             style={[
               styles.venueTapBtn,
               fullscreen && fs.tapBtn,
-              { borderColor: colorB + '55', backgroundColor: colorB + '12' },
-              tapped === 'b' && { borderColor: colorB, backgroundColor: colorB + '25' },
+              tapped === 'b' && styles.venueTapBtnOn,
             ]}
+            // haptic: select (your side picked)
             onPress={() => onTap('b')}
             activeOpacity={0.7}
             disabled={!!tapped || isEnded}
+            accessibilityRole="button"
+            accessibilityLabel={`Back ${battle.venue_b.name}, ${battle.venue_b.taps} bolts`}
           >
             <Text style={[styles.venueTapNum, fullscreen && fs.tapNum, { color: colorB }]}>{battle.venue_b.taps}</Text>
-            <Ionicons name="flash" size={fullscreen ? 28 : 18} color={colorB} style={{ opacity: tapped === 'b' ? 1 : 0.5 }} />
-            {!tapped && !isEnded && <Text style={[styles.tapHintText, { color: colorB + 'AA' }]}>TAP</Text>}
+            <Ionicons name="flash-outline" size={fullscreen ? 26 : 18} color={tapped === 'b' ? ed.pink : ed.inkSoft} />
+            {!tapped && !isEnded && <Text style={styles.tapHintText}>Tap to back</Text>}
           </TouchableOpacity>
           <Text style={[styles.venueName, fullscreen && fs.venueName]} numberOfLines={2}>{battle.venue_b.name}</Text>
           <Text style={[styles.venueArea, fullscreen && fs.venueArea]}>{battle.venue_b.area}</Text>
-          {tapped === 'b' && <Text style={[styles.votedBadge, { color: colorB }]}>YOUR PICK ⚡</Text>}
+          {tapped === 'b' && <Text style={styles.votedBadge}>Your pick</Text>}
         </Animated.View>
       </View>
 
@@ -182,7 +182,7 @@ function BattleArena({
       </View>
 
       {!tapped && !isEnded && (
-        <Text style={[styles.cta, fullscreen && fs.cta]}>Tap a venue to cast your bolt ⚡</Text>
+        <Text style={[styles.cta, fullscreen && fs.cta]}>Tap a venue to cast your bolt</Text>
       )}
     </View>
   );
@@ -258,16 +258,16 @@ export default function VenueBattle({ isDemoMode }: Props) {
   };
 
   if (loading) return (
-    <View style={styles.loadingCard}><ActivityIndicator size="small" color="#FF3366" /></View>
+    <View style={styles.loadingCard}><ActivityIndicator size="small" color={ed.inkFaint} /></View>
   );
   if (!battle) return null;
 
   const isEnded = battle.status === 'ended' || timeLeft === 0;
-  const colorA = ENERGY_COLORS[battle.venue_a.energy_level] ?? '#FF3366';
-  const colorB = ENERGY_COLORS[battle.venue_b.energy_level] ?? '#3399FF';
+  const colorA = energyInk(battle.venue_a.energy_level);
+  const colorB = energyInk(battle.venue_b.energy_level);
 
   const timerLabel = isEnded
-    ? (battle.winner === 'tie' ? 'TIE' : battle.winner === 'a' ? battle.venue_a.name.split(' ')[0] + ' WINS' : battle.venue_b.name.split(' ')[0] + ' WINS')
+    ? (battle.winner === 'tie' ? 'Tie' : battle.winner === 'a' ? battle.venue_a.name.split(' ')[0] + ' wins' : battle.venue_b.name.split(' ')[0] + ' wins')
     : formatTime(timeLeft);
 
   return (
@@ -279,15 +279,17 @@ export default function VenueBattle({ isDemoMode }: Props) {
           </View>
           <View style={styles.headerRight}>
             <View style={styles.timerPill}>
-              <Ionicons name={isEnded ? 'checkmark-circle' : 'time'} size={11} color={isEnded ? '#00E676' : '#FF9933'} />
-              <Text style={[styles.timerText, { color: isEnded ? '#00E676' : '#FF9933' }]}>{timerLabel}</Text>
+              <Ionicons name={isEnded ? 'checkmark-circle-outline' : 'time-outline'} size={14} color={isEnded ? ed.success : ed.inkSoft} />
+              <Text style={[styles.timerText, { color: isEnded ? ed.success : ed.ink }]}>{isEnded ? timerLabel : `${timerLabel} left`}</Text>
             </View>
             <TouchableOpacity
               style={styles.expandBtn}
+              // haptic: none (opens a sheet). Existing call kept for the helper pass.
               onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setFullscreen(true); }}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel="Open the battle full screen"
             >
-              <Ionicons name="expand-outline" size={15} color="#555" />
+              <Ionicons name="expand-outline" size={18} color={ed.inkSoft} />
             </TouchableOpacity>
           </View>
         </View>
@@ -304,22 +306,21 @@ export default function VenueBattle({ isDemoMode }: Props) {
       <Modal visible={fullscreen} transparent animationType="slide" onRequestClose={() => setFullscreen(false)}>
         <View style={fs.overlay}>
           <TouchableOpacity style={StyleSheet.absoluteFill} onPress={() => setFullscreen(false)} activeOpacity={1} />
-          <LinearGradient colors={['#0A0010', '#04000A', '#000010']} style={fs.sheet}>
+          <View style={fs.sheet}>
             {/* Handle */}
             <View style={fs.handle} />
             {/* FS Header */}
             <View style={fs.header}>
               <View style={styles.headerLeft}>
-                <Ionicons name="flash" size={16} color="#FF3366" />
-                <Text style={fs.headerLabel}>VENUE BATTLE</Text>
+                <Text style={fs.headerLabel}>Venue battle</Text>
               </View>
               <View style={styles.headerRight}>
                 <View style={styles.timerPill}>
-                  <Ionicons name={isEnded ? 'checkmark-circle' : 'time'} size={12} color={isEnded ? '#00E676' : '#FF9933'} />
-                  <Text style={[fs.timerText, { color: isEnded ? '#00E676' : '#FF9933' }]}>{timerLabel}</Text>
+                  <Ionicons name={isEnded ? 'checkmark-circle-outline' : 'time-outline'} size={14} color={isEnded ? ed.success : ed.inkSoft} />
+                  <Text style={[fs.timerText, { color: isEnded ? ed.success : ed.ink }]}>{timerLabel}</Text>
                 </View>
-                <TouchableOpacity style={fs.closeBtn} onPress={() => setFullscreen(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                  <Ionicons name="close" size={20} color="#FFF" />
+                <TouchableOpacity style={fs.closeBtn} onPress={() => setFullscreen(false)} accessibilityRole="button" accessibilityLabel="Close">
+                  <Ionicons name="close" size={22} color={ed.ink} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -335,9 +336,9 @@ export default function VenueBattle({ isDemoMode }: Props) {
 
             {/* Footer */}
             <View style={fs.footer}>
-              <Text style={fs.footerText}>VIIBE BATTLE · City decides the winner · {battle.total_taps} total bolts cast</Text>
+              <Text style={fs.footerText}>The city decides the winner · {battle.total_taps} bolts cast</Text>
             </View>
-          </LinearGradient>
+          </View>
         </View>
       </Modal>
     </>
@@ -346,92 +347,73 @@ export default function VenueBattle({ isDemoMode }: Props) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#141218', borderRadius: 16, borderWidth: 1,
-    borderColor: 'rgba(255,245,222,0.10)', padding: 14, marginHorizontal: 20, marginTop: 0,
+    backgroundColor: ed.surface, borderRadius: edRadius.md, padding: 16, marginHorizontal: 16, marginTop: 0,
   },
   loadingCard: {
-    marginHorizontal: 20, marginTop: 0, padding: 20, alignItems: 'center',
-    backgroundColor: '#141218', borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,245,222,0.10)',
+    marginHorizontal: 16, marginTop: 0, padding: 20, alignItems: 'center',
+    backgroundColor: ed.surface, borderRadius: edRadius.md,
   },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headerLabel: { fontSize: 11, color: '#FF3366', fontWeight: '800', letterSpacing: 1.5 },
   timerPill: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: '#1D1A23', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4,
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: ed.raised, borderRadius: edRadius.pill, paddingHorizontal: 12, height: 32,
   },
-  timerText: { fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
+  timerText: { fontSize: 13, fontWeight: '600' },
   expandBtn: {
-    width: 28, height: 28, borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    width: 44, height: 44, borderRadius: 22, backgroundColor: ed.raised,
     justifyContent: 'center', alignItems: 'center',
   },
   arenaRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
-  venueBlock: { flex: 1, alignItems: 'center', gap: 6 },
+  venueBlock: { flex: 1, alignItems: 'center', gap: 4 },
   venueTapBtn: {
-    width: '100%', borderWidth: 1.5, borderRadius: 14,
+    width: '100%', borderRadius: edRadius.md, backgroundColor: ed.raised,
     paddingVertical: 14, alignItems: 'center', gap: 4,
   },
-  venueTapNum: { fontSize: 26, fontWeight: '900', lineHeight: 28 },
-  tapHintText: { fontSize: 11, fontWeight: '900', letterSpacing: 1.5, marginTop: 2 },
-  venueName: { fontSize: 11, fontWeight: '700', color: '#DDD', textAlign: 'center', lineHeight: 14 },
-  venueArea: { fontSize: 11, color: '#444', fontWeight: '500', textAlign: 'center' },
-  votedBadge: { fontSize: 11, fontWeight: '900', letterSpacing: 1 },
+  venueTapBtnOn: { backgroundColor: ed.pinkSoft },
+  venueTapNum: { fontSize: 28, fontWeight: '700', lineHeight: 32 },
+  tapHintText: { fontSize: 12, fontWeight: '600', color: ed.inkSoft },
+  venueName: { fontSize: 13, fontWeight: '600', color: ed.ink, textAlign: 'center', lineHeight: 18, marginTop: 4 },
+  venueArea: { fontSize: 12, color: ed.inkFaint, textAlign: 'center' },
+  votedBadge: { fontSize: 12, fontWeight: '700', color: ed.pink },
   vsBlock: { alignItems: 'center', gap: 4 },
-  vsText: { fontSize: 16, fontWeight: '900', color: '#8E8AA3' },
-  totalTaps: { fontSize: 11, color: '#8A84A8', fontWeight: '600' },
-  progressTrack: { height: 4, backgroundColor: '#1D1A23', borderRadius: 2, overflow: 'hidden', marginBottom: 6 },
-  progressFillA: { height: 4, borderRadius: 2 },
+  vsText: { fontSize: 15, fontWeight: '700', color: ed.inkSoft },
+  totalTaps: { fontSize: 12, color: ed.inkFaint },
+  progressTrack: { height: 6, backgroundColor: ed.raised, borderRadius: 3, overflow: 'hidden', marginBottom: 8 },
+  progressFillA: { height: 6, borderRadius: 3 },
   shareRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  shareText: { fontSize: 11, fontWeight: '800' },
-  cta: { fontSize: 11, color: '#8A84A8', fontWeight: '600', textAlign: 'center', marginTop: 8 },
+  shareText: { fontSize: 13, fontWeight: '700' },
+  cta: { fontSize: 13, color: ed.inkSoft, textAlign: 'center', marginTop: 10 },
 });
 
 // Fullscreen-specific overrides
 const fs = StyleSheet.create({
-  overlay: {
-    flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end',
-  },
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   sheet: {
-    height: SCREEN_H * 0.82,
+    height: SCREEN_H * 0.82, backgroundColor: ed.bg,
     borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden',
   },
-  handle: {
-    width: 40, height: 4, backgroundColor: '#333', borderRadius: 2,
-    alignSelf: 'center', marginTop: 10, marginBottom: 4,
-  },
+  handle: { width: 40, height: 4, backgroundColor: ed.lineStrong, borderRadius: 2, alignSelf: 'center', marginTop: 10, marginBottom: 4 },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 20, paddingVertical: 14,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,51,102,0.15)',
+    paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: ed.line,
   },
-  headerLabel: { fontSize: 14, color: '#FF3366', fontWeight: '900', letterSpacing: 2 },
-  timerText: { fontSize: 14, fontWeight: '900', letterSpacing: 0.5 },
-  closeBtn: {
-    width: 34, height: 34, borderRadius: 17,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    justifyContent: 'center', alignItems: 'center',
-  },
+  headerLabel: { ...edType.title },
+  timerText: { fontSize: 15, fontWeight: '600' },
+  closeBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: ed.raised, justifyContent: 'center', alignItems: 'center' },
   arenaWrap: { paddingVertical: 20 },
   arenaRow: { gap: 16, marginBottom: 32 },
-  tapBtn: { paddingVertical: 36, borderRadius: 20, borderWidth: 2 },
-  tapNum: { fontSize: 48, lineHeight: 52 },
-  venueName: { fontSize: 15, lineHeight: 20, fontWeight: '800' },
-  venueArea: { fontSize: 11, color: '#8A8A99' },
-  vsText: { fontSize: 26, fontWeight: '900', letterSpacing: 2 },
+  tapBtn: { paddingVertical: 36, borderRadius: 20 },
+  tapNum: { fontSize: 44, lineHeight: 48 },
+  venueName: { fontSize: 15, lineHeight: 20, fontWeight: '700' },
+  venueArea: { fontSize: 13 },
+  vsText: { fontSize: 20, fontWeight: '700' },
   progressTrack: { height: 8, borderRadius: 4, marginBottom: 10, marginHorizontal: 0 },
-  shareText: { fontSize: 14, fontWeight: '900' },
-  cta: { fontSize: 14, color: '#444', textAlign: 'center', marginTop: 16, fontWeight: '600', letterSpacing: 0.5 },
-  winnerBadge: {
-    marginTop: 8, backgroundColor: 'rgba(0,230,118,0.1)',
-    borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4,
-    borderWidth: 1, borderColor: 'rgba(0,230,118,0.3)',
-  },
-  winnerText: { fontSize: 11, fontWeight: '800', color: '#00E676', letterSpacing: 0.5 },
-  footer: {
-    paddingVertical: 16, alignItems: 'center',
-    borderTopWidth: 1, borderTopColor: 'rgba(255,51,102,0.1)',
-  },
-  footerText: { fontSize: 11, color: '#333', fontWeight: '700', letterSpacing: 1 },
+  shareText: { fontSize: 15, fontWeight: '700' },
+  cta: { fontSize: 15, color: ed.inkSoft, textAlign: 'center', marginTop: 16 },
+  winnerBadge: { marginTop: 8, backgroundColor: 'rgba(123,216,143,0.12)', borderRadius: edRadius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  winnerText: { fontSize: 12, fontWeight: '700', color: ed.success },
+  footer: { paddingVertical: 16, alignItems: 'center', borderTopWidth: 1, borderTopColor: ed.line },
+  footerText: { fontSize: 13, color: ed.inkFaint },
 });

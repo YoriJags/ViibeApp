@@ -13,6 +13,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { ENERGY_COLORS, energyStateFor } from '../theme/energy';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
 
@@ -25,8 +26,9 @@ interface MissedPeak {
 }
 
 const DEMO_MISSED: MissedPeak[] = [
-  { venue_id: 'demo_venue_quilox', venue_name: 'Quilox Nightclub', area: 'Victoria Island', peak_score: 94, message: 'Hit 94% while you were away' },
-  { venue_id: 'demo_venue_escape', venue_name: 'Escape Nightclub', area: 'Victoria Island', peak_score: 81, message: 'Hit 81% while you were away' },
+  // Agrees with the demo list: Escape is at 94 now, Quilox (87 now) touched 91 earlier.
+  { venue_id: 'demo_venue_escape', venue_name: 'Escape Nightclub', area: 'Victoria Island', peak_score: 94, message: 'Hit 94 while you were away' },
+  { venue_id: 'demo_venue_quilox', venue_name: 'Quilox Nightclub', area: 'Victoria Island', peak_score: 91, message: 'Hit 91 earlier tonight' },
 ];
 
 interface Props {
@@ -59,11 +61,11 @@ export default function MissedPeaksBanner({ authToken, isDemoMode, onVenuePress 
     <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.labelRow}>
-          <Ionicons name="time-outline" size={13} color="#FF9933" />
-          <Text style={styles.label}>YOU MISSED IT</Text>
+          <Ionicons name="time-outline" size={14} color="#8F889E" />
+          <Text style={styles.label}>You missed these</Text>
         </View>
-        <TouchableOpacity onPress={() => setDismissed(true)} style={styles.closeBtn}>
-          <Ionicons name="close" size={15} color="#555" />
+        <TouchableOpacity onPress={() => setDismissed(true)} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel="Dismiss">
+          <Ionicons name="close" size={18} color="#8F889E" />
         </TouchableOpacity>
       </View>
 
@@ -78,10 +80,12 @@ export default function MissedPeaksBanner({ authToken, isDemoMode, onVenuePress 
             style={styles.missedCard}
             onPress={() => onVenuePress?.(item.venue_id)}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.venue_name}, peaked at ${item.peak_score}`}
           >
             <View style={styles.scoreRow}>
-              <Text style={styles.peak}>{item.peak_score}%</Text>
-              <Ionicons name="arrow-up-circle" size={16} color="#FF9933" />
+              <Text style={[styles.peak, { color: ENERGY_COLORS[energyStateFor(item.peak_score)] }]}>{item.peak_score}</Text>
+              <Ionicons name="trending-up" size={16} color="#8F889E" />
             </View>
             <Text style={styles.venueName} numberOfLines={1}>{item.venue_name}</Text>
             <Text style={styles.area} numberOfLines={1}>{item.area}</Text>
@@ -94,76 +98,16 @@ export default function MissedPeaksBanner({ authToken, isDemoMode, onVenuePress 
 }
 
 const styles = StyleSheet.create({
-  container: {
-    marginHorizontal: 16,
-    marginBottom: 14,
-    backgroundColor: 'rgba(255, 153, 51, 0.06)',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 153, 51, 0.18)',
-    paddingTop: 10,
-    overflow: 'hidden',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    marginBottom: 8,
-  },
-  labelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  label: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#FF9933',
-    letterSpacing: 1.5,
-  },
-  closeBtn: {
-    padding: 2,
-  },
-  scrollContent: {
-    paddingHorizontal: 12,
-    paddingBottom: 12,
-    gap: 8,
-  },
-  missedCard: {
-    width: 130,
-    backgroundColor: 'rgba(255, 153, 51, 0.08)',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 153, 51, 0.2)',
-    padding: 10,
-  },
-  scoreRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginBottom: 4,
-  },
-  peak: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: '#FF9933',
-  },
-  venueName: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#FFF',
-    marginBottom: 1,
-  },
-  area: {
-    fontSize: 11,
-    color: '#888',
-    marginBottom: 4,
-  },
-  message: {
-    fontSize: 11,
-    color: '#666',
-    lineHeight: 15,
-    fontStyle: 'italic',
-  },
+  container: { marginHorizontal: 16, marginBottom: 14, paddingTop: 4, overflow: 'hidden' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+  labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  label: { fontSize: 13, fontWeight: '600', color: '#C9C2D6' },
+  closeBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  scrollContent: { paddingBottom: 4, gap: 8 },
+  missedCard: { width: 150, backgroundColor: '#1D1A23', borderRadius: 16, padding: 14 },
+  scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
+  peak: { fontSize: 28, lineHeight: 32, fontWeight: '700' },
+  venueName: { fontSize: 13, fontWeight: '600', color: '#FFF5DE', marginBottom: 1 },
+  area: { fontSize: 12, color: '#8F889E', marginBottom: 6 },
+  message: { fontSize: 12, color: '#C9C2D6', lineHeight: 16 },
 });

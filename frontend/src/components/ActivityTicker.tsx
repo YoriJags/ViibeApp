@@ -33,11 +33,12 @@ const TYPE_CONFIG: Record<
   string,
   { icon: string; color: string; iconBg: string }
 > = {
-  checkin:     { icon: 'location',      color: '#4CAF50', iconBg: '#4CAF5020' },
-  rating:      { icon: 'star',          color: '#FFD700', iconBg: '#FFD70020' },
-  pulse:       { icon: 'flash',         color: '#FF6B35', iconBg: '#FF6B3520' },
-  streak:      { icon: 'flame',         color: '#FF3366', iconBg: '#FF336620' },
-  achievement: { icon: 'ribbon',        color: '#9933FF', iconBg: '#9933FF20' },
+  // One quiet icon per kind; the words carry the meaning, not five neon colours.
+  checkin:     { icon: 'location-outline', color: '#C9C2D6', iconBg: '#1D1A23' },
+  rating:      { icon: 'star-outline',     color: '#FFBE3B', iconBg: '#1D1A23' },
+  pulse:       { icon: 'flash-outline',    color: '#C9C2D6', iconBg: '#1D1A23' },
+  streak:      { icon: 'flame-outline',    color: '#FFBE3B', iconBg: '#1D1A23' },
+  achievement: { icon: 'ribbon-outline',   color: '#C9C2D6', iconBg: '#1D1A23' },
 };
 
 // Single activity pill
@@ -47,7 +48,7 @@ function ActivityPill({ item }: { item: ActivityItem }) {
     <View style={styles.pill}>
       {/* Icon */}
       <View style={[styles.iconWrap, { backgroundColor: cfg.iconBg }]}>
-        <Ionicons name={cfg.icon as any} size={10} color={cfg.color} />
+        <Ionicons name={cfg.icon as any} size={12} color={cfg.color} />
       </View>
 
       {/* Text */}
@@ -110,7 +111,7 @@ export default function ActivityTicker({ items, speed = 38 }: Props) {
         {/* Live badge */}
         <View style={styles.liveBadge}>
           <View style={styles.liveDot} />
-          <Text style={styles.liveText}>LIVE</Text>
+          <Text style={styles.liveText}>Live</Text>
         </View>
 
         {/* Scrolling strip */}
@@ -145,26 +146,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FF336618',
-    paddingHorizontal: 7,
-    paddingVertical: 4,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#FF336640',
+    paddingHorizontal: 2,
     marginRight: 10,
     flexShrink: 0,
   },
   liveDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: '#FF3366',
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#7BD88F',
   },
   liveText: {
     fontSize: 11,
-    fontWeight: '900',
-    color: '#FF3366',
-    letterSpacing: 1.5,
+    fontWeight: '600',
+    color: '#FFF5DE',
   },
   strip: {
     flex: 1,
@@ -179,12 +174,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     marginRight: 4,
-    backgroundColor: '#111118',
+    backgroundColor: '#141218',
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#252530',
+    borderRadius: 999,
   },
   iconWrap: {
     width: 18,
@@ -199,13 +192,13 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   username: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#FFF',
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#FFF5DE',
   },
   messageText: {
-    fontSize: 11,
-    color: '#666',
+    fontSize: 12,
+    color: '#8F889E',
   },
   dot: {
     width: 3,
