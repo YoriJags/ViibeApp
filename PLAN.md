@@ -167,10 +167,11 @@ Editorial Night look screen by screen. Done so far: home (F0).
       module per type: club, lounge, rave, concert, festival, block party; tabs below
       - [x] G5a Scene module: the set / service / crowd response / the crowd / atmosphere,
             from real scouts' last 90 minutes (scene_consensus)
-      - [ ] G5b Hero, stats strip, tabs and footer in the new style
+      - [x] G5b Hero, stats strip, tabs and footer in the new style (footer: the pulse orb,
+            room's energy colour, no pink, founder 4 Dec)
 - [ ] G6 Scene hub (new route): the chips and tiles on home open a page per scene
-- [ ] G7 Launch screen and onboarding in the new style
-- [ ] G8 Aesthetics pass (founder, 4 Dec: "our UI feels substandard"): every screen to the
+- [x] G7 Launch screen and onboarding in the new style (AppTutorial still old, see I)
+- [x] G8 Aesthetics pass (founder, 4 Dec: "our UI feels substandard"): every screen to the
       Direction 1 mockups, side by side, verified on the phone. Causes today: old and new
       styles mixed on one screen (neon glows, gradients, emoji as icons, cramped type next
       to the new cards), the venue hero and tab bar still old, stock photos, empty states
@@ -202,7 +203,47 @@ truth; people who were not there see what they missed.
       true numbers only
 - [x] H7 (server; screens in H8) Wrapped: attendee (per night, per year, shareable cards), organiser (per event:
       arrival curve, gate, peak, live energy, verdict, afterglow), city (weekly, yearly)
-- [ ] H8 Screens designed to the G8 bar and signed off before code
+- [x] H8 Screens designed to the G8 bar and signed off before code (built and pushed 4 Dec)
+
+### I. Outstanding (5 Dec 2026, after the G8 and afterglow push)
+
+Founder decisions waiting:
+- [ ] I1 The set's middle answer: show "Good set" (what the score stores) instead of "Building"
+- [ ] I2 Organisers' home: My submissions becomes "My events" (live link + report per event)
+- [ ] I3 Screen map: keep venue owners as their own audience, or fold into organisers
+- [ ] I4 One "Your night" card: merge AfterHours into it (recommended yes)
+- [ ] I5 At most one pop-up per session, none on first open (recommended yes)
+- [ ] I6 Orphan screens: link Claim and Lobby; delete or link rate/[id], merchant/[venue_id],
+      admin/treasury; fix treasury's dead links (/admin/venues, /admin/pricing)
+
+Agreed, to build:
+- [ ] I7 Onboarding headline "Every night has a rhythm. Catch it." with the glow line drawing
+      in under it (founder 5 Dec: "we can use this")
+- [ ] I8 Score formula v2 (spec first, then test on real ratings + simulated attacks before it
+      touches live): one vote per person, 20-min half-life, accuracy-weighted credibility,
+      group share 1/sqrt(group size), weighted median, blend with the usual curve
+      Score = (W*median + 3*curve)/(W+3), agreement / "Split room". Needs group detection
+- [ ] I9 Cold start: the usual-night curve shown when a room has no readings (forecast service
+      exists, unused for this); "Ask the room" (someone deciding asks, people inside answer in
+      one tap, scored against what follows). Precedent check, strategy test, then a small beta build
+- [ ] I10 Motion pass: a short named vocabulary (press, reveal, confirm, warn, arrive) respecting
+      reduce motion; cut endless loops; signature moments; moving previews before code
+- [ ] I11 Wire afterglow ways in: How it went + Give verdict on the event page (spot reserved),
+      Most loved on Tonight, Your year / Your nights already on Profile
+- [ ] I12 F1 Organiser report page (static/organiser.html after the event)
+- [ ] I13 Migrate the remaining direct expo-haptics calls to utils/haptics
+
+Found, not fixed:
+- [ ] I14 Profile "Elite" level ring still pink
+- [ ] I15 Crew header "4 of 8 members" while 4 are listed
+- [ ] I16 "Your nights" cannot open live: no list-my-nights endpoint
+- [ ] I17 AppTutorial (onboarding "01/04 Energy") not restyled
+- [ ] I18 RollingDeepBanner compares the initiator's username with a user id (never matches)
+- [ ] I19 CrewRadarMap "I'm here" still a gradient
+- [ ] I20 Demo naming: demo_venue_concert is "Burna Boy Live Concert" (a real artist)
+- [ ] I21 Positioning line: test "What did you open VIIBE to find out?" in the closed beta (F3)
+
+Open from before: G6 scene hub, F2 live end-to-end, F3 closed beta, F4 SMS, F5 social agent.
 
 ---
 
