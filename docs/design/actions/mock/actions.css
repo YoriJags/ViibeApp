@@ -1,0 +1,87 @@
+/* Venue footer actions: three directions. Built on v2/mock/base.css + d1.css. */
+.phone { position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--text); }
+.tall .phone { height: auto; min-height: 844px; padding-bottom: 40px; }
+
+/* The venue page behind the footer (frame.js) */
+.vhero { position: relative; height: 330px; }
+.vhero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vhero .scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,9,13,.25) 0%, rgba(10,9,13,0) 35%, rgba(10,9,13,.85) 82%, #0A090D 100%); }
+.vmeta { position: absolute; left: 20px; right: 20px; bottom: 6px; }
+.scene { font: 700 12px var(--text); color: var(--s-club); letter-spacing: .2px; }
+.vname { font: 700 40px/1 var(--display); letter-spacing: -1.6px; margin-top: 8px; color: #FFF5DE; }
+.reading { display: flex; align-items: center; gap: 14px; margin: 16px 20px 0; }
+.reading .n { font: 700 64px/1 var(--display); letter-spacing: -3px; color: var(--peak); }
+.reading .s { font: 600 14px var(--text); color: var(--peak); }
+.reading .s2 { font: 400 13px var(--text); color: var(--ink2); margin-top: 3px; }
+.card { margin: 22px 16px 0; padding: 18px; border-radius: 18px; background: var(--s1); border: 1px solid var(--line); }
+.card .t { font: 700 20px var(--display); color: #FFF5DE; }
+.card .lvl { display: flex; gap: 6px; margin-top: 14px; }
+.card .lvl span { flex: 1; height: 6px; border-radius: 3px; background: var(--peak-f); }
+.card .cap { font: 400 13px var(--text); color: var(--ink3); margin-top: 12px; }
+
+/* Footer shell */
+.foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 20px 30px; background: linear-gradient(180deg, rgba(10,9,13,0) 0%, rgba(10,9,13,.92) 30%, #0A090D 60%); }
+.row { display: flex; gap: 10px; align-items: center; }
+
+/* Materials */
+.glass { position: relative; background: rgba(255,245,222,.07); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 0 0 1px rgba(255,255,255,.07); color: #FFF5DE; }
+.gloss { position: relative; overflow: hidden; color: #fff;
+  background: linear-gradient(180deg, #FF7095 0%, #FF3366 50%, #E2184E 100%);
+  box-shadow: 0 12px 28px -10px rgba(255,51,102,.75), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -3px 8px rgba(110,0,35,.35); }
+.gloss::before { content: ''; position: absolute; left: 5%; right: 5%; top: 2px; height: 46%; border-radius: 999px 999px 24px 24px;
+  background: linear-gradient(180deg, rgba(255,255,255,.46) 0%, rgba(255,255,255,.06) 100%); pointer-events: none; }
+.gloss > * { position: relative; }
+.pressed.gloss { transform: translateY(1px); box-shadow: 0 6px 16px -8px rgba(255,51,102,.7), inset 0 1px 0 rgba(255,255,255,.3), inset 0 -2px 6px rgba(110,0,35,.4); }
+.pressed.gloss::before { opacity: .55; }
+
+/* Buttons */
+.btn { height: 60px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 18px; }
+.btn .l { font: 700 16px/1.1 var(--display); letter-spacing: -.2px; }
+.btn .sub { font: 500 11.5px/1.2 var(--text); opacity: .82; margin-top: 2px; }
+.stack { display: flex; flex-direction: column; text-align: left; }
+.reading .s2, .reading div { white-space: nowrap; }
+.grow { flex: 1; }
+
+/* Icons */
+.meter { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 18px; }
+.meter i { display: block; width: 4px; border-radius: 2px; background: currentColor; }
+.radar { position: relative; width: 20px; height: 20px; display: grid; place-items: center; }
+.radar::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.radar::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid currentColor; opacity: .55; }
+.radar.in { color: #4BE08A; }
+.radar.in::after { inset: -4px; opacity: .3; }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,245,222,.25); border-top-color: #FFF5DE; }
+
+/* B: capsule */
+.capsule { height: 64px; border-radius: 999px; padding: 5px; display: flex; align-items: stretch; }
+.capsule .left { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; }
+.capsule .right { flex: 1.35; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+/* C: orb */
+.orbfoot { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(180deg, rgba(10,9,13,0) 0%, rgba(10,9,13,.94) 38%, #0A090D 64%); }
+.orbrow { position: absolute; left: 20px; right: 20px; bottom: 34px; display: flex; align-items: center; justify-content: space-between; }
+.chip { height: 48px; min-width: 104px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; font: 700 14px var(--display); }
+.orbwrap { position: absolute; left: 50%; bottom: 30px; width: 108px; margin-left: -54px; display: flex; flex-direction: column; align-items: center; }
+.ring { position: relative; width: 92px; height: 92px; }
+.ring > svg { position: absolute; inset: 0; }
+.orb { position: absolute; inset: 9px; border-radius: 50%; display: grid; place-items: center; }
+.orb.gloss::before { left: 12%; right: 12%; top: 3px; height: 44%; border-radius: 50% 50% 40% 40%; }
+.orblabel { font: 700 13px var(--display); margin-top: 8px; color: #FFF5DE; white-space: nowrap; }
+.orblabel .sub { display: block; text-align: center; font: 500 11px var(--text); color: var(--ink3); margin-top: 2px; }
+
+/* State sheets */
+.sheet { padding: 28px 20px 10px; }
+.sheet h1 { font: 700 28px/1.1 var(--display); letter-spacing: -.8px; color: #FFF5DE; }
+.sheet .intro { font: 400 14px/1.45 var(--text); color: var(--ink2); margin-top: 8px; }
+.state { margin-top: 26px; }
+.state .name { font: 600 13px var(--text); color: var(--ink2); margin-bottom: 10px; }
+.state .why { font: 400 12px var(--text); color: var(--ink3); margin-top: 8px; }
+.stage { position: relative; height: 150px; border-radius: 18px; background: #0A090D; border: 1px solid var(--line); overflow: hidden; }
+.stage.short { height: 96px; display: flex; align-items: center; padding: 0 14px; }
+.stage .orbfoot { background: none; }
+.orb { position: absolute !important; display: flex; align-items: center; justify-content: center; }
+.orb > span { display: flex; align-items: center; justify-content: center; }
+.stage.orbstage { height: 200px; }
+.orbrow .chip { min-width: 0; padding: 0 14px; font-size: 13.5px; height: 46px; }
+.orblabel { font-size: 12.5px; }
