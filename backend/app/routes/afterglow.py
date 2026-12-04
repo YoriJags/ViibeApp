@@ -21,8 +21,11 @@ from pymongo.errors import DuplicateKeyError
 from app.config import db
 from app.services.afterglow import (
     OVERALL,
+    energy_timeline,
     event_summary,
     eligibility,
+    stay,
+    next_date,
     missed_for,
     trending,
     validate_verdict,
@@ -48,7 +51,8 @@ async def my_verdict(event_id: str, user: dict = Depends(require_auth)):
                                             {"_id": 0, "user_id": 0})
     if mine and isinstance(mine.get("created_at"), datetime):
         mine["created_at"] = mine["created_at"].isoformat()
-    return {**await eligibility(db, user["id"], event), "verdict": mine, "options": list(OVERALL)}
+    return {**await eligibility(db, user["id"], event), "verdict": mine, "options": list(OVERALL),
+            **await stay(db, user["id"], event), "event": _brief(event)}
 
 
 @router.post("/events/{event_id}/verdict")
@@ -77,7 +81,19 @@ async def give_verdict(event_id: str, payload: dict, user: dict = Depends(requir
 @router.get("/events/{event_id}/afterglow")
 async def public_afterglow(event_id: str):
     """Counts and shares only: attendees' own words go to the organiser, not the public."""
-    return await event_summary(db, await _event(event_id))
+    event = await _event(event_id)
+    return {**await event_summary(db, event), "event": _brief(event),
+            "timeline": await energy_timeline(db, event), "next": await next_date(db, event)}
+
+
+def _brief(event: dict) -> dict:
+    """What the afterglow screens show about the event itself."""
+    def iso(v):
+        return v.isoformat() if isinstance(v, datetime) else v
+    return {"id": event["id"], "name": event.get("name"), "venue_type": event.get("venue_type"),
+            "area": event.get("area"), "city": event.get("city"),
+            "starts_at": iso(event.get("starts_at")), "ends_at": iso(event.get("ends_at")),
+            "cover_url": event.get("cover_url"), "organiser_name": event.get("organiser_name")}
 
 
 @router.get("/afterglow/trending")

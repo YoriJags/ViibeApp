@@ -17,7 +17,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 from app.services.afterglow import (
-    DEMO_PREFIX, counts_as_inside, event_summary, live_reading, real_visit, trending, window,
+    DEMO_PREFIX, counts_as_inside, energy_timeline, event_summary, live_reading, real_visit, trending, window,
 )
 from app.services.crowd_flow import bucketize
 from app.services.events import KIND_EVENT, _aware, is_held
@@ -146,14 +146,6 @@ async def event_wrapped(db, event: dict, now: datetime | None = None) -> dict:
         _real_ratings(venue_id=event["id"], timestamp={"$gte": start, "$lte": end}),
         {"vibe_score": 1, "gate": 1, "timestamp": 1},
     ).to_list(20000)
-    energy = []
-    size = timedelta(minutes=BUCKET_MINUTES)
-    for b in range(int((span_end - start) / size) + 1 if span_end > start else 0):
-        lo = start + b * size
-        scores = [r["vibe_score"] for r in ratings
-                  if isinstance(r.get("vibe_score"), (int, float)) and lo <= _aware(r["timestamp"]) < lo + size]
-        energy.append({"at": lo.isoformat(), "average": round(sum(scores) / len(scores), 1) if scores else None,
-                       "readings": len(scores)})
     gates = [r["gate"] for r in ratings if r.get("gate")]
 
     return {
@@ -164,7 +156,7 @@ async def event_wrapped(db, event: dict, now: datetime | None = None) -> dict:
         "busiest_arrival": busiest,
         "gate": {"consensus": gate_consensus(gates), "readings": len(gates),
                  "breakdown": {g: gates.count(g) for g in ("clear", "slow", "blocked")}},
-        "energy": energy,
+        "energy": await energy_timeline(db, event, now),
         "live": await live_reading(db, event),
         "verdict": await event_summary(db, event),
     }

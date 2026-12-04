@@ -210,3 +210,16 @@ def test_the_route_still_finds_an_event_after_it_leaves_the_map(monkeypatch):
     run(db.venues.update_one({"id": "e1"}, {"$set": {"approved": False, "source": "community"}}))
     with pytest.raises(Exception):
         run(routes._event("e1"))
+
+
+def test_stay_runs_from_first_arrival_to_last_departure_inside_the_event():
+    db = fresh_db()
+    run(db.checkins.insert_many([
+        checkin("ada", at=START + timedelta(minutes=40), source="manual", left_at=START + timedelta(hours=2)),
+        checkin("ada", at=START + timedelta(hours=3), source="manual"),                 # back in, never left
+        checkin("ada", at=START - timedelta(hours=5), source="manual"),                 # hours before: not this event
+    ]))
+    s = run(ag.stay(db, "ada", event()))
+    assert s["inside_since"] == (START + timedelta(minutes=40)).isoformat()
+    assert s["inside_until"] == END.isoformat()
+    assert run(ag.stay(db, "tunde", event())) == {"inside_since": None, "inside_until": None}

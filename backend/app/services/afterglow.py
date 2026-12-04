@@ -137,6 +137,48 @@ async def live_reading(db, event: dict) -> dict | None:
             "peak_at": peak_at.isoformat() if peak_at else None, "readings": len(scores)}
 
 
+TIMELINE_MINUTES = 15
+
+
+async def energy_timeline(db, event: dict, now: datetime | None = None) -> list[dict]:
+    """Real scouts' average every 15 minutes from start to end; None where nobody read."""
+    from app.services.synthetic import real_only_filter
+    w = window(event)
+    if not w:
+        return []
+    start, end = w[0], min(w[1], now or datetime.now(timezone.utc))
+    if end <= start:
+        return []
+    rows = await db.ratings.find(
+        {"$and": [{"venue_id": event["id"], "timestamp": {"$gte": start, "$lte": w[1]}},
+                  {"superseded": {"$ne": True}}, real_only_filter()]},
+        {"vibe_score": 1, "timestamp": 1},
+    ).to_list(20000)
+    size = timedelta(minutes=TIMELINE_MINUTES)
+    buckets = [[] for _ in range(int((end - start) / size) + 1)]
+    for r in rows:
+        t = _aware(r.get("timestamp"))
+        if isinstance(r.get("vibe_score"), (int, float)) and t and start <= t <= end:
+            buckets[min(int((t - start) / size), len(buckets) - 1)].append(r["vibe_score"])
+    return [{"at": (start + i * size).isoformat(),
+             "average": round(sum(b) / len(b), 1) if b else None, "readings": len(b)}
+            for i, b in enumerate(buckets)]
+
+
+async def stay(db, user_id: str, event: dict) -> dict:
+    """When VIIBE first saw this person inside the event and when they left (the end if still in)."""
+    w = window(event)
+    if not w:
+        return {"inside_since": None, "inside_until": None}
+    rows = await db.checkins.find({"venue_id": event["id"], "user_id": user_id}).to_list(50)
+    inside = [c for c in rows if counts_as_inside(c, *w)]
+    if not inside:
+        return {"inside_since": None, "inside_until": None}
+    since = min(_aware(c["created_at"]) for c in inside)
+    until = max(min(_aware(c.get("left_at")) or w[1], w[1]) for c in inside)
+    return {"inside_since": since.isoformat(), "inside_until": until.isoformat()}
+
+
 def summarise(verdicts: list[dict], live: dict | None) -> dict:
     """
     The public summary. With fewer than MIN_VERDICTS it carries the count and
