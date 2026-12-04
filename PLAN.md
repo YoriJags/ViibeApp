@@ -165,9 +165,43 @@ Editorial Night look screen by screen. Done so far: home (F0).
       tutorial, floors) grouped at the bottom
 - [ ] G5 Venue page: one shell (hero, live status, when to leave, stories) with a scene
       module per type: club, lounge, rave, concert, festival, block party; tabs below
+      - [x] G5a Scene module: the set / service / crowd response / the crowd / atmosphere,
+            from real scouts' last 90 minutes (scene_consensus)
+      - [ ] G5b Hero, stats strip, tabs and footer in the new style
 - [ ] G6 Scene hub (new route): the chips and tiles on home open a page per scene
 - [ ] G7 Launch screen and onboarding in the new style
-- [ ] G8 Aesthetics pass on each screen against the Direction 1 mockups, verified on the phone
+- [ ] G8 Aesthetics pass (founder, 4 Dec: "our UI feels substandard"): every screen to the
+      Direction 1 mockups, side by side, verified on the phone. Causes today: old and new
+      styles mixed on one screen (neon glows, gradients, emoji as icons, cramped type next
+      to the new cards), the venue hero and tab bar still old, stock photos, empty states
+      in grey on grey. One screen at a time: mockup beside screenshot, fix until it matches
+
+### H. Afterglow and Wrapped (founder, 4 Dec: "report truth, then make people who were
+not inside feel what they missed")
+Verdicts only from people who were there; the city, organisers and attendees see the
+truth; people who were not there see what they missed.
+- [ ] H1 Eligibility: a verified visit inside the event's grounds during its window
+      (check-ins, auto presence with a verified position, not a walk-past), or a
+      scan-bound verdict code (below). One verdict per person per event
+- [ ] H2 Scan-bound verdict codes for ticket holders: the ticketing partner issues a
+      single-use code per ticket scanned at the door and sends VIIBE only its hash (the
+      partner rule stays: no names, emails or ticket ids); the attendee redeems it from the
+      partner's after-event email
+- [ ] H3 The afterglow prompt: the morning after (10am Lagos), one push to each eligible
+      attendee; open 72 hours. A few feelings (sound, crowd, worth the money, would go
+      again) and an optional line; demo walks the same flow
+- [ ] H4 Afterglow score: the next-day verdict against the live readings during the event.
+      "Better in memory", "Held up", "Didn't hold up"; shown only with 5+ verdicts and live
+      readings behind it
+- [ ] H5 Trending: "Most loved last weekend" and "Best in memory" by city, verified
+      verdicts only
+- [ ] H6 What you missed: the morning after, people who showed interest but were not inside
+      (viewed the event, follow the organiser, set an alert, were nearby) see the night as
+      it really went: the peak, the moment, the verdict, and the next date. One a night,
+      true numbers only
+- [ ] H7 Wrapped: attendee (per night, per year, shareable cards), organiser (per event:
+      arrival curve, gate, peak, live energy, verdict, afterglow), city (weekly, yearly)
+- [ ] H8 Screens designed to the G8 bar and signed off before code
 
 ---
 
