@@ -13,6 +13,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { ENERGY_COLORS, ENERGY_LABELS, ENERGY_ORDER, energyStateFor } from '../theme/energy';
+import { ed, edType, edRadius } from '../theme/editorial';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
 
@@ -24,13 +25,14 @@ interface AreaHeat {
   top_venue: string;
 }
 
+// The demo city's own areas and venues (src/data/demoData.ts), hottest first,
+// so the heat map tells the same story as the venue list.
 const DEMO_AREAS: AreaHeat[] = [
-  { area: 'Victoria Island', venue_count: 4, avg_heat: 82, bolt_total_1h: 67, top_venue: 'DNA Nightclub' },
-  { area: 'Lekki',           venue_count: 3, avg_heat: 71, bolt_total_1h: 43, top_venue: 'Escape Lagos' },
-  { area: 'Ikeja',           venue_count: 3, avg_heat: 58, bolt_total_1h: 28, top_venue: 'Hard Rock Cafe' },
-  { area: 'Ikoyi',           venue_count: 2, avg_heat: 45, bolt_total_1h: 12, top_venue: 'DropShot Bar' },
-  { area: 'Surulere',        venue_count: 2, avg_heat: 34, bolt_total_1h: 7,  top_venue: 'Jazzhole' },
-  { area: 'Yaba',            venue_count: 1, avg_heat: 18, bolt_total_1h: 2,  top_venue: 'Terra Kulture' },
+  { area: 'Lagos Island',    venue_count: 1, avg_heat: 96, bolt_total_1h: 31, top_venue: 'Detty December Block Party' },
+  { area: 'Oniru',           venue_count: 1, avg_heat: 84, bolt_total_1h: 22, top_venue: 'Night Shift Rave' },
+  { area: 'Victoria Island', venue_count: 6, avg_heat: 81, bolt_total_1h: 67, top_venue: 'Escape Nightclub' },
+  { area: 'Lekki',           venue_count: 2, avg_heat: 81, bolt_total_1h: 43, top_venue: 'House 70' },
+  { area: 'Ikeja',           venue_count: 1, avg_heat: 58, bolt_total_1h: 9,  top_venue: 'Cova Lounge' },
 ];
 
 // The shared energy ladder (src/theme/energy.ts): an area reads the same word
@@ -40,10 +42,11 @@ function heatColor(heat: number): string {
 }
 
 function heatLabel(heat: number): string {
-  return ENERGY_LABELS[energyStateFor(heat)];
+  const l = ENERGY_LABELS[energyStateFor(heat)];
+  return l.charAt(0) + l.slice(1).toLowerCase();
 }
 
-const HEAT_LEGEND = ENERGY_ORDER.map((s) => ({ label: ENERGY_LABELS[s], color: ENERGY_COLORS[s] }));
+const HEAT_LEGEND = ENERGY_ORDER.map((s) => ({ label: ENERGY_LABELS[s].charAt(0) + ENERGY_LABELS[s].slice(1).toLowerCase(), color: ENERGY_COLORS[s] }));
 
 interface Props {
   city?: string;
@@ -56,12 +59,12 @@ function AreaRow({ area, index, fullscreen = false }: { area: AreaHeat; index: n
   return (
     <View style={[styles.areaRow, fullscreen && fs.areaRow]}>
       <View style={styles.areaRank}>
-        <Text style={[styles.rankNum, { color: index < 3 ? color : '#2A2A4A' }]}>{index + 1}</Text>
+        <Text style={[styles.rankNum, { color: index < 3 ? ed.ink : ed.inkFaint }]}>{index + 1}</Text>
       </View>
       <View style={styles.areaInfo}>
         <View style={styles.areaTopRow}>
           <Text style={[styles.areaName, fullscreen && fs.areaName]} numberOfLines={1}>{area.area}</Text>
-          <Text style={[styles.heatBadge, { color, backgroundColor: color + '18' }]}>{heatLabel(area.avg_heat)}</Text>
+          <Text style={[styles.heatBadge, { color }]}>{heatLabel(area.avg_heat)}</Text>
         </View>
         <View style={styles.barTrack}>
           <View style={[styles.barFill, { width: `${area.avg_heat}%` as any, backgroundColor: color }]} />
@@ -69,7 +72,7 @@ function AreaRow({ area, index, fullscreen = false }: { area: AreaHeat; index: n
         {fullscreen ? (
           <View style={fs.metaRow}>
             <Text style={styles.areaMeta}>{area.venue_count} {area.venue_count === 1 ? 'venue' : 'venues'} · {area.bolt_total_1h} bolts/hr</Text>
-            <Text style={fs.topVenue}>🏆 {area.top_venue}</Text>
+            <Text style={fs.topVenue}>Top: {area.top_venue}</Text>
           </View>
         ) : (
           <Text style={styles.areaMeta}>{area.venue_count} {area.venue_count === 1 ? 'venue' : 'venues'} · {area.bolt_total_1h} bolts/hr</Text>
@@ -97,7 +100,7 @@ export default function HeatMapCard({ city = 'lagos', isDemoMode }: Props) {
 
   if (loading) return (
     <View style={styles.loadingCard}>
-      <ActivityIndicator size="small" color="#FF3366" />
+      <ActivityIndicator size="small" color={ed.inkFaint} />
       <Text style={styles.loadingText}>Reading the city...</Text>
     </View>
   );
@@ -114,22 +117,24 @@ export default function HeatMapCard({ city = 'lagos', isDemoMode }: Props) {
           <View style={styles.headerLeft}>
           </View>
           <View style={styles.headerRight}>
-            <Text style={styles.headerCity}>{city.toUpperCase()}</Text>
+            <Text style={styles.headerCity}>{city.charAt(0).toUpperCase() + city.slice(1)}</Text>
             <TouchableOpacity
               style={styles.expandBtn}
+              // haptic: none (opens a sheet). Existing call kept for the helper pass.
               onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setFullscreen(true); }}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel="Open the city heat map full screen"
             >
-              <Ionicons name="expand-outline" size={15} color="#555" />
+              <Ionicons name="expand-outline" size={18} color={ed.inkSoft} />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Hottest zone callout */}
-        <View style={[styles.hotZone, { borderColor: heatColor(topArea.avg_heat) + '55', backgroundColor: heatColor(topArea.avg_heat) + '12' }]}>
-          <Ionicons name="flame" size={14} color={heatColor(topArea.avg_heat)} />
+        <View style={styles.hotZone}>
+          <Ionicons name="flame-outline" size={18} color={heatColor(topArea.avg_heat)} />
           <View style={{ flex: 1 }}>
-            <Text style={[styles.hotZoneArea, { color: heatColor(topArea.avg_heat) }]}>{topArea.area}</Text>
+            <Text style={styles.hotZoneArea}>{topArea.area}</Text>
             <Text style={styles.hotZoneVenue}>{topArea.top_venue} · {topArea.bolt_total_1h} bolts/hr</Text>
           </View>
           <Text style={[styles.hotZoneHeat, { color: heatColor(topArea.avg_heat) }]}>{topArea.avg_heat}</Text>
@@ -151,22 +156,21 @@ export default function HeatMapCard({ city = 'lagos', isDemoMode }: Props) {
             {/* FS Header */}
             <View style={fs.header}>
               <View style={styles.headerLeft}>
-                <Ionicons name="map" size={18} color="#FF3366" />
-                <Text style={fs.title}>CITY HEAT MAP</Text>
-                <Text style={fs.cityChip}>{city.toUpperCase()}</Text>
+                <Text style={fs.title}>City heat</Text>
+                <Text style={fs.cityChip}>{city.charAt(0).toUpperCase() + city.slice(1)}</Text>
               </View>
-              <TouchableOpacity style={fs.closeBtn} onPress={() => setFullscreen(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                <Ionicons name="close" size={20} color="#FFF" />
+              <TouchableOpacity style={fs.closeBtn} onPress={() => setFullscreen(false)} accessibilityRole="button" accessibilityLabel="Close">
+                <Ionicons name="close" size={22} color={ed.ink} />
               </TouchableOpacity>
             </View>
 
             <ScrollView contentContainerStyle={fs.content} showsVerticalScrollIndicator={false}>
               {/* Top area hero */}
-              <View style={[fs.heroCard, { borderColor: heatColor(topArea.avg_heat) + '50', backgroundColor: heatColor(topArea.avg_heat) + '0E' }]}>
-                <Ionicons name="flame" size={20} color={heatColor(topArea.avg_heat)} />
+              <View style={fs.heroCard}>
+                <Ionicons name="flame-outline" size={22} color={heatColor(topArea.avg_heat)} />
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={fs.heroLabel}>HOTTEST ZONE RIGHT NOW</Text>
-                  <Text style={[fs.heroArea, { color: heatColor(topArea.avg_heat) }]}>{topArea.area}</Text>
+                  <Text style={fs.heroLabel}>Hottest area right now</Text>
+                  <Text style={fs.heroArea}>{topArea.area}</Text>
                   <Text style={fs.heroMeta}>{topArea.top_venue} · {topArea.bolt_total_1h} bolts/hr · {topArea.venue_count} {topArea.venue_count === 1 ? 'venue' : 'venues'}</Text>
                 </View>
                 <Text style={[fs.heroScore, { color: heatColor(topArea.avg_heat) }]}>{topArea.avg_heat}</Text>
@@ -195,95 +199,68 @@ export default function HeatMapCard({ city = 'lagos', isDemoMode }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: '#141218', borderRadius: 16, borderWidth: 1,
-    borderColor: 'rgba(255,245,222,0.10)', padding: 14, marginHorizontal: 20, marginTop: 0,
-  },
+  container: { backgroundColor: ed.surface, borderRadius: edRadius.md, padding: 16, marginHorizontal: 16, marginTop: 0 },
   loadingCard: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    marginHorizontal: 20, marginTop: 0, padding: 14,
-    backgroundColor: '#141218', borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,245,222,0.10)',
+    marginHorizontal: 16, marginTop: 0, padding: 16, backgroundColor: ed.surface, borderRadius: edRadius.md,
   },
-  loadingText: { color: '#8E8AA3', fontSize: 12 },
+  loadingText: { color: ed.inkSoft, fontSize: 13 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headerLabel: { fontSize: 11, color: '#FF3366', fontWeight: '800', letterSpacing: 1.5 },
-  headerCity: { fontSize: 11, color: '#8A84A8', fontWeight: '700', letterSpacing: 1.5 },
-  expandBtn: {
-    width: 28, height: 28, borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    justifyContent: 'center', alignItems: 'center',
-  },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  headerCity: { fontSize: 13, color: ed.inkSoft, fontWeight: '600' },
+  expandBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: ed.raised, justifyContent: 'center', alignItems: 'center' },
   hotZone: {
-    flexDirection: 'row', alignItems: 'center', gap: 10,
-    borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 14,
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    borderRadius: edRadius.md, backgroundColor: ed.raised, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 16,
   },
-  hotZoneArea: { fontSize: 14, fontWeight: '900' },
-  hotZoneVenue: { fontSize: 11, color: '#8A8A99', fontWeight: '500', marginTop: 1 },
-  hotZoneHeat: { fontSize: 28, fontWeight: '900', lineHeight: 30 },
-  grid: { gap: 10 },
+  hotZoneArea: { fontSize: 15, fontWeight: '700', color: ed.ink },
+  hotZoneVenue: { fontSize: 12, color: ed.inkSoft, marginTop: 2 },
+  hotZoneHeat: { fontSize: 28, fontWeight: '700', lineHeight: 32 },
+  grid: { gap: 12 },
   areaRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   areaRank: { width: 18, alignItems: 'center' },
-  rankNum: { fontSize: 11, fontWeight: '900' },
-  areaInfo: { flex: 1, gap: 3 },
+  rankNum: { fontSize: 13, fontWeight: '700' },
+  areaInfo: { flex: 1, gap: 4 },
   areaTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  areaName: { fontSize: 12, fontWeight: '700', color: '#CCC', flex: 1 },
-  heatBadge: { fontSize: 11, fontWeight: '800', letterSpacing: 1, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5 },
-  barTrack: { height: 3, backgroundColor: '#1D1A23', borderRadius: 2, overflow: 'hidden' },
-  barFill: { height: 3, borderRadius: 2 },
-  areaMeta: { fontSize: 11, color: '#8E8AA3', fontWeight: '500' },
+  areaName: { fontSize: 15, fontWeight: '600', color: ed.ink, flex: 1 },
+  heatBadge: { fontSize: 12, fontWeight: '700' },
+  barTrack: { height: 4, backgroundColor: ed.raised, borderRadius: 2, overflow: 'hidden' },
+  barFill: { height: 4, borderRadius: 2 },
+  areaMeta: { fontSize: 12, color: ed.inkFaint },
 });
 
 const SCREEN_H = Dimensions.get('window').height;
 
 const fs = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
-  sheet: {
-    height: SCREEN_H * 0.82, backgroundColor: '#08080F',
-    borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden',
-  },
-  handle: {
-    width: 40, height: 4, backgroundColor: '#333', borderRadius: 2,
-    alignSelf: 'center', marginTop: 10, marginBottom: 4,
-  },
-  container: { flex: 1, backgroundColor: '#08080F' },
+  sheet: { height: SCREEN_H * 0.82, backgroundColor: ed.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden' },
+  handle: { width: 40, height: 4, backgroundColor: ed.lineStrong, borderRadius: 2, alignSelf: 'center', marginTop: 10, marginBottom: 4 },
+  container: { flex: 1, backgroundColor: ed.bg },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 14,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)',
+    paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: ed.line,
   },
-  title: { fontSize: 13, fontWeight: '900', color: '#FFF', letterSpacing: 2 },
-  cityChip: {
-    fontSize: 11, color: '#8A8A99', fontWeight: '700', letterSpacing: 2,
-    backgroundColor: '#1A1A28', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2,
-  },
-  closeBtn: {
-    width: 34, height: 34, borderRadius: 17,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    justifyContent: 'center', alignItems: 'center',
-  },
+  title: { ...edType.title },
+  cityChip: { fontSize: 13, color: ed.inkSoft, fontWeight: '600' },
+  closeBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: ed.raised, justifyContent: 'center', alignItems: 'center' },
   content: { paddingBottom: 40 },
-  heroCard: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    margin: 16, borderRadius: 16, borderWidth: 1, padding: 16,
-  },
-  heroLabel: { fontSize: 11, color: '#8A8A99', fontWeight: '800', letterSpacing: 1.5 },
-  heroArea: { fontSize: 22, fontWeight: '900', letterSpacing: -0.5 },
-  heroMeta: { fontSize: 11, color: '#8A8A99' },
-  heroScore: { fontSize: 44, fontWeight: '900', lineHeight: 46 },
-  areaList: { marginHorizontal: 16, gap: 14 },
+  heroCard: { flexDirection: 'row', alignItems: 'center', gap: 12, margin: 16, borderRadius: edRadius.md, backgroundColor: ed.surface, padding: 16 },
+  heroLabel: { ...edType.kicker },
+  heroArea: { ...edType.title },
+  heroMeta: { fontSize: 12, color: ed.inkSoft },
+  heroScore: { fontSize: 44, fontWeight: '700', lineHeight: 46 },
+  areaList: { marginHorizontal: 20, gap: 16 },
   areaRow: { paddingVertical: 4 },
-  areaName: { fontSize: 14, fontWeight: '700' },
-  heatScore: { fontSize: 22, fontWeight: '900', width: 44, textAlign: 'right' },
+  areaName: { fontSize: 15, fontWeight: '600' },
+  heatScore: { fontSize: 20, fontWeight: '700', width: 44, textAlign: 'right' },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  topVenue: { fontSize: 11, color: '#8A8A99', fontWeight: '600' },
+  topVenue: { fontSize: 12, color: ed.inkSoft },
   legend: {
-    flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center',
-    marginHorizontal: 16, marginTop: 24, paddingTop: 16,
-    borderTopWidth: 1, borderTopColor: '#1A1A28',
+    flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center',
+    marginHorizontal: 16, marginTop: 24, paddingTop: 16, borderTopWidth: 1, borderTopColor: ed.line,
   },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  legendLabel: { fontSize: 12, fontWeight: '600' },
 });

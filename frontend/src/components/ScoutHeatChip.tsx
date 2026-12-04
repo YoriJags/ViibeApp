@@ -6,6 +6,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Animated, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { ed, edRadius } from '../theme/editorial';
 import { useRouter } from 'expo-router';
 import { useVibeStore } from '../store/vibeStore';
 import { DEMO_HEAT } from './ScoutHeatCard';
@@ -75,12 +76,10 @@ export default function ScoutHeatChip() {
       onPress={() => router.push('/(public)/profile')}
       activeOpacity={0.8}
       style={styles.wrapper}
+      accessibilityRole="button"
+      accessibilityLabel={`Tonight's heat: ${label}, ${pct}%. Open profile`}
     >
-      <Animated.View style={[styles.chip, {
-        borderColor: color + '40',
-        transform: [{ scale: bumpAnim }],
-        shadowColor: color,
-      }]}>
+      <Animated.View style={[styles.chip, { transform: [{ scale: bumpAnim }] }]}>
         {/* Icon */}
         <Animated.View style={[styles.iconWrap, { backgroundColor: color + '20', opacity: glowAnim }]}>
           <Ionicons name={iconName} size={13} color={color} />
@@ -88,8 +87,8 @@ export default function ScoutHeatChip() {
 
         {/* Label */}
         <View style={styles.textBlock}>
-          <Text style={[styles.levelName, { color }]} numberOfLines={1}>{label.toUpperCase()}</Text>
-          <Text style={styles.subLabel} numberOfLines={1}>TONIGHT'S HEAT</Text>
+          <Text style={[styles.levelName, { color }]} numberOfLines={1}>{label}</Text>
+          <Text style={styles.subLabel} numberOfLines={1}>Tonight's heat</Text>
         </View>
 
         {/* Mini progress bar */}
@@ -101,9 +100,9 @@ export default function ScoutHeatChip() {
         </View>
 
         {/* Pct */}
-        <Text style={[styles.pctText, { color: color + 'BB' }]}>{pct}%</Text>
+        <Text style={styles.pctText}>{pct}%</Text>
 
-        <Ionicons name="chevron-forward" size={11} color={color + '66'} />
+        <Ionicons name="chevron-forward" size={16} color={ed.inkFaint} />
       </Animated.View>
     </TouchableOpacity>
   );
@@ -112,18 +111,17 @@ export default function ScoutHeatChip() {
 const styles = StyleSheet.create({
   wrapper:   { marginHorizontal: 16, marginTop: 6, marginBottom: 2 },
   chip:      {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#0C0C15', borderRadius: 12, borderWidth: 1,
-    paddingHorizontal: 12, paddingVertical: 8,
-    shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 2,
+    flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56,
+    backgroundColor: ed.raised, borderRadius: edRadius.md,
+    paddingHorizontal: 14, paddingVertical: 10,
   },
-  iconWrap:  { width: 24, height: 24, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
+  iconWrap:  { width: 32, height: 32, borderRadius: 16, justifyContent: 'center', alignItems: 'center' },
   // flexShrink 0, not flex 0: with flex 0 Android could squeeze the block to
-  // one glyph wide and "TONIGHT'S HEAT" rendered as a column of letters.
+  // one glyph wide and the label rendered as a column of letters.
   textBlock: { flexShrink: 0 },
-  levelName: { fontSize: 12, fontWeight: '900', letterSpacing: 0.8, lineHeight: 15 },
-  subLabel:  { fontSize: 11, lineHeight: 13, color: '#8E8AA3', fontWeight: '700', letterSpacing: 1 },
-  barTrack:  { flex: 1, minWidth: 24, height: 3, backgroundColor: '#181826', borderRadius: 2, overflow: 'hidden' },
-  barFill:   { height: 3, borderRadius: 2 },
-  pctText:   { fontSize: 11, fontWeight: '700', letterSpacing: 0.5 },
+  levelName: { fontSize: 15, fontWeight: '700', lineHeight: 20 },
+  subLabel:  { fontSize: 12, lineHeight: 16, color: ed.inkFaint },
+  barTrack:  { flex: 1, minWidth: 24, height: 4, backgroundColor: ed.surface, borderRadius: 2, overflow: 'hidden' },
+  barFill:   { height: 4, borderRadius: 2 },
+  pctText:   { fontSize: 13, fontWeight: '600', color: ed.inkSoft },
 });

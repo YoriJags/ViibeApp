@@ -909,6 +909,11 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
           )}
         </View>
 
+        {/* ====== AFTERGLOW SLOT (reserved, SCREEN_MAP.md problem 5) ======
+            Once an event has ended, "How it went" and "Give verdict" sit here,
+            straight under the hero and above the scene module. Added after the
+            G8 merge; keep this spot free when restyling. */}
+
         {/* ====== SCENE MODULE: the set, the service, the crowd (G5) ====== */}
         <ErrorBoundary label="Scene module">
           <SceneModule venue={venue} isDemoMode={isDemoMode} hasReading={hasReading} />

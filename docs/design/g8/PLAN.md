@@ -68,3 +68,71 @@ ink label.
 **Changes.** Drop the blur, glow halo, sliding pill, nub, scale animation and uppercase
 labels. Fade from transparent to warm black like the mockup. 24px outline icons, 11px
 sentence-case labels, inactive in inkFaint. Each tab 44px+ with role "tab" and its label.
+
+## 3. Home, the remaining pieces (app/(public)/index.tsx and its cards)
+
+**Who it's for.** Someone opening the app to decide where tonight goes; a scout near a room.
+Mockups: d1_home_demo, d1_home_live.
+**Stands out.** Unchanged from the earlier home pass: the lead room's reading. The pieces
+below go quiet so they stop competing with it.
+**Pieces.** More tonight (missed peaks, weekend card, activity ticker, feature strip),
+Venue battle, City heat map, City energy bar, quick rate strip, the nearby pulse card
+(NoDulling), scout heat chip.
+**States.**
+
+| State | What shows |
+|---|---|
+| Demo | One story from demoData: battle Escape 94 vs Quilox 87, heat map led by Lagos Island 96 (Detty December), missed peaks Escape and Quilox. No "DEMO" tags on each card. |
+| Live, city read | City numbers from the reading |
+| Live, no city reading | Weekend card hides its energy line instead of showing a default 50 |
+| Not near a room | Nearby pulse card hidden (unchanged logic) |
+
+**Changes.** Emoji to Ionicons outline or words; gradients to flat surfaces; local energy
+colour maps replaced by the shared ladder; uppercase labels to sentence case; unbacked
+"Most used" / "Trending" badges dropped; the one pink is the nearby "Pulse" button.
+
+## 4. Tonight (app/(public)/trending.tsx, src/components/VibeMarket.tsx)
+
+**Who it's for.** Someone choosing between rooms right now. Mockup: d1_tonight.
+**Stands out.** The ranked list, "The Viibe Exchange": each score in its energy colour.
+No pink on the list; the only pink action stays out of this screen (Rate on Pulse Drop
+is gold because it is paid placement).
+**States.**
+
+| State | What shows |
+|---|---|
+| Demo | Ranked demo rooms; scores drift gently; change in points with a caret; city line "Lagos 87 · up 12.4% tonight" |
+| Live, rooms read | Scout scores exactly as read; no drift, no change figure (nothing measures it yet) |
+| Live, nothing read | "Nothing ranked yet" (unchanged) |
+| Offline | "Couldn't reach VIIBE" (unchanged) |
+
+**Changes.** Ticker loses gradient fades and uppercase names; header becomes the
+mockup's title plus the city line; rows get rank, a scene tile (no venue photo in the
+trending payload), name, "Area · Scene", energy-coloured score; featured reads
+"Spotlight" in gold instead of "★ TOP"; the #1 score no longer blinks; footer drops the
+"DATA LIVE" claim. Full-screen board in the same style with 44px close.
+**Copy.** Sentence case, "Rankings reset at 6am."
+
+## 5b. Intel (app/(public)/intel.tsx, src/components/VibeIntelCarousel.tsx)
+
+**Who it's for.** Someone who wants the shape of the city before picking a room, and
+scouts checking where they stand. Mockup: the "Viibe intel" card in d1_tonight; the rest
+follows the system.
+**Stands out.** The city zone grid: each area's number in its energy colour. No pink on
+this screen (nothing here is the main action).
+**States.**
+
+| State | What shows |
+|---|---|
+| Demo | Zones from the Lagos demo venues; intel card from DEMO_TRENDING (now fixed numbers, not random); dark horses; the demo scouts (VibeDemo, AdaObi, TundeWave) |
+| Live, readings | Zones, card and leaderboard from scout data only |
+| Live, nothing read | "No area readings yet tonight", the card hidden, "No scouts out yet tonight" |
+| Loading | "Loading areas" / "Loading scouts" |
+
+**Changes.** Header in the Tonight pattern (kicker, 44px title, one line). Section labels
+in sentence case titles. Zone cards flat (no gradient, no "🔥 HOTTEST", "▲ RISING"): gold
+"Hottest" word, energy number, a thin bar, "6 venues · rising". Dark horses and scouts
+become grouped list surfaces; tier emoji become outline icons with the tier named;
+"🧬 72%" becomes "72% your taste"; scores take energy colours instead of purple. The
+carousel drops emoji (stripped from the vibeMaster lines at render) for one outline
+icon per card.
