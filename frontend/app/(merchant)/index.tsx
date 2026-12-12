@@ -39,7 +39,6 @@ import VenueAnalyticsCard from '../../src/components/VenueAnalyticsCard';
 import ScoutActivityFeed from '../../src/components/ScoutActivityFeed';
 import EventPerformanceCard from '../../src/components/EventPerformanceCard';
 import BlastAttributionCard from '../../src/components/BlastAttributionCard';
-import BookingsCard from '../../src/components/BookingsCard';
 import {
   DEMO_VENUE_STATS,
   DEMO_SENTIMENT,
@@ -1028,18 +1027,7 @@ export default function MerchantDashboard() {
           </ErrorBoundary>
         )}
 
-        {/* ====== BOOKINGS ====== */}
-        {user?.merchant_venue_id && user?.token && (
-          <ErrorBoundary label="Bookings">
-            <View style={styles.section}>
-              <BookingsCard
-                venueId={user.merchant_venue_id}
-                authToken={user.token}
-                demoData={isDemoMode ? (DEMO_BOOKINGS as any) : undefined}
-              />
-            </View>
-          </ErrorBoundary>
-        )}
+        {/* Bookings are off for now (12 Dec 2026); BookingsCard is kept for the return. */}
 
         {/* ====== AI ADVISOR ====== */}
         {aiAdvisor && isFeatureEnabled('ai_advisor') && (

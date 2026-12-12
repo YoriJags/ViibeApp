@@ -47,7 +47,6 @@ import { PeakCountdown, FreshnessCountdown } from '../../src/components/VenueTim
 import VenueIntentBar from '../../src/components/VenueIntentBar';
 import ArrivalIntelCard from '../../src/components/ArrivalIntelCard';
 import CrowdCompositionBar from '../../src/components/CrowdCompositionBar';
-import BookingModal from '../../src/components/BookingModal';
 import VibeReactor from '../../src/components/VibeReactor';
 import PulseCheckCard from '../../src/components/PulseCheckCard';
 import SurgeCelebration from '../../src/components/SurgeCelebration';
@@ -222,7 +221,6 @@ export default function VenueDetailScreen() {
   const [venueAlerts, setVenueAlerts] = useState<VenueAlert[]>([]);
   const [checkinEnteredAt, setCheckinEnteredAt] = useState<number | null>(null);
   const [checkinMinutes, setCheckinMinutes] = useState(0);
-  const [showBookingModal, setShowBookingModal] = useState(false);
   const [showSurgeCelebration, setShowSurgeCelebration] = useState(false);
   const [surgeTapCount, setSurgeTapCount] = useState(0);
   const [personaToast, setPersonaToast] = useState<string | null>(null);
@@ -1005,14 +1003,14 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
             </View>
             <Text style={[styles.tileValue, !hasReading && styles.tileValueMuted]}>{hasReading ? doorWord : 'No reading yet'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.tile} activeOpacity={0.8} onPress={() => setShowBookingModal(true)} accessibilityRole="button" accessibilityLabel={`Entry ${venue.entry_fee || 'free'}. Open booking`}>
+          {/* Table booking is off for now (12 Dec 2026); Entry is information only. */}
+          <View style={styles.tile} accessibilityLabel={`Entry ${venue.entry_fee || 'free'}`}>
             <View style={styles.tileHead}>
               <Ionicons name="ticket-outline" size={14} color={ed.inkFaint} />
               <Text style={styles.tileKicker}>Entry</Text>
             </View>
             <Text style={styles.tileValue} numberOfLines={1}>{venue.entry_fee || 'Free'}</Text>
-            <Text style={styles.tileSub}>Book or reserve</Text>
-          </TouchableOpacity>
+          </View>
           <View style={styles.tile}>
             <View style={styles.tileHead}>
               <Ionicons name="restaurant-outline" size={14} color={ed.inkFaint} />
@@ -1266,13 +1264,6 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
                   <Text style={styles.listTitle}>Get directions</Text>
                   <Ionicons name="chevron-forward" size={18} color={ed.inkFaint} />
                 </TouchableOpacity>
-                {isAuthenticated && (
-                  <TouchableOpacity style={styles.listRow} onPress={() => setShowBookingModal(true)} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel="Reserve a table">
-                    <View style={styles.listIcon}><Ionicons name="calendar-outline" size={18} color={ed.ink} /></View>
-                    <Text style={styles.listTitle}>Reserve a table</Text>
-                    <Ionicons name="chevron-forward" size={18} color={ed.inkFaint} />
-                  </TouchableOpacity>
-                )}
               </View>
 
               {/* Venue details */}
@@ -1509,17 +1500,6 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
         onDecline={handleAmbientDecline}
       />
 
-      {/* Booking Modal */}
-      {venue && (
-        <BookingModal
-          visible={showBookingModal}
-          onClose={() => setShowBookingModal(false)}
-          venueId={venue.id}
-          venueName={venue.name}
-          authToken={user?.token ?? ''}
-          isDemoMode={isDemoMode}
-        />
-      )}
 
       {/* Surge Celebration */}
       <SurgeCelebration
