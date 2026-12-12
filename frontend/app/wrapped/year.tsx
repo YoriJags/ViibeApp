@@ -130,7 +130,7 @@ export default function YearScreen() {
         </Pressable>
         <Pressable style={[styles.btn, styles.primary, { flex: 1 }]} accessibilityRole="button"
           onPress={() => shareCard(ref, `My ${year} on VIIBE: ${data.nights_out} nights out.`)}>
-          <Text style={styles.btnText}>Share</Text>
+          <Text style={styles.primaryText}>Share</Text>
         </Pressable>
       </View>
     </View>
@@ -164,7 +164,8 @@ const styles = StyleSheet.create({
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: ed.raised, alignItems: 'center', justifyContent: 'center' },
   dock: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 10, paddingHorizontal: edSpace.gutter, paddingTop: 14 },
   btn: { height: 52, borderRadius: edRadius.pill, alignItems: 'center', justifyContent: 'center' },
-  primary: { backgroundColor: ed.pink },
+  primary: { backgroundColor: ed.ink },
+  primaryText: { fontSize: 15, fontWeight: '700', color: ed.bg },
   ghost: { backgroundColor: ed.raised },
   btnText: { fontSize: 15, fontWeight: '700', color: '#fff' },
 });

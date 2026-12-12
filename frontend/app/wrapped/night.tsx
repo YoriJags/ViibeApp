@@ -107,8 +107,8 @@ export default function NightCard() {
       </Pressable>
       <View style={[styles.dock, { paddingBottom: insets.bottom + 16 }]}>
         <Pressable style={[styles.btn, styles.primary]} accessibilityRole="button" onPress={() => shareCard(card, shareText)}>
-          <Ionicons name="share-outline" size={18} color="#fff" />
-          <Text style={styles.btnText}>Share</Text>
+          <Ionicons name="share-outline" size={18} color={ed.bg} />
+          <Text style={styles.primaryText}>Share</Text>
         </Pressable>
       </View>
     </View>
@@ -126,6 +126,7 @@ const styles = StyleSheet.create({
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: ed.raised, alignItems: 'center', justifyContent: 'center' },
   dock: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: edSpace.gutter, paddingTop: 14, backgroundColor: ed.bg },
   btn: { height: 52, borderRadius: edRadius.pill, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
-  primary: { backgroundColor: ed.pink },
+  primary: { backgroundColor: ed.ink },
+  primaryText: { fontSize: 15, fontWeight: '700', color: ed.bg },
   btnText: { fontSize: 15, fontWeight: '700', color: '#fff' },
 });

@@ -234,7 +234,7 @@ export function ArcRow({ done, streak, onStep }: {
           {next ? <>Next: {next.label}{next.reward ? <Text style={{ color: ed.inkFaint, fontWeight: '400' }}>  {next.reward}</Text> : null}</> : 'Arc complete. Big night.'}
         </Text>
         <View style={s.arcBar}>
-          {steps.map((x) => <View key={x.id} style={[s.arcSeg, x.done && { backgroundColor: ed.pink }]} />)}
+          {steps.map((x) => <View key={x.id} style={[s.arcSeg, x.done && { backgroundColor: ed.ink }]} />)}
         </View>
       </View>
       {streak > 0 ? (

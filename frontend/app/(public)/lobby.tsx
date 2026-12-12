@@ -16,16 +16,15 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { publicTheme, spacing, borderRadius, typography } from '../../src/theme/floors';
 import { useVibeStore } from '../../src/store/vibeStore';
 
 const { colors } = publicTheme;
 
 const ENERGY_COLORS: Record<string, string> = {
-  chill: '#4FC3F7',
-  popping: '#FF9800',
-  electric: '#FF3366',
+  chill: '#A98BE0',   // energy ladder inks (theme/tokens.ts)
+  popping: '#FF7A45',
+  electric: '#FFD27A',
 };
 
 const VELOCITY_CONFIG: Record<string, { icon: string; color: string; label: string }> = {
@@ -79,12 +78,9 @@ export default function LobbyScreen() {
             style={styles.signInButton}
             onPress={() => router.push('/profile')}
           >
-            <LinearGradient
-              colors={['#FF3366', '#FF6B35']}
-              style={styles.signInGradient}
-            >
-              <Text style={styles.signInText}>Sign In</Text>
-            </LinearGradient>
+            <View style={[styles.signInGradient, { backgroundColor: '#FFF5DE' }]}>
+              <Text style={[styles.signInText, { color: '#0A090D' }]}>Sign in</Text>
+            </View>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -135,12 +131,8 @@ export default function LobbyScreen() {
             onPress={() => router.push(`/venue/${lobbyNudge.venue_id}`)}
             activeOpacity={0.85}
           >
-            <LinearGradient
-              colors={['#FF3366', '#FF6B35']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.nudgeGradient}
-            >
+            {/* A room-led nudge: matte card, the room's peak colour on the edge, no pink. */}
+            <View style={[styles.nudgeGradient, { backgroundColor: '#1D1A23', borderLeftWidth: 3, borderLeftColor: '#FFBE3B' }]}>
               <View style={styles.nudgeContent}>
                 <View style={styles.nudgeIconWrap}>
                   <Ionicons name="flash" size={24} color="#FFF" />
@@ -151,7 +143,7 @@ export default function LobbyScreen() {
                 </View>
                 <Ionicons name="chevron-forward" size={20} color="rgba(255,255,255,0.7)" />
               </View>
-            </LinearGradient>
+            </View>
           </TouchableOpacity>
         )}
 
@@ -271,10 +263,13 @@ export default function LobbyScreen() {
 }
 
 function getVibeColor(score: number): string {
-  if (score >= 80) return '#FF3366';
-  if (score >= 60) return '#FF9933';
-  if (score >= 40) return '#9933FF';
-  return '#3399FF';
+  // The energy ladder inks, so a score reads the same colour here as everywhere else.
+  if (score >= 85) return '#FFD27A';
+  if (score >= 65) return '#FF7A45';
+  if (score >= 50) return '#FF6F7E';
+  if (score >= 35) return '#F05AA0';
+  if (score >= 20) return '#A98BE0';
+  return '#9A8FB3';
 }
 
 const styles = StyleSheet.create({

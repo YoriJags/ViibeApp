@@ -253,7 +253,7 @@ export default function AddEventScreen() {
             ) : null}
 
             {certifiedAs ? (
-              <View style={[styles.listing, { borderColor: ed.pink }]}>
+              <View style={[styles.listing, { borderColor: ed.lineStrong }]}>
                 <Text style={edType.kicker}>HOW IT WILL SHOW</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
                   <CertifiedMark size={18} />
@@ -270,7 +270,7 @@ export default function AddEventScreen() {
                 <Text style={[edType.caption, { marginTop: 4, color: ed.inkSoft }]}>
                   Everything you added shows{organiser.trim() ? `, with "Hosted by ${organiser.trim()}" marked not verified` : ''}. The ticket link and the verified mark show only for VIIBE Certified organisers, so nobody can sell tickets under someone else's name.
                 </Text>
-                <Text style={[edType.label, { color: ed.pink, marginTop: 10 }]} accessibilityRole="link"
+                <Text style={[edType.label, { color: ed.ink, marginTop: 10 }]} accessibilityRole="link"
                   onPress={() => router.push('/submit/certify' as any)}>
                   Are you the organiser? Get certified
                 </Text>
@@ -314,7 +314,7 @@ function ReviewRow({ label, value, onEdit, last }: { label: string; value: strin
         <Text style={edType.caption}>{label}</Text>
         <Text style={[edType.bodyStrong, { marginTop: 2 }]}>{value}</Text>
       </View>
-      <Text style={[edType.label, { color: ed.pink }]} onPress={onEdit} accessibilityRole="button">Edit</Text>
+      <Text style={[edType.label, { color: ed.ink }]} onPress={onEdit} accessibilityRole="button">Edit</Text>
     </View>
   );
 }

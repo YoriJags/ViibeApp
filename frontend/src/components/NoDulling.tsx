@@ -125,9 +125,9 @@ export default function NoDulling({ venueName, venueId, energyLevel, onDrop, onF
               accessibilityLabel={isActionable ? `Drop a pulse at ${venueName}` : 'Pulse dropped'}
             >
               {isActionable ? (
-                <View style={[styles.dropBtnGradient, { backgroundColor: ed.pink }]}>
-                  <Ionicons name="flash-outline" size={16} color={ed.ink} />
-                  <Text style={styles.dropBtnText}>Pulse</Text>
+                <View style={[styles.dropBtnGradient, { backgroundColor: ed.ink }]}>
+                  <Ionicons name="flash-outline" size={16} color={ed.bg} />
+                  <Text style={[styles.dropBtnText, { color: ed.bg }]}>Pulse</Text>
                 </View>
               ) : (
                 <View style={styles.dropBtnGradient}>

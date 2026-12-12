@@ -72,7 +72,7 @@ export function NextDate({ next, cover, label = 'Next time' }: {
       </View>
       <Pressable onPress={set} style={[styles.alertBtn, state === 'set' && styles.alertDone]} accessibilityRole="button"
         accessibilityState={{ disabled: state === 'set', busy: state === 'saving' }}>
-        {state === 'saving' ? <ActivityIndicator color="#fff" size="small" />
+        {state === 'saving' ? <ActivityIndicator color={ed.bg} size="small" />
           : <Text style={[styles.alertText, state === 'set' && { color: ed.ink }]}>{state === 'set' ? 'Alert set' : 'Get an alert'}</Text>}
       </Pressable>
     </View>
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   pipOn: { backgroundColor: ed.ink },
   next: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: ed.surface, borderRadius: edRadius.md, padding: 12 },
   nextImg: { width: 64, height: 64, borderRadius: 10 },
-  alertBtn: { height: 40, paddingHorizontal: 16, borderRadius: edRadius.pill, backgroundColor: ed.pink, alignItems: 'center', justifyContent: 'center' },
+  alertBtn: { height: 40, paddingHorizontal: 16, borderRadius: edRadius.pill, backgroundColor: ed.ink, alignItems: 'center', justifyContent: 'center' },
   alertDone: { backgroundColor: ed.raised },
-  alertText: { fontSize: 13, fontWeight: '700', color: '#fff' },
+  alertText: { fontSize: 13, fontWeight: '700', color: ed.bg },
 });

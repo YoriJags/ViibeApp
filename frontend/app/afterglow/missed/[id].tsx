@@ -90,7 +90,7 @@ export default function MissedScreen() {
           </>
         ) : ev.organiser_name ? (
           <Pressable style={[styles.btn, styles.primary]} onPress={() => { haptic.tap(); router.push(`/venue/${ev.id}` as any); }}>
-            <Text style={styles.btnText}>Follow {ev.organiser_name}</Text>
+            <Text style={styles.primaryText}>Follow {ev.organiser_name}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -106,7 +106,8 @@ const styles = StyleSheet.create({
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.42)', alignItems: 'center', justifyContent: 'center' },
   dock: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: edSpace.gutter, paddingTop: 14, backgroundColor: ed.bg },
   btn: { height: 52, borderRadius: edRadius.pill, alignItems: 'center', justifyContent: 'center' },
-  primary: { backgroundColor: ed.pink },
+  primary: { backgroundColor: ed.ink },
+  primaryText: { fontSize: 15, fontWeight: '700', color: ed.bg },
   ghost: { backgroundColor: ed.raised },
   btnText: { fontSize: 15, fontWeight: '700', color: '#fff' },
 });

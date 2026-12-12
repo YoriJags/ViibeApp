@@ -22,7 +22,7 @@ export default function PutOnMapCard() {
         activeOpacity={0.85}
         accessibilityRole="button"
       >
-        <Ionicons name="add" size={20} color="#FFFFFF" />
+        <Ionicons name="add" size={20} color={ed.bg} />
         <Text style={styles.primaryText}>Add an event</Text>
       </TouchableOpacity>
       <View style={styles.links}>
@@ -56,10 +56,10 @@ const styles = StyleSheet.create({
     backgroundColor: ed.surface, borderWidth: 1, borderColor: ed.line,
   },
   primary: {
-    marginTop: 16, height: 48, borderRadius: edRadius.pill, backgroundColor: ed.pink,
+    marginTop: 16, height: 48, borderRadius: edRadius.pill, backgroundColor: ed.ink,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
   },
-  primaryText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  primaryText: { fontSize: 15, fontWeight: '700', color: ed.bg },
   links: { marginTop: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
 });

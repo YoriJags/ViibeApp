@@ -17,7 +17,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useVibeStore } from '../src/store/vibeStore';
 
@@ -152,8 +151,8 @@ export default function ClaimScreen() {
               />
               <TouchableOpacity style={styles.searchBtn} onPress={handleSearch} disabled={searching}>
                 {searching
-                  ? <ActivityIndicator size="small" color="#FFF" />
-                  : <Ionicons name="search" size={20} color="#FFF" />
+                  ? <ActivityIndicator size="small" color="#0A090D" />
+                  : <Ionicons name="search" size={20} color="#0A090D" />
                 }
               </TouchableOpacity>
             </View>
@@ -194,7 +193,7 @@ export default function ClaimScreen() {
         {step === 'form' && selectedVenue && (
           <View style={styles.stepContent}>
             <View style={styles.selectedVenueCard}>
-              <Ionicons name="business" size={20} color="#FF3366" />
+              <Ionicons name="business" size={20} color="#C9C2D6" />
               <View style={{ flex: 1, marginLeft: 10 }}>
                 <Text style={styles.selectedVenueName}>{selectedVenue.name}</Text>
                 <Text style={styles.selectedVenueMeta}>{selectedVenue.area}</Text>
@@ -255,15 +254,15 @@ export default function ClaimScreen() {
               onPress={handleSubmitClaim}
               disabled={submitting}
             >
-              <LinearGradient colors={['#FF3366', '#CC0044']} style={styles.submitGradient}>
+              <View style={[styles.submitGradient, { backgroundColor: '#FFF5DE' }]}>
                 {submitting
-                  ? <ActivityIndicator size="small" color="#FFF" />
+                  ? <ActivityIndicator size="small" color="#0A090D" />
                   : <>
-                      <Ionicons name="checkmark-circle" size={18} color="#FFF" />
-                      <Text style={styles.submitText}>Submit Claim</Text>
+                      <Ionicons name="checkmark-circle" size={18} color="#0A090D" />
+                      <Text style={styles.submitText}>Submit claim</Text>
                     </>
                 }
-              </LinearGradient>
+              </View>
             </TouchableOpacity>
           </View>
         )}
@@ -316,7 +315,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 16, fontWeight: '700', color: '#FFF' },
   progress: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingVertical: 14 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#252530' },
-  dotActive: { backgroundColor: '#FF3366', width: 24 },
+  dotActive: { backgroundColor: '#FFF5DE', width: 24 },
   dotDone: { backgroundColor: '#4CAF50' },
   scroll: { padding: 20, paddingBottom: 60 },
   stepContent: { gap: 16 },
@@ -335,7 +334,7 @@ const styles = StyleSheet.create({
     color: '#FFF',
   },
   searchBtn: {
-    backgroundColor: '#FF3366',
+    backgroundColor: '#FFF5DE',
     borderRadius: 12,
     width: 48,
     alignItems: 'center',
@@ -378,10 +377,10 @@ const styles = StyleSheet.create({
   selectedVenueCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FF336610',
+    backgroundColor: '#1D1A23',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#FF336630',
+    borderColor: 'rgba(255,245,222,0.10)',
     padding: 14,
   },
   selectedVenueName: { fontSize: 15, fontWeight: '700', color: '#FFF' },
@@ -407,7 +406,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingVertical: 16,
   },
-  submitText: { fontSize: 15, fontWeight: '800', color: '#FFF' },
+  submitText: { fontSize: 15, fontWeight: '800', color: '#0A090D' },
   doneIcon: { marginBottom: 16 },
   doneTitle: { fontSize: 26, fontWeight: '900', color: '#FFF' },
   doneSubtitle: { fontSize: 13, color: '#777', lineHeight: 20, textAlign: 'center' },

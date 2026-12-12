@@ -1310,13 +1310,13 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
                       {checkingLocation ? 'Checking where you are' : isWithinGeofence ? 'At the venue' : `Be within ${venue?.geofence_radius_m || 100}m to rate`}
                     </Text>
                   </View>
-                  {checkingLocation && <ActivityIndicator size="small" color={ed.pink} />}
+                  {checkingLocation && <ActivityIndicator size="small" color={ed.inkSoft} />}
                 </View>
 
                 {user && ratingStatus && (
                   <View style={styles.listRow}>
                     <View style={styles.listIcon}>
-                      <Ionicons name={ratingStatus.can_rate ? 'flash-outline' : 'time-outline'} size={18} color={ratingStatus.can_rate ? ed.pink : ed.inkSoft} />
+                      <Ionicons name={ratingStatus.can_rate ? 'flash-outline' : 'time-outline'} size={18} color={ratingStatus.can_rate ? ed.ink : ed.inkSoft} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.listLabel}>Rating</Text>
@@ -1761,7 +1761,7 @@ const styles = StyleSheet.create({
   tabItem: { minHeight: 44, paddingTop: 12, alignItems: 'stretch' },
   tabLabel: { fontSize: 15, fontWeight: '600', color: ed.inkFaint, textAlign: 'center' },
   tabLabelActive: { color: ed.ink },
-  tabUnderline: { height: 2, borderRadius: 1, backgroundColor: ed.pink, marginTop: 11 },
+  tabUnderline: { height: 2, borderRadius: 1, backgroundColor: ed.ink, marginTop: 11 },
 
   // ====== TAB CONTENT ======
   tabContent: { paddingTop: 8 },

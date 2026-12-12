@@ -201,7 +201,7 @@ export default function VerdictScreen() {
         <View style={[styles.dock, { paddingBottom: insets.bottom + 16 }]}>
           <Pressable onPress={send} disabled={sending} accessibilityRole="button"
             style={[styles.btn, styles.primary, (again == null) && { opacity: 0.45 }]}>
-            {sending ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>Give verdict</Text>}
+            {sending ? <ActivityIndicator color={ed.bg} /> : <Text style={styles.primaryText}>Give verdict</Text>}
           </Pressable>
           {again == null && <Text style={[edType.caption, { textAlign: 'center', marginTop: 8 }]}>Say whether you'd go again to finish.</Text>}
         </View>
@@ -259,7 +259,7 @@ function Reveal({ ev, overall, glow, onClose, insetsTop, insetsBottom }: {
       <View style={[styles.dock, { paddingBottom: insetsBottom + 12 }]}>
         <Pressable style={[styles.btn, styles.primary]} accessibilityRole="button"
           onPress={() => { haptic.tap(); router.push({ pathname: '/wrapped/night', params: { id: ev.id } } as any); }}>
-          <Text style={styles.btnText}>Share your night</Text>
+          <Text style={styles.primaryText}>Share your night</Text>
         </Pressable>
         <Pressable style={[styles.btn, { marginTop: 6 }]} onPress={onClose} accessibilityRole="button">
           <Text style={[styles.btnText, { color: ed.inkSoft }]}>Done</Text>
@@ -305,7 +305,8 @@ const styles = StyleSheet.create({
   note: { backgroundColor: ed.surface, borderRadius: edRadius.md, paddingHorizontal: 16, paddingVertical: 14, marginTop: 12 },
   dock: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: edSpace.gutter, paddingTop: 14, backgroundColor: ed.bg },
   btn: { height: 52, borderRadius: edRadius.pill, alignItems: 'center', justifyContent: 'center' },
-  primary: { backgroundColor: ed.pink },
+  primary: { backgroundColor: ed.ink },
+  primaryText: { fontSize: 15, fontWeight: '700', color: ed.bg },
   ghost: { backgroundColor: ed.raised },
   white: { backgroundColor: ed.ink },
   btnText: { fontSize: 15, fontWeight: '700', color: '#fff' },

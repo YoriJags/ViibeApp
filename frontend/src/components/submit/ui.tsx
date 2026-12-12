@@ -43,7 +43,7 @@ export function StepBar({ step, total }: { step: number; total: number }) {
   return (
     <View style={s.stepBar}>
       {Array.from({ length: total }).map((_, i) => (
-        <View key={i} style={[s.stepSeg, i <= step && { backgroundColor: ed.pink }]} />
+        <View key={i} style={[s.stepSeg, i <= step && { backgroundColor: ed.ink }]} />
       ))}
     </View>
   );
@@ -78,7 +78,7 @@ export function PrimaryButton({ label, onPress, disabled, busy }: {
       accessibilityRole="button"
       accessibilityState={{ disabled: !!off, busy: !!busy }}
     >
-      {busy ? <ActivityIndicator color={ed.ink} /> : <Text style={s.primaryText}>{label}</Text>}
+      {busy ? <ActivityIndicator color={ed.bg} /> : <Text style={s.primaryText}>{label}</Text>}
     </TouchableOpacity>
   );
 }
@@ -115,7 +115,7 @@ export function ChoiceCard({ title, body, selected, onPress, icon }: {
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.85}
-      style={[s.choice, selected && { borderColor: ed.pink, backgroundColor: ed.pinkSoft }]}
+      style={[s.choice, selected && { borderColor: ed.ink, backgroundColor: ed.raised }]}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
     >
@@ -609,10 +609,10 @@ const s = StyleSheet.create({
     borderTopWidth: 1, borderTopColor: ed.line,
   },
   primary: {
-    height: 52, borderRadius: edRadius.pill, backgroundColor: ed.pink,
+    height: 52, borderRadius: edRadius.pill, backgroundColor: ed.ink,
     alignItems: 'center', justifyContent: 'center',
   },
-  primaryText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+  primaryText: { fontSize: 16, fontWeight: '700', color: ed.bg },
   ghost: {
     height: 48, borderRadius: edRadius.pill, borderWidth: 1, borderColor: ed.lineStrong,
     flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center',
@@ -631,7 +631,7 @@ const s = StyleSheet.create({
     width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: ed.lineStrong,
     alignItems: 'center', justifyContent: 'center',
   },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: ed.pink },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: ed.ink },
   field: {
     height: 52, borderRadius: edRadius.sm, backgroundColor: ed.surface, borderWidth: 1,
     borderColor: ed.line, paddingHorizontal: 16, fontSize: 16, color: ed.ink,

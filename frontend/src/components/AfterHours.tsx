@@ -283,15 +283,15 @@ export default function AfterHours({ visible, onClose, isDemoMode }: Props) {
 
               {/* Share your night */}
               <TouchableOpacity
-                style={[styles.shareBtn, { borderColor: color + '55', backgroundColor: color + '14' }]}
+                style={[styles.shareBtn, { borderColor: '#FFF5DE', backgroundColor: '#FFF5DE' }]}
                 onPress={() => {
                   haptic.toggle();
                   setShowShareCard(true);
                 }}
                 activeOpacity={0.75}
               >
-                <Ionicons name="share-outline" size={15} color={color} />
-                <Text style={[styles.shareBtnText, { color }]}>SHARE YOUR NIGHT</Text>
+                <Ionicons name="share-outline" size={16} color="#0A090D" />
+                <Text style={[styles.shareBtnText, { color: '#0A090D' }]}>Share your night</Text>
               </TouchableOpacity>
             </Animated.View>
           ) : null}
@@ -378,8 +378,8 @@ const styles = StyleSheet.create({
   closingLine:  { fontSize: 14, color: '#8A8A99', fontWeight: '600', textAlign: 'center', fontStyle: 'italic', paddingVertical: 8 },
   shareBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 8, borderWidth: 1, borderRadius: 14,
-    paddingVertical: 12, marginTop: 4,
+    gap: 8, borderWidth: 1, borderRadius: 999,
+    height: 48, marginTop: 4,
   },
-  shareBtnText: { fontSize: 12, fontWeight: '900', letterSpacing: 1 },
+  shareBtnText: { fontSize: 15, fontWeight: '700' },
 });

@@ -93,7 +93,7 @@ export default function EventDetails({ event }: { event: EventInfo }) {
           activeOpacity={0.85}
           accessibilityRole="link"
         >
-          <Ionicons name="ticket-outline" size={18} color="#FFFFFF" />
+          <Ionicons name="ticket-outline" size={18} color={ed.bg} />
           <Text style={styles.ticketText}>Get tickets</Text>
         </TouchableOpacity>
       ) : null}
@@ -115,8 +115,8 @@ const styles = StyleSheet.create({
   tag: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: edRadius.pill, backgroundColor: ed.raised },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   ticket: {
-    marginTop: 20, height: 48, borderRadius: edRadius.pill, backgroundColor: ed.pink,
+    marginTop: 20, height: 48, borderRadius: edRadius.pill, backgroundColor: ed.ink,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
   },
-  ticketText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  ticketText: { fontSize: 15, fontWeight: '700', color: ed.bg },
 });

@@ -16,6 +16,11 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ed, edType, edRadius } from '../theme/editorial';
+import { energy, EnergyState } from '../theme/tokens';
+
+// The meter wears the room's own energy colour, like the orb (no brand pink).
+const levelOf = (v: number): EnergyState =>
+  v >= 85 ? 'peak' : v >= 65 ? 'lit' : v >= 50 ? 'charged' : v >= 35 ? 'warming' : v >= 20 ? 'chill' : 'quiet';
 
 type Question = 'set' | 'service' | 'crowd_response' | 'movement' | 'atmosphere';
 
@@ -74,7 +79,7 @@ export default function SceneModule({ venue, isDemoMode, hasReading }: { venue: 
       <View style={styles.meter} accessibilityElementsHidden>
         {spec.answers.map(([k, l], i) => (
           <View key={k} style={styles.meterCol}>
-            <View style={[styles.seg, i <= idx && { backgroundColor: idx === 2 ? ed.gold : ed.pink }]} />
+            <View style={[styles.seg, i <= idx && { backgroundColor: energy[levelOf(venue.current_vibe_score ?? 0)].fill }]} />
             <Text style={[styles.segLabel, i === idx && { color: ed.ink, fontWeight: '700' }]}>{l}</Text>
           </View>
         ))}
