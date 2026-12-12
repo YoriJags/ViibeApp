@@ -8,7 +8,8 @@
  * Cut: 4 info slides to 2 (one concept per slide, no padding).
  *
  * Look: the headline in the hero type is the one bold thing on each slide.
- * Plain outline icons, no halos, glows, gradients or emoji. Buttons are 52px
+ * Plain outline icons, no halos or emoji. One exception: slide 1's glow line, the curve
+ * of a night in the energy ladder colours (I7). Buttons are 52px
  * pills: the solid ink pill steps forward, Skip stays quiet.
  */
 import React, { useRef, useState } from 'react';
@@ -26,6 +27,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import haptic from '../utils/haptics';
+import GlowLine from './GlowLine';
 import { ed, edType, edRadius } from '../theme/editorial';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -39,14 +41,16 @@ interface OnboardingPage {
   icon: keyof typeof Ionicons.glyphMap;
   headline: string;
   body: string;
+  glow?: boolean; // the night's curve draws in under the headline
 }
 
 const pages: OnboardingPage[] = [
   {
     id: '1',
     icon: 'map-outline',
-    headline: 'Know exactly where to be tonight.',
-    body: "Clubs. Restaurants. Concerts. Lounges. Anywhere people gather, there's a live energy score.\n\nVIIBE shows you what's actually happening, right now, not last week.",
+    headline: 'Every night has a rhythm. Catch it.',
+    glow: true,
+    body: "Every room rises, peaks and fades. VIIBE reads it live, so you know when it's on, not just where.\n\nClubs, lounges, concerts, restaurants: anywhere people gather.",
   },
   {
     id: '2',
@@ -128,6 +132,11 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     <View style={styles.page}>
       <Ionicons name={item.icon} size={36} color={ed.inkSoft} />
       <Text style={[edType.hero, { marginTop: 24 }]}>{item.headline}</Text>
+      {item.glow && (
+        <View style={{ marginTop: 20 }}>
+          <GlowLine width={Math.min(SCREEN_WIDTH - 48, 340)} play={currentIndex === 0} />
+        </View>
+      )}
       <Text style={[edType.body, { marginTop: 16 }]}>{item.body}</Text>
     </View>
   );

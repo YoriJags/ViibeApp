@@ -247,7 +247,7 @@ export default function CrewScreen() {
             <Text style={edType.kicker}>Crew</Text>
             <Text style={[edType.headline, { marginTop: 4 }]} numberOfLines={1}>{crew.name}</Text>
             <Text style={[edType.caption, { marginTop: 2 }]}>
-              {crew.members.length} of 8 members{checkedInCount > 0 ? ` · ${checkedInCount} out tonight` : ''}
+              {crew.members.length} {crew.members.length === 1 ? 'member' : 'members'}, room for {Math.max(0, 8 - crew.members.length)} more{checkedInCount > 0 ? ` · ${checkedInCount} out tonight` : ''}
             </Text>
           </View>
           {/* haptic: warn (inside handleLeave) */}

@@ -217,7 +217,7 @@ Founder decisions waiting:
       admin/treasury; fix treasury's dead links (/admin/venues, /admin/pricing)
 
 Agreed, to build:
-- [ ] I7 Onboarding headline "Every night has a rhythm. Catch it." with the glow line drawing
+- [x] I7 Onboarding headline "Every night has a rhythm. Catch it." with the glow line drawing
       in under it (founder 5 Dec: "we can use this")
 - [ ] I8 Score formula v2 (spec first, then test on real ratings + simulated attacks before it
       touches live): one vote per person, 20-min half-life, accuracy-weighted credibility,
@@ -234,12 +234,12 @@ Agreed, to build:
 - [ ] I13 Migrate the remaining direct expo-haptics calls to utils/haptics
 
 Found, not fixed:
-- [ ] I14 Profile "Elite" level ring still pink
-- [ ] I15 Crew header "4 of 8 members" while 4 are listed
+- [x] I14 Profile "Elite" level ring still pink
+- [x] I15 Crew header "4 of 8 members" while 4 are listed
 - [ ] I16 "Your nights" cannot open live: no list-my-nights endpoint
 - [ ] I17 AppTutorial (onboarding "01/04 Energy") not restyled
-- [ ] I18 RollingDeepBanner compares the initiator's username with a user id (never matches)
-- [ ] I19 CrewRadarMap "I'm here" still a gradient
+- [x] I18 RollingDeepBanner compares the initiator's username with a user id (never matches)
+- [x] I19 CrewRadarMap "I'm here" still a gradient
 - [ ] I20 Demo naming: demo_venue_concert is "Burna Boy Live Concert" (a real artist)
 - [ ] I21 Positioning line: test "What did you open VIIBE to find out?" in the closed beta (F3)
 

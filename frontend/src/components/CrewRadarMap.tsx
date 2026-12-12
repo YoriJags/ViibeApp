@@ -17,7 +17,7 @@ import {
   Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { ed } from '../theme/editorial';
 import haptic from '../utils/haptics';
 import { useVibeStore } from '../store/vibeStore';
 import { MockMap } from './MockMap';
@@ -146,17 +146,13 @@ const CrewRadarMap: React.FC<CrewRadarMapProps> = ({
           disabled={sosActive}
           activeOpacity={0.8}
         >
-          <LinearGradient
-            colors={sosActive ? ['#FF3366', '#FF6B35'] : ['#1A1A2E', '#2A2A3E']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.sosBtnGradient}
-          >
-            <Ionicons name="location" size={14} color={sosActive ? '#FFF' : '#888'} />
-            <Text style={[styles.sosBtnText, sosActive && { color: '#FFF' }]}>
+          {/* Ink pill when sent, matte when ready: no gradient, no pink (I19). */}
+          <View style={[styles.sosBtnGradient, sosActive && { backgroundColor: ed.ink, borderColor: ed.ink }]}>
+            <Ionicons name="location" size={14} color={sosActive ? ed.bg : ed.inkSoft} />
+            <Text style={[styles.sosBtnText, sosActive && { color: ed.bg }]}>
               I'm here
             </Text>
-          </LinearGradient>
+          </View>
         </TouchableOpacity>
       </Animated.View>
     </View>
@@ -450,13 +446,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: 'hidden',
   },
-  sosBtnActive: {
-    shadowColor: '#FF3366',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 8,
-    elevation: 6,
-  },
+  sosBtnActive: {},
   sosBtnGradient: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -465,12 +455,13 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: ed.line,
+    backgroundColor: ed.raised,
   },
   sosBtnText: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#888',
+    fontWeight: '700',
+    color: ed.inkSoft,
   },
 
   // ── Ghost banner ───────────────────────────────────────────────────────────

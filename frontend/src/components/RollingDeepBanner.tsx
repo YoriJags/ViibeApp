@@ -22,6 +22,7 @@ interface Session {
   crew_name:            string;
   venue_id:             string;
   venue_name:           string;
+  initiator_id?:        string;
   initiator_username:   string;
   members_in:           string[];
   status:               'building' | 'rolling';
@@ -39,7 +40,7 @@ interface Props {
 const DEMO_SESSION: Session = {
   crew_id: 'demo_crew_001', crew_name: 'Lagos Night Owls',
   venue_id: 'demo_venue_quilox', venue_name: 'Quilox Nightclub',
-  initiator_username: 'TundeWave',
+  initiator_id: 'demo_user_003', initiator_username: 'TundeWave',
   members_in: ['demo_user_003'],
   status: 'building',
 };
@@ -105,7 +106,8 @@ export default function RollingDeepBanner({ crewId, currentUserId, isDemoMode, o
   const isIn       = session.members_in.includes(currentUserId);
   const isRolling  = session.status === 'rolling';
   const count      = session.members_in.length;
-  const isInitiator = session.initiator_username === currentUserId;
+  // Compare ids, never a username with an id.
+  const isInitiator = !!session.initiator_id && session.initiator_id === currentUserId;
   const canOpen = !!session.venue_id && session.venue_id !== 'demo_venue';
 
   return (

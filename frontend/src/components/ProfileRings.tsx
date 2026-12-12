@@ -71,7 +71,7 @@ export default function ProfileRings({ clout, ratings, accuracy, status, streak 
 
       <View style={styles.rings}>
         <View style={styles.ringCol}>
-          <Ring value={levelProgress} color={ed.pink}>
+          <Ring value={levelProgress} color={ed.ink}>
             <Text style={styles.ringBig}>{statusLabel}</Text>
           </Ring>
           <Text style={styles.ringLabel}>Level</Text>
