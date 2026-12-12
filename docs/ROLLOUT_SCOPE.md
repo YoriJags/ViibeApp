@@ -1,7 +1,9 @@
 # VIIBE rollout scope: every feature, where it fits, when it switches on
 
-12 December 2026. Nothing here is removed. Every feature has a role in the intelligence
-layer and a wave in which it switches on. The only thing off is table booking.
+12 December 2026. Nothing here is removed. **Decision (founder, 12 Dec): everything ships
+together at launch; no batched release.** The waves below are kept only as a map of what
+each feature does for the intelligence layer, not as a release schedule. The only thing
+off is table booking.
 
 ## The idea that ties it together
 
