@@ -237,7 +237,7 @@ Found, not fixed:
 - [x] I14 Profile "Elite" level ring still pink
 - [x] I15 Crew header "4 of 8 members" while 4 are listed
 - [ ] I16 "Your nights" cannot open live: no list-my-nights endpoint
-- [ ] I17 AppTutorial (onboarding "01/04 Energy") not restyled
+- [x] I17 AppTutorial (onboarding "01/04 Energy") not restyled
 - [x] I18 RollingDeepBanner compares the initiator's username with a user id (never matches)
 - [x] I19 CrewRadarMap "I'm here" still a gradient
 - [ ] I20 Demo naming: demo_venue_concert is "Burna Boy Live Concert" (a real artist)

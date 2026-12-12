@@ -1,17 +1,18 @@
 /**
- * AppTutorial — Instagram-story-style how-to guide.
+ * AppTutorial: the four-card how-to, story style (G8, Editorial Night; I17).
  *
- * Shown once after onboarding completes (new users) or on first launch
- * for existing users who haven't seen it yet.
+ * Shown once after onboarding (new users) or on first launch for existing users
+ * who have not seen it. Replay from Profile.
  *
- * 6 slides: Reactor · Rating · Skins · Torch · Scene Frequency · Ranks
+ * 4 cards: Energy, The map, Add a reading, Build your record.
  *
- * UX pattern:
- *   - Progress bars at top fill as user advances
- *   - Tap right half of screen → next slide
- *   - Tap left half → previous slide
- *   - Explicit Next / Skip buttons also provided
- *   - Slides out with fade when complete
+ * Look: same system as OnboardingFlow. Warm black, the headline in hero type is the
+ * one bold thing, plain outline icons, no gradients, glows or emoji. The progress
+ * bars and the button are ink; the first card shows the energy ladder, because that
+ * is what "how alive" means everywhere else in the app.
+ *
+ * UX: tap the right of the screen for next, the left third for back; Next and Skip
+ * are explicit too. Fades out on completion.
  */
 import React, { useRef, useState, useCallback } from 'react';
 import {
@@ -22,71 +23,55 @@ import {
   TouchableWithoutFeedback,
   TouchableOpacity,
   Animated,
-  FlatList,
   Modal,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import haptic from '../utils/haptics';
+import { ed, edType, edRadius } from '../theme/editorial';
+import { energy, EnergyState } from '../theme/tokens';
 
-const { width: W, height: H } = Dimensions.get('window');
-
-// ─── Slide definitions ───────────────────────────────────────────────────────
+const { width: W } = Dimensions.get('window');
 
 interface Slide {
   id:       string;
-  emoji:    string;
+  icon:     keyof typeof Ionicons.glyphMap;
   label:    string;
   headline: string;
   body:     string;
-  gradient: [string, string];
-  accent:   string;
-  step:     string; // e.g. "FEATURE 1 OF 6"
 }
 
 const SLIDES: Slide[] = [
   {
     id:       'energy',
-    emoji:    '◉',
-    label:    'ENERGY',
-    headline: 'The city, by how\nalive it is.',
+    icon:     'pulse-outline',
+    label:    'Energy',
+    headline: 'The city, by how alive it is.',
     body:     'Not how busy a place is. How alive it is. A packed room can be dead and twenty people can be electric, and only someone standing inside can tell you which.',
-    gradient: ['#FF3366', '#FF6B35'],
-    accent:   '#FF3366',
-    step:     '01 / 04',
   },
   {
     id:       'map',
-    emoji:    '▲',
-    label:    'THE MAP',
-    headline: 'Open it. See where\nthe night is.',
-    body:     'Every gathering glows by how alive it is right now. White hot for a room that is going, grey for one that is not. Readings expire in minutes, because the feeling does.',
-    gradient: ['#FF9933', '#FFD700'],
-    accent:   '#FF9933',
-    step:     '02 / 04',
+    icon:     'map-outline',
+    label:    'The map',
+    headline: 'Open it. See where the night is.',
+    body:     'Every gathering glows by how alive it is right now, gold for a room at its peak, violet for one that is quiet. Readings expire in minutes, because the feeling does.',
   },
   {
     id:       'reading',
-    emoji:    '●',
-    label:    'ADD A READING',
-    headline: 'Three seconds,\nfrom inside.',
+    icon:     'radio-button-on-outline',
+    label:    'Add a reading',
+    headline: 'Three seconds, from inside.',
     body:     'Energy, how full, the door. That is the whole thing. Your phone confirms you are actually there, which is the only reason anyone can trust what you say.',
-    gradient: ['#3399FF', '#9933FF'],
-    accent:   '#3399FF',
-    step:     '03 / 04',
   },
   {
     id:       'clout',
-    emoji:    '◆',
-    label:    'BUILD YOUR RECORD',
-    headline: 'Being right is\nthe whole game.',
+    icon:     'ribbon-outline',
+    label:    'Build your record',
+    headline: 'Being right is the whole game.',
     body:     'Every reading you give builds your clout, and clout decides how much your next reading counts. It cannot be bought. Nobody can pay to look alive here.',
-    gradient: ['#00E676', '#00D4FF'],
-    accent:   '#00E676',
-    step:     '04 / 04',
   },
 ];
 
-// ─── Component ───────────────────────────────────────────────────────────────
+const LADDER: EnergyState[] = ['quiet', 'chill', 'warming', 'charged', 'lit', 'peak'];
 
 interface Props {
   visible:    boolean;
@@ -94,13 +79,13 @@ interface Props {
 }
 
 export default function AppTutorial({ visible, onComplete }: Props) {
-  const [index, setIndex]   = useState(0);
-  const flatListRef         = useRef<FlatList>(null);
-  const fadeAnim            = useRef(new Animated.Value(1)).current;
+  const [index, setIndex] = useState(0);
+  const fadeAnim          = useRef(new Animated.Value(1)).current;
 
+  // haptic: none between cards (navigation); tap on the final button
   const goTo = useCallback((next: number) => {
     if (next >= SLIDES.length) {
-      // Fade out then complete
+      haptic.tap();
       Animated.timing(fadeAnim, { toValue: 0, duration: 250, useNativeDriver: true }).start(() => {
         setIndex(0);
         fadeAnim.setValue(1);
@@ -109,102 +94,59 @@ export default function AppTutorial({ visible, onComplete }: Props) {
       return;
     }
     if (next < 0) return;
-    haptic.tap();
-    flatListRef.current?.scrollToIndex({ index: next, animated: true });
     setIndex(next);
   }, [onComplete, fadeAnim]);
 
   const handleScreenTap = useCallback((evt: any) => {
     const x = evt.nativeEvent.locationX;
-    if (x < W * 0.3) {
-      goTo(index - 1);
-    } else {
-      goTo(index + 1);
-    }
+    goTo(x < W * 0.3 ? index - 1 : index + 1);
   }, [index, goTo]);
 
   const slide = SLIDES[index];
+  const last = index === SLIDES.length - 1;
 
   return (
-    <Modal
-      visible={visible}
-      transparent={false}
-      animationType="fade"
-      statusBarTranslucent
-    >
+    <Modal visible={visible} transparent={false} animationType="fade" statusBarTranslucent>
       <Animated.View style={[styles.root, { opacity: fadeAnim }]}>
-        {/* Gradient background shifts per slide */}
-        <LinearGradient
-          colors={[slide.gradient[0] + '22', '#05050A']}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 0.6 }}
-          style={StyleSheet.absoluteFill}
-        />
-
-        {/* ── Progress bars ────────────────────────────────────────── */}
+        {/* Progress: ink for seen and current, faint for ahead */}
         <View style={styles.progressRow}>
-          {SLIDES.map((_, i) => (
-            <View key={i} style={styles.progressTrack}>
-              <View
-                style={[
-                  styles.progressFill,
-                  {
-                    backgroundColor: slide.accent,
-                    flex: i < index ? 1 : i === index ? 1 : 0,
-                    opacity: i <= index ? 1 : 0.22,
-                  },
-                ]}
-              />
-            </View>
+          {SLIDES.map((s, i) => (
+            <View key={s.id} style={[styles.progressTrack, i <= index && { backgroundColor: ed.ink }]} />
           ))}
         </View>
 
-        {/* ── Skip button ───────────────────────────────────────────── */}
-        <TouchableOpacity style={styles.skipBtn} onPress={onComplete} activeOpacity={0.7}>
+        <TouchableOpacity style={styles.skipBtn} onPress={onComplete} activeOpacity={0.7}
+          accessibilityRole="button" accessibilityLabel="Skip the tour">
           <Text style={styles.skipText}>Skip</Text>
         </TouchableOpacity>
 
-        {/* ── Tappable content area ────────────────────────────────── */}
-        <TouchableWithoutFeedback onPress={handleScreenTap}>
-          <View style={styles.contentArea}>
+        <TouchableWithoutFeedback onPress={handleScreenTap} accessibilityLabel="Next card">
+          <View style={styles.content}>
+            <Ionicons name={slide.icon} size={36} color={ed.inkSoft} />
+            <Text style={[edType.caption, { marginTop: 24 }]}>
+              {index + 1} of {SLIDES.length}, {slide.label}
+            </Text>
+            <Text style={[edType.hero, { marginTop: 8 }]}>{slide.headline}</Text>
 
-            {/* Visual */}
-            <View style={styles.visualWrap}>
-              <LinearGradient
-                colors={[slide.gradient[0] + '40', slide.gradient[1] + '20']}
-                style={styles.emojiCircle}
-              >
-                <Text style={styles.emoji}>{slide.emoji}</Text>
-              </LinearGradient>
-              {/* Outer glow ring */}
-              <View style={[styles.glowRing, { borderColor: slide.accent + '30' }]} />
-            </View>
+            {slide.id === 'energy' && (
+              <View style={styles.ladder} accessibilityLabel="The energy ladder, from Quiet to Peak">
+                {LADDER.map((k) => (
+                  <View key={k} style={styles.rung}>
+                    <View style={[styles.rungBar, { backgroundColor: energy[k].fill }]} />
+                    <Text style={[styles.rungLabel, { color: energy[k].ink }]}>{energy[k].label}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
 
-            {/* Step label */}
-            <Text style={[styles.stepLabel, { color: slide.accent }]}>{slide.step}  {slide.label}</Text>
-
-            {/* Headline */}
-            <Text style={styles.headline}>{slide.headline}</Text>
-
-            {/* Body */}
-            <Text style={styles.body}>{slide.body}</Text>
+            <Text style={[edType.body, { marginTop: 16 }]}>{slide.body}</Text>
           </View>
         </TouchableWithoutFeedback>
 
-        {/* ── Bottom nav ───────────────────────────────────────────── */}
-        <View style={styles.bottomRow}>
-          {/* Tap hint */}
-          <Text style={styles.tapHint}>tap anywhere to continue</Text>
-
-          {/* Next / Get Started */}
-          <TouchableOpacity
-            style={[styles.nextBtn, { backgroundColor: slide.accent }]}
-            onPress={() => goTo(index + 1)}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.nextText}>
-              {index === SLIDES.length - 1 ? "Let's Go" : 'Next'}
-            </Text>
+        <View style={styles.bottom}>
+          <TouchableOpacity style={styles.nextBtn} onPress={() => goTo(index + 1)} activeOpacity={0.85}
+            accessibilityRole="button" accessibilityLabel={last ? 'Start' : 'Next'}>
+            <Text style={styles.nextText}>{last ? 'Start' : 'Next'}</Text>
           </TouchableOpacity>
         </View>
       </Animated.View>
@@ -212,133 +154,24 @@ export default function AppTutorial({ visible, onComplete }: Props) {
   );
 }
 
-// ─── Styles ──────────────────────────────────────────────────────────────────
-
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: '#05050A',
-  },
-
-  // Progress
-  progressRow: {
-    flexDirection: 'row',
-    gap: 4,
-    paddingHorizontal: 16,
-    paddingTop: 56,
-    paddingBottom: 4,
-  },
-  progressTrack: {
-    flex: 1,
-    height: 2.5,
-    borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: 2,
-  },
-
-  // Skip
+  root: { flex: 1, backgroundColor: ed.bg },
+  progressRow: { flexDirection: 'row', gap: 4, paddingHorizontal: 16, paddingTop: 56 },
+  progressTrack: { flex: 1, height: 3, borderRadius: 2, backgroundColor: ed.line },
   skipBtn: {
-    position: 'absolute',
-    top: 52,
-    right: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    zIndex: 10,
+    position: 'absolute', top: 68, right: 12, zIndex: 10,
+    minHeight: 44, paddingHorizontal: 12, justifyContent: 'center',
   },
-  skipText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: 'rgba(255,255,255,0.35)',
-  },
-
-  // Content
-  contentArea: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 32,
-    paddingBottom: 80,
-  },
-
-  // Visual
-  visualWrap: {
-    position: 'relative',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 40,
-  },
-  emojiCircle: {
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  glowRing: {
-    position: 'absolute',
-    width: 170,
-    height: 170,
-    borderRadius: 85,
-    borderWidth: 1.5,
-  },
-  emoji: {
-    fontSize: 64,
-  },
-
-  // Text
-  stepLabel: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 2.5,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  headline: {
-    fontSize: 30,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    textAlign: 'center',
-    lineHeight: 38,
-    letterSpacing: -0.5,
-    marginBottom: 20,
-  },
-  body: {
-    fontSize: 15,
-    color: 'rgba(255,255,255,0.55)',
-    textAlign: 'center',
-    lineHeight: 24,
-  },
-
-  // Bottom
-  bottomRow: {
-    position: 'absolute',
-    bottom: 44,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    gap: 14,
-  },
-  tapHint: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.18)',
-    fontWeight: '500',
-    letterSpacing: 0.5,
-  },
+  skipText: { fontSize: 15, fontWeight: '600', color: ed.inkSoft },
+  content: { flex: 1, justifyContent: 'center', paddingHorizontal: 24, paddingBottom: 96 },
+  ladder: { flexDirection: 'row', gap: 4, marginTop: 20 },
+  rung: { flex: 1, gap: 6 },
+  rungBar: { height: 6, borderRadius: 3 },
+  rungLabel: { fontSize: 11, fontWeight: '600' },
+  bottom: { position: 'absolute', bottom: 44, left: 24, right: 24 },
   nextBtn: {
-    paddingHorizontal: 48,
-    paddingVertical: 15,
-    borderRadius: 30,
-    minWidth: 180,
-    alignItems: 'center',
+    height: 52, borderRadius: edRadius.pill, backgroundColor: ed.ink,
+    alignItems: 'center', justifyContent: 'center',
   },
-  nextText: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#FFF',
-    letterSpacing: 0.5,
-  },
+  nextText: { fontSize: 16, fontWeight: '700', color: ed.bg },
 });
