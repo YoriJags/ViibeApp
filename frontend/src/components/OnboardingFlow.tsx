@@ -329,6 +329,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 24,
+    paddingTop: 108, // always clears Skip, even when the slide cannot centre
     paddingBottom: 140,
   },
   bottomSection: { position: 'absolute', bottom: 40, left: 0, right: 0, paddingHorizontal: 24 },
