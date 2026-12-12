@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { ENERGY_COLORS, ENERGY_LABELS, ENERGY_ORDER } from '../theme/energy';
 
 const { width: W, height: H } = Dimensions.get('window');
@@ -94,7 +94,7 @@ export default function SwipeRate({ visible, venues, onFire, onClose, isDemoMode
   swipeFireRef.current = () => {
     if (busy.current) return;
     busy.current = true;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptic.success();
     Animated.timing(position, {
       toValue: { x: W * 1.5, y: -60 },
       duration: 260,
@@ -108,7 +108,7 @@ export default function SwipeRate({ visible, venues, onFire, onClose, isDemoMode
   swipeSkipRef.current = () => {
     if (busy.current) return;
     busy.current = true;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
     Animated.timing(position, {
       toValue: { x: -W * 1.5, y: -60 },
       duration: 260,

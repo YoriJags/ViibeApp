@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { useRouter } from 'expo-router';
 
 const PIN_SIZE = 60;
@@ -142,7 +142,7 @@ export const RatePromptFAB: React.FC<RatePromptFABProps> = ({
   }, [visible]);
 
   const handlePress = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    haptic.toggle();
     router.push({
       pathname: '/venue/[id]',
       params: { id: venueId, openRateModal: 'true' },

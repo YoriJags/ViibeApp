@@ -25,7 +25,7 @@ import { View, Text, TouchableOpacity, Animated, Easing, StyleSheet } from 'reac
 import { Ionicons } from '@expo/vector-icons';
 import { ed, edType, edRadius } from '../theme/editorial';
 import { ENERGY_COLORS, asEnergyState, ENERGY_LABELS } from '../theme/energy';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { getBoltCoordinates } from '../utils/boltLocation';
 import { useVibeStore } from '../store/vibeStore';
 
@@ -58,20 +58,20 @@ const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
  * A distinct shape per answer: falling for cooling, one flat beat for same,
  * rising and landing for hotter.
  */
-async function haptic(delta: Delta) {
+async function answerHaptic(delta: Delta) {
   try {
     if (delta === 'cooling') {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      haptic.toggle();
       await wait(90);
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      haptic.tap();
     } else if (delta === 'same') {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      haptic.toggle();
     } else {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      haptic.tap();
       await wait(70);
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      haptic.toggle();
       await wait(70);
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      haptic.strong();
     }
   } catch {}
 }
@@ -147,7 +147,7 @@ export default function PulseCheckCard({
     if (busy) return;
     setBusy(delta);
     setError(null);
-    Haptics.selectionAsync().catch(() => {});
+    haptic.select();
     Animated.sequence([
       Animated.timing(press[delta], { toValue: 0.93, duration: 90, useNativeDriver: true }),
       Animated.spring(press[delta], { toValue: 1, tension: 300, friction: 12, useNativeDriver: true }),
@@ -163,13 +163,13 @@ export default function PulseCheckCard({
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         setError(body?.detail || 'Could not send that. Try again.');
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+        haptic.warn();
         setBusy(null);
         return;
       }
       const data = await res.json();
-      await haptic(delta);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      await answerHaptic(delta);
+      haptic.success();
 
       // The payoff: show the number moving because of them, then leave.
       setResult({ score: data.venue_vibe_score ?? null, level: data.energy_level ?? null });
@@ -181,7 +181,7 @@ export default function PulseCheckCard({
       }, 1900);
     } catch {
       setError('No connection. Try again.');
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+      haptic.warn();
     }
     setBusy(null);
   };

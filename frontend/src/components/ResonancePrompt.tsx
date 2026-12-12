@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const AUTO_DISMISS_MS = 4000;
@@ -84,7 +84,7 @@ export default function ResonancePrompt({
   };
 
   const handleSelect = (score: number) => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptic.success();
     hide(() => onSelect(score));
   };
 

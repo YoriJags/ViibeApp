@@ -34,7 +34,7 @@ import Animated, {
   Easing,
   cancelAnimation,
 } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { usePathname, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -158,7 +158,7 @@ export default function GlobalVibePill() {
         RNAnimated.spring(pillScale,   { toValue: 1, tension: 80, friction: 10, useNativeDriver: true }),
         RNAnimated.timing(pillOpacity, { toValue: 1, duration: 250, useNativeDriver: true }),
       ]).start();
-      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (Platform.OS !== 'web') haptic.success();
       fetchSurge();
     } else {
       RNAnimated.parallel([
@@ -260,7 +260,7 @@ export default function GlobalVibePill() {
   }, [cooldown, tapping, activeVenueId, getAuthHeaders]);
 
   const handlePillPress = () => {
-    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    if (Platform.OS !== 'web') haptic.toggle();
     setShowExpansion(prev => !prev);
   };
 

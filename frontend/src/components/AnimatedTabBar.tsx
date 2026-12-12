@@ -12,7 +12,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { useVibeStore } from '../store/vibeStore';
 import { ed } from '../theme/editorial';
 
@@ -71,7 +71,7 @@ export const AnimatedTabBar: React.FC<AnimatedTabBarProps> = ({
           const onPress = () => {
             if (!route) return;
             // haptic: none (navigation). Existing call kept for the helper pass to remove.
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            haptic.tap();
             const event = navigation.emit({
               type: 'tabPress',
               target: route.key,

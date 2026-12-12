@@ -6,7 +6,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Animated, Modal, StyleSheet, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 const { width: W } = Dimensions.get('window');
 
@@ -45,9 +45,9 @@ export default function FirstScoutCelebration({ visible, venueName, onDismiss }:
     sparkAnims.forEach(s => { s.t.setValue(0); s.o.setValue(0); });
 
     // Sharp double-tap haptic
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy), 120);
-    setTimeout(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success), 350);
+    haptic.strong();
+    setTimeout(() => haptic.strong(), 120);
+    setTimeout(() => haptic.success(), 350);
 
     // Bg fade in
     Animated.timing(bgOpac, { toValue: 1, duration: 200, useNativeDriver: true }).start();

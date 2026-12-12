@@ -30,7 +30,7 @@ import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { Canvas, Circle, Paint, BlurMask } from '@shopify/react-native-skia';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { MomentGesture } from '../hooks/useMomentTrigger';
 
 const { width: W, height: H } = Dimensions.get('window');
@@ -310,12 +310,12 @@ export default function MomentOverlay({
     if (Platform.OS !== 'web') {
       if (isLocked) {
         // Building impact sequence for Moment Lock
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium), 80);
-        setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy),  180);
-        setTimeout(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success), 320);
+        haptic.tap();
+        setTimeout(() => haptic.toggle(), 80);
+        setTimeout(() => haptic.strong(),  180);
+        setTimeout(() => haptic.success(), 320);
       } else {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+        haptic.strong();
       }
     }
 
@@ -349,7 +349,7 @@ export default function MomentOverlay({
               withTiming(1, { duration: FLASH_ON_MS - 40 }),
               withTiming(0, { duration: 120 }),
             );
-            if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+            if (Platform.OS !== 'web') haptic.strong();
           }, i * (FLASH_ON_MS + FLASH_OFF_MS)));
         }
       });

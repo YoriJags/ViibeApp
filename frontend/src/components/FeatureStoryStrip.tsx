@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ed, edType, edRadius } from '../theme/editorial';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 const { width: W } = Dimensions.get('window');
 const CARD_W = W * 0.52;
@@ -67,7 +67,7 @@ export default function FeatureStoryStrip({ onUnlockPress }: Props) {
             key={feature.id}
             style={[styles.card, { width: CARD_W }]}
             // haptic: none (decorative card). Existing call kept for the helper pass.
-            onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+            onPress={() => haptic.tap()}
             activeOpacity={0.8}
             accessibilityLabel={`${feature.title}: ${feature.sub}`}
           >

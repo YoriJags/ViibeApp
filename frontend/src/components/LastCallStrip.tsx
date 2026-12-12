@@ -7,7 +7,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, Animated, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 interface Props {
   peakCount: number;       // number of venues still at peak/lit
@@ -22,7 +22,7 @@ export default function LastCallStrip({ peakCount, onPress, onDismiss }: Props) 
   useEffect(() => {
     // Slide up
     Animated.spring(slideY, { toValue: 0, tension: 80, friction: 12, useNativeDriver: true }).start();
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    haptic.warn();
 
     // Pulse loop
     const loop = Animated.loop(Animated.sequence([
@@ -55,7 +55,7 @@ export default function LastCallStrip({ peakCount, onPress, onDismiss }: Props) 
           </Text>
         </View>
 
-        <TouchableOpacity style={styles.goBtn} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onPress(); }} activeOpacity={0.8}>
+        <TouchableOpacity style={styles.goBtn} onPress={() => { haptic.tap(); onPress(); }} activeOpacity={0.8}>
           <Text style={styles.goBtnText}>GO</Text>
           <Ionicons name="arrow-forward" size={12} color="#FF3366" />
         </TouchableOpacity>

@@ -39,7 +39,7 @@ import CityEnergyBar from '../../src/components/CityEnergyBar';
 import { getNightPhase } from '../../src/store/vibeStore';
 import { calculateDistance } from '../../src/utils/geo';
 import LivePushFeed from '../../src/components/LivePushFeed';
-import * as Haptics from 'expo-haptics';
+import haptic from '../../src/utils/haptics';
 import WeekendCard from '../../src/components/WeekendCard';
 import InsiderFeed from '../../src/components/InsiderFeed';
 import ScoutHeatChip from '../../src/components/ScoutHeatChip';
@@ -597,7 +597,7 @@ export default function MapScreen() {
         <TouchableOpacity
           style={styles.viewToggle}
           onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            haptic.toggle();
             setShowList(!showList);
           }}
           activeOpacity={0.7}
@@ -613,7 +613,7 @@ export default function MapScreen() {
         <TouchableOpacity
           style={styles.headerCenter}
           onPress={() => {
-            Haptics.selectionAsync();
+            haptic.select();
             setShowCityPicker(true);
           }}
           activeOpacity={0.7}
@@ -641,7 +641,7 @@ export default function MapScreen() {
           <TouchableOpacity
             style={[styles.modePill, userMode === 'insider' && styles.modePillInsider]}
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              haptic.tap();
               setUserMode(userMode === 'insider' ? 'scout' : 'insider');
             }}
             activeOpacity={0.75}
@@ -676,7 +676,7 @@ export default function MapScreen() {
                   selectedCity === city.code && styles.cityOptionActive
                 ]}
                 onPress={() => {
-                  Haptics.selectionAsync();
+                  haptic.select();
                   setSelectedCity(city.code);
                   setShowCityPicker(false);
                 }}
@@ -730,9 +730,9 @@ export default function MapScreen() {
             isDemo={isDemoMode}
             topInset={insets.top}
             modeLabel={userMode === 'insider' ? 'Insider' : 'Scout'}
-            onCity={() => { Haptics.selectionAsync(); setShowCityPicker(true); }}
-            onMap={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setShowList(false); }}
-            onToggleMode={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setUserMode(userMode === 'insider' ? 'scout' : 'insider'); }}
+            onCity={() => { haptic.select(); setShowCityPicker(true); }}
+            onMap={() => { haptic.toggle(); setShowList(false); }}
+            onToggleMode={() => { haptic.tap(); setUserMode(userMode === 'insider' ? 'scout' : 'insider'); }}
             onExitDemo={() => useVibeStore.getState().toggleDemoMode()}
           />
 
@@ -923,7 +923,7 @@ export default function MapScreen() {
             <TouchableOpacity
               style={styles.quickRateStrip}
               // haptic: none (opens a sheet). Existing call kept for the helper pass.
-              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setShowSwipeRate(true); analytics.track(EVENT.QUICK_RATE_OPENED, { city: selectedCity, venue_count: filteredVenues.length }); }}
+              onPress={() => { haptic.toggle(); setShowSwipeRate(true); analytics.track(EVENT.QUICK_RATE_OPENED, { city: selectedCity, venue_count: filteredVenues.length }); }}
               activeOpacity={0.8}
               accessibilityRole="button"
               accessibilityLabel="Quick rate: swipe through tonight's spots"
@@ -1034,7 +1034,7 @@ export default function MapScreen() {
         <TouchableOpacity
           style={styles.floatingListPill}
           onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            haptic.toggle();
             setShowList(true);
           }}
           activeOpacity={0.85}
@@ -1049,7 +1049,7 @@ export default function MapScreen() {
         <TouchableOpacity
           style={styles.showTabBarPill}
           onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            haptic.tap();
             setTabBarHidden(false);
           }}
           activeOpacity={0.85}
@@ -1131,7 +1131,7 @@ export default function MapScreen() {
         visible={showSwipeRate}
         venues={filteredVenues}
         onFire={(venue) => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          haptic.tap();
           pickVenue(venue);
         }}
         onClose={() => setShowSwipeRate(false)}

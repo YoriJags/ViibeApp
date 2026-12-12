@@ -33,7 +33,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { Canvas, Path, Skia, Paint, Circle } from '@shopify/react-native-skia';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
 
@@ -437,7 +437,7 @@ export default function MomentMemoryCard({
     }
     if (!cardRef.current || !cardData) return;
     setSharing(true);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    haptic.toggle();
     try {
       const { captureRef } = require('react-native-view-shot');
       const Sharing        = require('expo-sharing');
@@ -461,7 +461,7 @@ export default function MomentMemoryCard({
       captureAndShare();
       return;
     }
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
     try {
       const { captureRef }   = require('react-native-view-shot');
       const { setImageAsync } = require('expo-clipboard');
@@ -483,7 +483,7 @@ export default function MomentMemoryCard({
 
   // ── Snapchat quick-share ───────────────────────────────────────────────────
   const shareToSnapchat = useCallback(async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
     try {
       const { captureRef }   = require('react-native-view-shot');
       const Sharing          = require('expo-sharing');

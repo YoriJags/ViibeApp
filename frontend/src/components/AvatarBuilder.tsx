@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { publicTheme, spacing, borderRadius, typography } from '../theme/floors';
 import AvatarDisplay, { AvatarConfig } from './AvatarDisplay';
 
@@ -84,7 +84,7 @@ export default function AvatarBuilder({
 
   const handleEmojiSelect = (emoji: string) => {
     if (emoji === selectedEmoji) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
     setSelectedEmoji(emoji);
     // Coin flip: rotate to 90° (hide), swap emoji, spring back from -90°
     Animated.timing(flipAnim, { toValue: 90, duration: 140, useNativeDriver: true }).start(() => {
@@ -95,12 +95,12 @@ export default function AvatarBuilder({
   };
 
   const handleColorSelect = (color: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
     setSelectedColor(color);
   };
 
   const handleSave = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    haptic.toggle();
     onSave(previewConfig);
     onClose();
   };

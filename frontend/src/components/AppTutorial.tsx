@@ -26,7 +26,7 @@ import {
   Modal,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 const { width: W, height: H } = Dimensions.get('window');
 
@@ -109,7 +109,7 @@ export default function AppTutorial({ visible, onComplete }: Props) {
       return;
     }
     if (next < 0) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
     flatListRef.current?.scrollToIndex({ index: next, animated: true });
     setIndex(next);
   }, [onComplete, fadeAnim]);

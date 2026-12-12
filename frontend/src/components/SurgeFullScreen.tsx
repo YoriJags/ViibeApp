@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { Accelerometer } from 'expo-sensors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -306,7 +306,7 @@ export default function SurgeFullScreen({
     const onGlobalSurge = (data: { venue_id: string }) => {
       if (data.venue_id !== venueId) return;
       setGlobalSurgeActive(true);
-      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (Platform.OS !== 'web') haptic.success();
       Animated.sequence([
         Animated.timing(surgeFlash, { toValue: 0.35, duration: 80, useNativeDriver: true }),
         Animated.timing(surgeFlash, { toValue: 0,    duration: 500, useNativeDriver: true }),
@@ -365,9 +365,9 @@ export default function SurgeFullScreen({
         Animated.timing(flashOpacity, { toValue: 0,   duration: 400, useNativeDriver: true }),
       ]).start();
       if (Platform.OS !== 'web') {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy), 100);
-        setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy), 250);
+        haptic.success();
+        setTimeout(() => haptic.strong(), 100);
+        setTimeout(() => haptic.strong(), 250);
       }
     }
     prevLevel.current = surge.level;
@@ -426,7 +426,7 @@ export default function SurgeFullScreen({
       if (currentCombo >= COMBO_TARGET) {
         comboTaps.current = [];
         setComboFired(true);
-        if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        if (Platform.OS !== 'web') haptic.success();
         triggerShake();
         Animated.sequence([
           Animated.timing(new Animated.Value(0), { toValue: 1, duration: 200, useNativeDriver: true }),
@@ -436,10 +436,10 @@ export default function SurgeFullScreen({
       }
 
       if (isPower && Platform.OS !== 'web') {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+        haptic.strong();
         triggerShake();
       } else if (Platform.OS !== 'web') {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        haptic.tap();
       }
 
       socket?.emit('vibe_pulse', { venue_id: venueId, user_id: userId, intensity: isPower ? 'power' : 'soft', ui_increment: uiMult });
@@ -448,14 +448,14 @@ export default function SurgeFullScreen({
       clearTimeout(localCooldownTimer.current ?? undefined);
       localCooldownTimer.current = setTimeout(() => setLocalCooldown(false), VISUAL_COOLDOWN_MS);
     } else {
-      if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      if (Platform.OS !== 'web') haptic.tap();
     }
 
     if (!isCooling) {
       if (Platform.OS !== 'web') {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-        setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium), 80);
-        setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light), 180);
+        haptic.strong();
+        setTimeout(() => haptic.toggle(), 80);
+        setTimeout(() => haptic.tap(), 180);
       }
       onTap();
     }

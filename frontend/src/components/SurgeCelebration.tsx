@@ -9,7 +9,7 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Modal, Animated, StyleSheet, Dimensions } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 const { width: W, height: H } = Dimensions.get('window');
 
@@ -39,9 +39,9 @@ export default function SurgeCelebration({ visible, venueName, tapCount, onDone 
     stampY.setValue(30);
 
     // Haptic: double heavy punch
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy), 120);
-    setTimeout(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success), 300);
+    haptic.strong();
+    setTimeout(() => haptic.strong(), 120);
+    setTimeout(() => haptic.success(), 300);
 
     Animated.sequence([
       // 1. Dark overlay floods in

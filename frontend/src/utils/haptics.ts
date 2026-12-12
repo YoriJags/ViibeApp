@@ -17,6 +17,7 @@
  *   success()  something saved, sent or confirmed (a verdict, a check-in)
  *   warn()     a blocked action the person can fix (missing field, not eligible)
  *   error()    something failed (network, server)
+ *   strong()   a firm single hit for a physical moment (reactor tap, SOS)
  *   peak()     reaching Peak energy, or a reveal moment (the verdict result)
  */
 import { Platform } from 'react-native';
@@ -53,6 +54,8 @@ export const toggle = () => run(() => Haptics.impactAsync(Haptics.ImpactFeedback
 export const success = () => run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
 export const warn = () => run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning));
 export const error = () => run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error));
+/** A firm single hit for physical moments: the reactor tap, an SOS, a burst. */
+export const strong = () => run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy));
 
 /** The reveal: a firm hit, then the success pattern a beat later. */
 export const peak = () => run(async () => {
@@ -61,7 +64,7 @@ export const peak = () => run(async () => {
   await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 });
 
-export const haptic = { select, tap, toggle, success, warn, error, peak };
+export const haptic = { select, tap, toggle, success, warn, error, strong, peak };
 export default haptic;
 
 /** For tests and the settings screen: whether the stored preference has loaded. */

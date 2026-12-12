@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 // react-native-view-shot and expo-sharing are native-only — guarded below
 // Web users see a "not available" message instead of a broken build
 import { Canvas, Path, Skia, Paint } from '@shopify/react-native-skia';
@@ -220,7 +220,7 @@ export default function VibeShareCard({ data, visible, onClose }: Props) {
     }
     if (!cardRef.current) return;
     setSharing(true);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    haptic.toggle();
     try {
       // Dynamic requires so the web bundle never tries to resolve these modules
       const { captureRef: _captureRef } = require('react-native-view-shot');

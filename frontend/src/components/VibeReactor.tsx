@@ -22,7 +22,7 @@ import Animated, {
 import {
   Canvas, Circle, Path, Paint, BlurMask, Skia,
 } from '@shopify/react-native-skia';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useVibeStore } from '../store/vibeStore';
@@ -478,8 +478,8 @@ export default function VibeReactor({
     if (isCoherent && !wasCoherentRef.current) {
       wasCoherentRef.current = true;
       if (Platform.OS !== 'web') {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-        setTimeout(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success), 90);
+        haptic.strong();
+        setTimeout(() => haptic.success(), 90);
       }
     } else if (!isCoherent) {
       wasCoherentRef.current = false;
@@ -552,7 +552,7 @@ export default function VibeReactor({
       if (!small.base64) return;
       await postStory(venueId, `data:image/jpeg;base64,${small.base64}`, '',
                       userLocation.lat, userLocation.lng, true);
-      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (Platform.OS !== 'web') haptic.success();
     } catch (e: any) {
       Alert.alert('Not posted', e?.message || 'Could not post the photo.');
     }
@@ -728,7 +728,7 @@ export default function VibeReactor({
       if (d.venue_id !== venueId) return;
       setQuestSucceeded(true);
       onQuestSucceeded?.(d.participants);
-      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (Platform.OS !== 'web') haptic.success();
       questGlow.value = withSequence(
         withTiming(1, { duration: 300 }),
         withTiming(0, { duration: 1200 }),
@@ -811,8 +811,8 @@ export default function VibeReactor({
 
     // Haptic heartbeat succession: impactHeavy then impactLight 120ms later
     if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-      setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light), 120);
+      haptic.strong();
+      setTimeout(() => haptic.tap(), 120);
     }
 
     // Ghost ring: flash in then expand outward
@@ -873,7 +873,7 @@ export default function VibeReactor({
         withTiming(1, { duration: 80 }),
         withTiming(0, { duration: 320 }),
       );
-      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (Platform.OS !== 'web') haptic.success();
     }
 
     // Particle burst on high-velocity tap
@@ -889,7 +889,7 @@ export default function VibeReactor({
     comboTaps.current.push(now);
     setComboCount(comboTaps.current.length);
     if (comboTaps.current.length >= COMBO_THRESHOLD && Platform.OS !== 'web') {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      haptic.success();
     }
 
     const recent = tapTimestamps.current.filter(ts => now - ts < BPM_MAX_AGE_MS).slice(-BPM_WINDOW_SIZE);
@@ -909,7 +909,7 @@ export default function VibeReactor({
         const range     = Math.max(...recentBpmsRef.current) - Math.min(...recentBpmsRef.current);
         const nowLocked = range <= 8;
         if (nowLocked && !bpmLockedRef.current && Platform.OS !== 'web') {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          haptic.success();
         }
         bpmLockedRef.current = nowLocked;
         setBpmLocked(nowLocked);

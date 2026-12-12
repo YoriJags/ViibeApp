@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useVibeStore } from '../store/vibeStore';
 import VibeShareCard, { ShareNightData } from './VibeShareCard';
@@ -98,7 +98,7 @@ export default function AfterHours({ visible, onClose, isDemoMode }: Props) {
 
   useEffect(() => {
     if (!visible) return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptic.success();
     slideAnim.setValue(H);
     bgOpac.setValue(0);
     contentAnim.setValue(30);
@@ -285,7 +285,7 @@ export default function AfterHours({ visible, onClose, isDemoMode }: Props) {
               <TouchableOpacity
                 style={[styles.shareBtn, { borderColor: color + '55', backgroundColor: color + '14' }]}
                 onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  haptic.toggle();
                   setShowShareCard(true);
                 }}
                 activeOpacity={0.75}

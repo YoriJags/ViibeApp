@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
 
@@ -106,7 +106,7 @@ export default function CollectiveVibeQuest({ venueId, isDemoMode, onPushPress }
   // Achievement celebration
   useEffect(() => {
     if (!quest?.achieved) return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptic.success();
     Animated.sequence([
       Animated.timing(achieveAnim, { toValue: 1, duration: 300, useNativeDriver: false }),
       Animated.timing(achieveAnim, { toValue: 0.6, duration: 400, useNativeDriver: false }),
@@ -208,7 +208,7 @@ export default function CollectiveVibeQuest({ venueId, isDemoMode, onPushPress }
             <TouchableOpacity
               style={[styles.pushBtn, { borderColor: accentColor + '66', backgroundColor: accentColor + '15' }]}
               onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+                haptic.strong();
                 onPushPress();
               }}
               activeOpacity={0.7}

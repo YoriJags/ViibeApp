@@ -8,7 +8,7 @@ import {
   Dimensions,
   Platform,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import FloatingBolt, { BoltOrigin } from './FloatingBolt';
 
@@ -136,12 +136,9 @@ export default function ReactionTapArea({
     // Haptic — stronger feedback for burst states
     if (Platform.OS !== 'web') {
       const multiplier = burst?.multiplier ?? 1;
-      const style = multiplier >= 2.0
-        ? Haptics.ImpactFeedbackStyle.Heavy
-        : multiplier >= 1.5
-          ? Haptics.ImpactFeedbackStyle.Medium
-          : Haptics.ImpactFeedbackStyle.Light;
-      Haptics.impactAsync(style);
+      if (multiplier >= 2.0) haptic.strong();
+      else if (multiplier >= 1.5) haptic.toggle();
+      else haptic.tap();
     }
 
     // Button bounce

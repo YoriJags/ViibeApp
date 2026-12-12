@@ -10,7 +10,7 @@
  */
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { hapticVibe } from '../utils/hapticVibe';
 import SignalDensityStrip, { SignalDensityData } from './SignalDensityStrip';
@@ -186,7 +186,7 @@ export const VenueCard: React.FC<VenueCardProps> = ({ venue, onPress, showBoostB
           {isNearby && onRatePress ? (
             <TouchableOpacity
               style={styles.rate}
-              onPress={(e) => { e.stopPropagation(); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); onRatePress(); }}
+              onPress={(e) => { e.stopPropagation(); haptic.success(); onRatePress(); }}
               accessibilityRole="button"
               accessibilityLabel={`Rate ${venue.name}`}
             >

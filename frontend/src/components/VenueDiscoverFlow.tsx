@@ -20,7 +20,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePlacePhoto, photoCredit } from '../services/usePlacePhoto';
 import { ENERGY_COLORS, ENERGY_LABELS, ENERGY_ORDER, asEnergyState } from '../theme/energy';
@@ -308,7 +308,7 @@ export default function VenueDiscoverFlow({ venues, onFire, onComplete }: Props)
   const animateFire = () => {
     if (busy.current) return;
     busy.current = true;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptic.success();
     Animated.parallel([
       Animated.timing(position, { toValue: { x: W * 1.6, y: -100 }, duration: 280, useNativeDriver: true }),
       Animated.timing(nextScale,   { toValue: 1, duration: 280, useNativeDriver: true }),
@@ -319,7 +319,7 @@ export default function VenueDiscoverFlow({ venues, onFire, onComplete }: Props)
   const animateSkip = () => {
     if (busy.current) return;
     busy.current = true;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
     Animated.parallel([
       Animated.timing(position, { toValue: { x: -W * 1.6, y: -100 }, duration: 260, useNativeDriver: true }),
       Animated.timing(nextScale,   { toValue: 1, duration: 260, useNativeDriver: true }),

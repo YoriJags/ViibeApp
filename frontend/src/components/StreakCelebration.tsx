@@ -5,7 +5,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Animated, Modal, StyleSheet, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 const { width: W } = Dimensions.get('window');
 
@@ -53,9 +53,9 @@ export default function StreakCelebration({ visible, streakDays, onDismiss }: Pr
     flameAnims.forEach(f => { f.y.setValue(0); f.o.setValue(0); });
 
     // Haptics
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy), 200);
-    setTimeout(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success), 450);
+    haptic.toggle();
+    setTimeout(() => haptic.strong(), 200);
+    setTimeout(() => haptic.success(), 450);
 
     // Bg
     Animated.timing(bgOpac, { toValue: 1, duration: 250, useNativeDriver: true }).start();

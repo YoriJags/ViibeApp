@@ -23,7 +23,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { Platform, Linking } from 'react-native';
 import { Accelerometer } from 'expo-sensors';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { useVibeStore } from '../store/vibeStore';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
@@ -107,7 +107,7 @@ export function useMomentTrigger({
 
     // Haptic
     if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      haptic.strong();
     }
 
     const event: MomentTriggerEvent = {

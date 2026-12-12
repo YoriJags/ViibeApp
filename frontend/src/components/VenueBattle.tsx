@@ -16,7 +16,7 @@ const { height: SCREEN_H } = Dimensions.get('window');
 import { Ionicons } from '@expo/vector-icons';
 import { ed, edType, edRadius } from '../theme/editorial';
 import { ENERGY_COLORS as LADDER, asEnergyState } from '../theme/energy';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { useVibeStore } from '../store/vibeStore';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
@@ -241,7 +241,7 @@ export default function VenueBattle({ isDemoMode }: Props) {
     if (tapped || tapping || !battle) return;
     if (isDemoMode) { setTapped(side); return; }
     setTapping(true);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    haptic.strong();
     const pulse = side === 'a' ? pulseA : pulseB;
     Animated.sequence([
       Animated.timing(pulse, { toValue: 1.15, duration: 120, useNativeDriver: true }),
@@ -285,7 +285,7 @@ export default function VenueBattle({ isDemoMode }: Props) {
             <TouchableOpacity
               style={styles.expandBtn}
               // haptic: none (opens a sheet). Existing call kept for the helper pass.
-              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setFullscreen(true); }}
+              onPress={() => { haptic.toggle(); setFullscreen(true); }}
               accessibilityRole="button"
               accessibilityLabel="Open the battle full screen"
             >

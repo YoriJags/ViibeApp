@@ -17,7 +17,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import {
   disableAutoPresence,
   enableAutoPresence,
@@ -53,7 +53,7 @@ export default function AutoPresenceToggle({ accent = '#22d3ee' }: Props) {
     setBusy(true);
     setProblem(null);
     setNeedsSettings(false);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
 
     if (!next) {
       await disableAutoPresence();
@@ -66,7 +66,7 @@ export default function AutoPresenceToggle({ accent = '#22d3ee' }: Props) {
     if (result.ok) {
       setEnabled(true);
       await syncWatchedVenues(venues as any[]);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      haptic.success();
     } else {
       setEnabled(false);
       if (result.reason === 'background') {

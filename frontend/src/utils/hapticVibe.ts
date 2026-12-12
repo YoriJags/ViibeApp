@@ -2,7 +2,7 @@
  * hapticVibe — energy-level-aware haptic signatures.
  * Peak venues hit different. So should the feedback.
  */
-import * as Haptics from 'expo-haptics';
+import haptic from './haptics';
 import { Platform } from 'react-native';
 import { hapticsEnabled } from './haptics';
 
@@ -12,19 +12,19 @@ export async function hapticVibe(energyLevel: string): Promise<void> {
     switch (energyLevel) {
       case 'peak':
         // Heavy + success notification — the full hit
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        haptic.success();
         break;
       case 'lit':
-        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+        haptic.strong();
         break;
       case 'charged':
-        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        haptic.toggle();
         break;
       case 'warming':
-        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        haptic.tap();
         break;
       case 'chill':
-        await Haptics.selectionAsync();
+        haptic.select();
         break;
       case 'quiet':
       default:

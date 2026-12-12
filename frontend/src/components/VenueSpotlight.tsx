@@ -11,7 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 const { width: W, height: H } = Dimensions.get('window');
 
@@ -98,7 +98,7 @@ export default function VenueSpotlight({ visible, venue, onClose }: Props) {
       slideAnim.setValue(H);
       contentY.setValue(40);
       bgOpac.setValue(0);
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      haptic.tap();
       // Let the Modal fully mount before starting the animation
       requestAnimationFrame(() => {
         Animated.parallel([

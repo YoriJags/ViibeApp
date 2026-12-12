@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
 
@@ -146,7 +146,7 @@ function QuestCard({
   return (
     <TouchableOpacity
       style={[styles.card, isActive && { borderColor: accentColor + '50' }]}
-      onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onPress(); }}
+      onPress={() => { haptic.tap(); onPress(); }}
       activeOpacity={0.8}
     >
       {/* Active glow border */}

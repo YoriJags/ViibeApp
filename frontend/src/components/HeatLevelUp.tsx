@@ -7,7 +7,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, Animated, Modal, StyleSheet, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 const { width: W } = Dimensions.get('window');
 const ORBIT_R   = 76;
@@ -68,12 +68,12 @@ export default function HeatLevelUp({ visible, newLevel, newLabel, color, perks,
     tagOp.setValue(0); tagTY.setValue(16); perksOp.setValue(0);
 
     // Haptic crescendo
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy), 250);
-    setTimeout(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success), 550);
+    haptic.toggle();
+    setTimeout(() => haptic.strong(), 250);
+    setTimeout(() => haptic.success(), 550);
     if (isGod) {
-      setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy), 900);
-      setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy), 1100);
+      setTimeout(() => haptic.strong(), 900);
+      setTimeout(() => haptic.strong(), 1100);
     }
 
     // Staggered animation sequence

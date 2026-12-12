@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { useVibeStore } from '../store/vibeStore';
 import AvatarDisplay from './AvatarDisplay';
 
@@ -74,7 +74,7 @@ export default function ScoutOfTheNight({ visible, onClose, isDemoMode, city }: 
 
   useEffect(() => {
     if (!visible) return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptic.success();
     slideAnim.setValue(H);
     bgOpac.setValue(0);
     crownScale.setValue(0);

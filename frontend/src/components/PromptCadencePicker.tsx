@@ -17,7 +17,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CADENCE_CACHE_KEY } from '../services/autoPresence';
@@ -70,7 +70,7 @@ export default function PromptCadencePicker({ getAuthHeaders, accent = '#22d3ee'
 
   const choose = async (key: string) => {
     if (key === cadence || saving) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
     const previous = cadence;
     setCadence(key);      // optimistic, it is a preference not a transaction
     setSaving(key);
@@ -82,7 +82,7 @@ export default function PromptCadencePicker({ getAuthHeaders, accent = '#22d3ee'
       });
       if (!r.ok) throw new Error('save failed');
       cacheCadence(key);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      haptic.success();
     } catch {
       setCadence(previous);   // never pretend a setting saved when it did not
       setFailed(true);

@@ -11,7 +11,7 @@ import {
   TouchableOpacity, Modal, Dimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { ENERGY_COLORS, ENERGY_LABELS, ENERGY_ORDER, energyStateFor } from '../theme/energy';
 import { ed, edType, edRadius } from '../theme/editorial';
 
@@ -121,7 +121,7 @@ export default function HeatMapCard({ city = 'lagos', isDemoMode }: Props) {
             <TouchableOpacity
               style={styles.expandBtn}
               // haptic: none (opens a sheet). Existing call kept for the helper pass.
-              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setFullscreen(true); }}
+              onPress={() => { haptic.toggle(); setFullscreen(true); }}
               accessibilityRole="button"
               accessibilityLabel="Open the city heat map full screen"
             >

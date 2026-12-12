@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { useVibeStore } from '../store/vibeStore';
 import AvatarDisplay from './AvatarDisplay';
 
@@ -81,7 +81,7 @@ export default function VibePassport({ visible, onClose, isDemoMode }: Props) {
 
   useEffect(() => {
     if (!visible) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    haptic.toggle();
     slideAnim.setValue(H);
     bgOpac.setValue(0);
     scaleAnim.setValue(0.92);

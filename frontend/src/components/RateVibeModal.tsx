@@ -22,7 +22,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { neonGlow, gradients, colors, easing } from '../theme';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -226,7 +226,7 @@ const RateVibeModal: React.FC<RateVibeModalProps> = ({
   // ─── Submit button pulse ─────────────────────────────────────
   useEffect(() => {
     if (canSubmit) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      haptic.success();
       const pulse = Animated.loop(
         Animated.sequence([
           Animated.timing(submitGlow, { toValue: 1, duration: 1200, useNativeDriver: true }),
@@ -265,7 +265,7 @@ const RateVibeModal: React.FC<RateVibeModalProps> = ({
   ).current;
 
   const dismissSheet = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
     Animated.parallel([
       Animated.timing(translateY, { toValue: SHEET_HEIGHT, duration: 250, useNativeDriver: true }),
       Animated.timing(backdropOpacity, { toValue: 0, duration: 200, useNativeDriver: true }),
@@ -274,7 +274,7 @@ const RateVibeModal: React.FC<RateVibeModalProps> = ({
 
   // ─── Option select ──────────────────────────────────────────
   const handleSelect = (index: number, setter: (v: any) => void, value: any) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    haptic.toggle();
     Animated.sequence([
       Animated.timing(optionScales[index], { toValue: 1.12, duration: 90, useNativeDriver: true }),
       Animated.spring(optionScales[index], { toValue: 1, tension: 300, friction: 10, useNativeDriver: true }),
@@ -284,7 +284,7 @@ const RateVibeModal: React.FC<RateVibeModalProps> = ({
 
   // ─── Photo picker ───────────────────────────────────────────
   const handlePickPhoto = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
@@ -294,14 +294,14 @@ const RateVibeModal: React.FC<RateVibeModalProps> = ({
     });
     if (!result.canceled && result.assets[0].base64) {
       setPhoto(result.assets[0].base64);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      haptic.success();
     }
   };
 
   // ─── Submit ─────────────────────────────────────────────────
   const handleSubmit = async () => {
     if (!canSubmit) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    haptic.strong();
     Animated.sequence([
       Animated.timing(submitScale, { toValue: 0.92, duration: 80, useNativeDriver: true }),
       Animated.spring(submitScale, { toValue: 1, tension: 200, friction: 10, useNativeDriver: true }),
@@ -329,7 +329,7 @@ const RateVibeModal: React.FC<RateVibeModalProps> = ({
   // ─── Skip cooldown ──────────────────────────────────────────
   const handleSkip = async (method: 'clout' | 'payment') => {
     if (!onSkipCooldown || skipping) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    haptic.toggle();
     setSkipping(true); setSkipError(null);
     const result = await onSkipCooldown(method);
     setSkipping(false);
@@ -647,11 +647,7 @@ const RateVibeModal: React.FC<RateVibeModalProps> = ({
                     <TouchableOpacity
                       activeOpacity={0.85}
                       onPress={() => {
-                        Haptics.impactAsync(
-                          staked
-                            ? Haptics.ImpactFeedbackStyle.Light
-                            : Haptics.ImpactFeedbackStyle.Heavy,
-                        );
+                        haptic.toggle();
                         setStaked(!staked);
                       }}
                       style={[styles.callRow, staked && styles.callRowOn]}

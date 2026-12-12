@@ -15,7 +15,7 @@ import {
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 const SHEET_HEIGHT = SCREEN_HEIGHT * 0.62;
@@ -97,7 +97,7 @@ export default function NightMoodSelector({ visible, onSelect, onSkip }: NightMo
   }, [visible]);
 
   const dismiss = (callback: () => void) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
     Animated.parallel([
       Animated.timing(translateY, { toValue: SHEET_HEIGHT, duration: 240, useNativeDriver: true }),
       Animated.timing(backdropOpacity, { toValue: 0, duration: 200, useNativeDriver: true }),
@@ -117,7 +117,7 @@ export default function NightMoodSelector({ visible, onSelect, onSkip }: NightMo
   ).current;
 
   const handleSelect = (mood: NightMood, idx: number) => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptic.success();
     Animated.sequence([
       Animated.timing(cardScales[idx], { toValue: 1.06, duration: 100, useNativeDriver: true }),
       Animated.spring(cardScales[idx], { toValue: 1, tension: 250, friction: 10, useNativeDriver: true }),

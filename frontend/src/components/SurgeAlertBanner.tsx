@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useVibeStore } from '../store/vibeStore';
 
@@ -48,7 +48,7 @@ export default function SurgeAlertBanner({ onPress }: Props) {
   const show = (data: SurgeAlert) => {
     if (timer.current) clearTimeout(timer.current);
     setAlert(data);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    haptic.warn();
 
     // Slide in
     Animated.parallel([

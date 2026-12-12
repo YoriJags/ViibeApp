@@ -18,7 +18,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import haptic from '../../src/utils/haptics';
 import { useVibeStore } from '../../src/store/vibeStore';
 import VibePlusModal from '../../src/components/VibePlusModal';
 import ErrorBoundary from '../../src/components/ErrorBoundary';
@@ -284,7 +284,7 @@ export default function IntelScreen() {
 
   const goVenue = (id: string) => {
     // haptic: none (navigation). Existing call kept for the helper pass to remove.
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
     router.push(`/venue/${id}`);
   };
 
@@ -307,7 +307,7 @@ export default function IntelScreen() {
               isDemoMode={isDemoMode}
               onZonePress={(area) => {
                 // haptic: none (navigation). Existing call kept for the helper pass to remove.
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                haptic.tap();
                 // Navigate to explore, filter by area; for now just go home
                 router.push('/');
               }}

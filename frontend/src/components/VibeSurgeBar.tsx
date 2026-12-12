@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, Animated, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { useVibeStore } from '../store/vibeStore';
 import SurgeFullScreen from './SurgeFullScreen';
 import { getBoltCoordinates } from '../utils/boltLocation';
@@ -148,7 +148,7 @@ export default function VibeSurgeBar({ venueId, venueName, isDemoMode, onElectri
   }, [cooldown, tapping, isDemoMode, venueId, onReact]);
 
   const handleOpen = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
     setShowFull(true);
   };
 

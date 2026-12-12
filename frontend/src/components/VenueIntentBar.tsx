@@ -18,7 +18,7 @@ import {
   Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { useVibeStore } from '../store/vibeStore';
 import { ed, edType, edRadius } from '../theme/editorial';
 
@@ -99,7 +99,7 @@ export default function VenueIntentBar({ venueId, venueName }: Props) {
   const handleIntent = async (intent: Intent) => {
     if (!intent || loadingIntent) return;
     animateTap(intent);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    haptic.toggle();
 
     setLoadingIntent(true);
     if (activeIntent === intent) {
@@ -122,7 +122,7 @@ export default function VenueIntentBar({ venueId, venueName }: Props) {
 
   const handleFollow = async () => {
     if (loadingFollow) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
     setLoadingFollow(true);
     if (isFollowing) {
       await unfollowVenue(venueId);

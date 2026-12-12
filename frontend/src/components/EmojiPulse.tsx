@@ -12,7 +12,7 @@ import {
   View, Text, TouchableOpacity, Animated,
   StyleSheet, ActivityIndicator,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { ed, edType, edRadius } from '../theme/editorial';
 import { useVibeStore } from '../store/vibeStore';
@@ -77,7 +77,7 @@ export default function EmojiPulse({ venueId, isDemoMode }: Props) {
   const handleTap = async (emojiKey: string) => {
     if (sending) return;
     // haptic: select (one reaction picked)
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic.tap();
 
     // Bounce animation
     Animated.sequence([

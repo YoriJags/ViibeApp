@@ -231,7 +231,7 @@ Agreed, to build:
 - [ ] I11 Wire afterglow ways in: How it went + Give verdict on the event page (spot reserved),
       Most loved on Tonight, Your year / Your nights already on Profile
 - [ ] I12 F1 Organiser report page (static/organiser.html after the event)
-- [ ] I13 Migrate the remaining direct expo-haptics calls to utils/haptics
+- [x] I13 Migrate the remaining direct expo-haptics calls to utils/haptics
 
 Found, not fixed:
 - [x] I14 Profile "Elite" level ring still pink

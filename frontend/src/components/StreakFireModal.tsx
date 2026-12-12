@@ -13,7 +13,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 const { width: W } = Dimensions.get('window');
 
@@ -80,9 +80,9 @@ export default function StreakFireModal({ visible, streak, cloutBonus, onClaim, 
     ).start();
 
     // Haptics: success + echo
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptic.success();
     const echoTimer = setTimeout(() => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      haptic.success();
     }, 400);
 
     return () => {

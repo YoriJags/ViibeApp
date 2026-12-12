@@ -14,7 +14,7 @@ import {
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 interface PulseButtonProps {
   onPress: () => Promise<{ success: boolean; clout_earned?: number }>;
@@ -70,7 +70,7 @@ const PulseButton: React.FC<PulseButtonProps> = ({
 
   const handlePress = async () => {
     if (isDisabled) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    haptic.strong();
     triggerTapAnim();
     setLoading(true);
     const result = await onPress();

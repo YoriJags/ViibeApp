@@ -18,7 +18,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { Platform } from 'react-native';
 import { Accelerometer } from 'expo-sensors';
-import * as Haptics from 'expo-haptics';
+import haptic from '../utils/haptics';
 
 export type TapIntensity = 'chill' | 'lit' | 'peak';
 
@@ -115,14 +115,14 @@ export function useHapticVelocity({ enabled }: UseHapticVelocityOptions) {
       case 'peak':
         // Pro-level: layered haptic sequence tied to Reactor output.
         // Heavy impact → 60ms gap → notification success = "felt" peak lock.
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-        setTimeout(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success), 60);
+        haptic.strong();
+        setTimeout(() => haptic.success(), 60);
         break;
       case 'lit':
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        haptic.toggle();
         break;
       default:
-        Haptics.selectionAsync(); // tighter than Light — less battery
+        haptic.select(); // tighter than Light — less battery
         break;
     }
   }, []);
