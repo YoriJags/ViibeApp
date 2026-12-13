@@ -120,6 +120,100 @@
       <div class="note">It goes to review first, usually within a few hours. Once it is live, you get the organiser screen and, after the night, the report of how your room read.</div></div>
       <div class="dock"><div class="primary">Send for review</div></div>`;
 
+
+  // ===== Direction B: the night as time. Nothing here is a ticket-app pattern. =====
+  // Each room has a curve: pk = where tonight peaks (0..1 across 10 PM to 4 AM), s = its peak reading.
+  const NOW = 0.43; // about 12:35 AM
+  const B = [
+    { ...ROOMS[0], pk: .42, lane: 'peak', note: 'Peaked 12:40, holds till 2' },
+    { ...ROOMS[1], pk: .47, lane: 'peak', note: 'At its peak now' },
+    { ...ROOMS[2], pk: .62, lane: 'fill', note: 'Peaks near 1:45, go by 1' },
+    { ...ROOMS[4], pk: .58, lane: 'fill', note: 'Filling fast, peaks 1:30' },
+    { ...ROOMS[3], pk: .55, lane: 'easy', note: 'Warm, no queue' },
+    { ...ROOMS[6], pk: .5, lane: 'easy', note: 'Walk straight in' },
+    { ...ROOMS[5], pk: .35, lane: 'easy', note: 'Quiet, past its best' },
+  ];
+  const curvePts = (pk, amp, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const x = i / n; const y = amp * Math.exp(-((x - pk) ** 2) / 0.03) + 0.06; return [x, Math.min(y, 1)]; });
+  const spark = (r, w = 204, h = 40, now = NOW, opts = {}) => {
+    const pts = curvePts(r.pk, r.s / 100);
+    const P2 = (a) => a.map(([x, y]) => `${(x * w).toFixed(1)},${(h - 4 - y * (h - 8)).toFixed(1)}`).join(' ');
+    const past = pts.filter(([x]) => x <= now), fut = pts.filter(([x]) => x >= now - 0.001);
+    const c = `var(--${lv(r.s)[1]})`; const nx = now * w; const ny = h - 4 - (pts[Math.round(now * 40)][1]) * (h - 8);
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;overflow:visible">
+      <polyline points="${P2(past)}" fill="none" stroke="${c}" stroke-width="${opts.sw || 2.2}" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="${P2(fut)}" fill="none" stroke="${c}" stroke-opacity=".45" stroke-width="${opts.sw || 2.2}" stroke-dasharray="3 4" stroke-linecap="round"/>
+      ${opts.nodot ? '' : `<circle cx="${nx}" cy="${ny}" r="3.5" fill="#FFF5DE"/>`}</svg>`;
+  };
+  const badge = (r) => `<div class="badge" style="color:${col(r.s)}"><span class="dot" style="background:var(--${lv(r.s)[1]}-f)"></span>${r.s} ${lv(r.s)[2]}</div>`;
+  const laneCard = (r) => `<div class="lc"><div class="ph2"><img src="${U(r.img, 460)}">${badge(r)}</div><div class="bd">
+      <div class="t">${r.n}</div><div class="d">${r.a}, ${r.here} inside</div><div class="sp">${spark(r)}</div>
+      <div class="d" style="margin-top:6px;color:var(--ink2)">${r.note}</div></div></div>`;
+  const cityCurve = (now = NOW, early = false) => {
+    const w = 366, h = 110; const pts = curvePts(.5, early ? .9 : .86, 60);
+    const P2 = (a) => a.map(([x, y]) => `${(x * w).toFixed(1)},${(h - 22 - y * (h - 34)).toFixed(1)}`).join(' ');
+    const past = pts.filter(([x]) => x <= now), fut = pts.filter(([x]) => x >= now - .001);
+    const nx = now * w; const ny = h - 22 - pts[Math.round(now * 60)][1] * (h - 34);
+    const area = `0,${h - 22} ${P2(past)} ${nx},${h - 22}`;
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>
+      <linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#A98BE0"/><stop offset=".35" stop-color="#F05AA0"/><stop offset=".48" stop-color="#FF7A45"/><stop offset=".56" stop-color="#FFD27A"/><stop offset="1" stop-color="#F05AA0"/></linearGradient>
+      <linearGradient id="ca" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A45" stop-opacity=".28"/><stop offset="1" stop-color="#FF7A45" stop-opacity="0"/></linearGradient></defs>
+      <polygon points="${area}" fill="url(#ca)"/>
+      <polyline points="${P2(past)}" fill="none" stroke="url(#cg)" stroke-width="3" stroke-linecap="round"/>
+      <polyline points="${P2(fut)}" fill="none" stroke="url(#cg)" stroke-opacity=".5" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"/>
+      <line x1="${nx}" y1="4" x2="${nx}" y2="${h - 22}" stroke="#FFF5DE" stroke-opacity=".35"/><circle cx="${nx}" cy="${ny}" r="5" fill="#FFF5DE"/>
+      <text x="${nx + 8}" y="14" fill="#FFF5DE" font-family="Inter" font-size="11" font-weight="600">Now</text>
+      ${['10 PM', '11', '12 AM', '1', '2', '3', '4 AM'].map((t, i) => `<text x="${(i / 6) * (w - 30) + 2}" y="${h - 4}" fill="#8E869C" font-family="Inter" font-size="10.5">${t}</text>`).join('')}</svg>`;
+  };
+  const barTop = () => `<div class="bar"><div class="city">${ic.pin}<b>Victoria Island, Lagos</b>${ic.down}</div><div class="round">${ic.search}</div></div>`;
+  const heatThumb = () => `<div class="heatcard">${[[70, 40, 90, '#FFBE3B'], [150, 55, 70, '#FF5A1F'], [240, 30, 60, '#B3216B'], [300, 60, 50, '#5B2A9E']].map(([x, y, d, c]) => `<div class="glow" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;background:${c}"></div>`).join('')}
+      <div class="lbl">Where the heat is<span>7 rooms read in the last 20 minutes</span></div><div class="go">Open the heat map</div></div>`;
+
+  S.H1 = () => `<div class="scroll">${barTop()}
+      <div class="state">Lit, and rising.<br><em>Most rooms peak near 1:30.</em></div>
+      <div class="citycurve">${cityCurve()}</div>
+      <div class="dial"><span class="on">Now</span><span>1 AM</span><span>2 AM</span><span>3 AM</span></div>
+      <div class="lh"><h2>At their peak</h2><span class="why">Go now</span></div><div class="lane">${B.filter((r) => r.lane === 'peak').map(laneCard).join('')}</div>
+      <div class="lh"><h2>Filling up</h2><span class="why">Go within the hour</span></div><div class="lane">${B.filter((r) => r.lane === 'fill').map(laneCard).join('')}</div>
+      ${heatThumb()}</div>${tabs()}`;
+  S.H2 = () => `<div class="scroll">${barTop()}
+      <div class="lh" style="margin-top:16px"><h2>Every room tonight</h2><span class="why">7 open</span></div>
+      <div class="chips" style="padding:12px 20px 0;margin:0"><div class="chip on">Any time</div><div class="chip">Peaking now</div><div class="chip">Filling up</div><div class="chip">Walk in</div></div>
+      <div class="rows" style="margin-top:6px">${[...B].sort((a, b) => b.s - a.s).map((r) => `<div class="lrow"><div class="th"><img src="${U(r.img, 140)}"></div>
+        <div class="mid"><div class="t">${r.n}</div><div class="d">${r.note}</div></div>${spark(r, 84, 30, NOW, { sw: 2 })}
+        <div class="score" style="width:46px"><div class="v" style="font-size:22px;color:${col(r.s)}">${r.s}</div><div class="w" style="color:${col(r.s)}">${lv(r.s)[2]}</div></div></div>`).join('')}</div></div>${tabs()}`;
+  S.H3 = () => `<div class="map">${streets}
+      ${B.map((r) => { const d = 70 + r.here * .55; const f = `var(--${lv(r.s)[1]}-f)`; return `<div class="glow" style="left:${r.x}px;top:${r.y}px;width:${d}px;height:${d}px;background:${f}"></div><div class="mscore" style="left:${r.x}px;top:${r.y}px;color:${col(r.s)}">${r.s} ${r.n.replace(/ (Nightclub|Lounge|Lagos|Rave)$/,'')}</div>`; }).join('')}
+      <div class="area" style="left:40px;top:215px">IKEJA</div><div class="area" style="left:30px;top:430px">IKOYI</div><div class="area" style="left:210px;top:500px">VICTORIA ISLAND</div><div class="area" style="left:300px;top:400px">LEKKI</div>
+      <div class="maptop"><div class="bar" style="padding:0"><div class="round">${ic.back}</div><div class="chips" style="margin:0"><div class="chip on">Heat now</div><div class="chip">Where it moves next</div></div></div></div>
+      <div class="timebar"><div style="display:flex;align-items:center;gap:12px"><div class="play"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg></div>
+        <div style="flex:1"><div style="font:700 15px var(--display)">Replay tonight</div><div style="font:400 12px var(--text);color:var(--ink3)">Watch the heat move from 10 PM to now</div></div></div>
+        <div style="position:relative;height:6px;border-radius:3px;background:var(--s3);margin-top:12px"><div style="width:43%;height:100%;border-radius:3px;background:linear-gradient(90deg,#A98BE0,#F05AA0,#FF7A45,#FFD27A)"></div><div style="position:absolute;left:43%;top:50%;width:16px;height:16px;border-radius:50%;background:#FFF5DE;transform:translate(-50%,-50%)"></div></div>
+        <div class="tt"><span>10 PM</span><span>12:35 AM, now</span><span>4 AM</span></div></div></div>${tabs()}`;
+  S.H4 = () => `<div class="scroll">${barTop()}
+      <div class="state">Early.<br><em>Rooms usually fill from 11:30.</em></div>
+      <div class="citycurve">${cityCurve(.08, true)}</div>
+      <div class="dial"><span class="on">Now</span><span>11 PM</span><span>12 AM</span><span>1 AM</span></div>
+      <div class="lh"><h2>Usually first to fill</h2><span class="why">From past Fridays</span></div>
+      <div class="lane">${[B[0], B[3]].map((r) => `<div class="lc"><div class="ph2"><img src="${U(r.img, 460)}"><div class="badge" style="color:var(--ink2)">No reading yet</div></div><div class="bd">
+        <div class="t">${r.n}</div><div class="d">Usually ${lv(r.s)[2]} by 12:30</div><div class="sp">${spark(r, 204, 40, .08)}</div></div></div>`).join('')}</div>
+      <div class="lh"><h2>Be the first reading</h2></div><div class="sub" style="margin-top:6px">The first scout inside a room tonight gets "Called it" if it peaks.</div></div>${tabs()}`;
+  S.O1 = () => `<div class="scroll" style="padding-top:0;bottom:0">${otop(false)}
+      <div class="bigin">Afro Nation Lagos: Friday<span class="cur"></span></div>
+      <div class="field"><label>Kind of night</label><div class="chips" style="margin:0;flex-wrap:wrap"><div class="chip on">Club night</div><div class="chip">Rave</div><div class="chip">Concert</div><div class="chip">Festival</div><div class="chip">Lounge</div><div class="chip">Block party</div></div></div>
+      <div class="field"><div class="two"><div><label>Where</label><div class="input">${ic.pin}Escape, VI</div></div><div><label>Doors</label><div class="input">${ic.cal}Fri 19, 10 PM</div></div></div></div>
+      <div class="forecast"><div class="k">How it is likely to read</div><div class="h">Club nights at Escape on a Friday peak near 1:30 AM, at about 90.</div>
+        <div style="margin-top:10px">${spark({ pk: .58, s: 90 }, 318, 56, .0, { nodot: true })}</div>
+        <div style="display:flex;justify-content:space-between;font:500 11px var(--text);color:var(--ink3);margin-top:4px"><span>Doors 10 PM</span><span>Peak 1:30</span><span>4 AM</span></div>
+        <div style="font:400 13px/1.45 var(--text);color:var(--ink2);margin-top:10px">Doors at 10 gives the room three hours to fill. Most nights here run thin until 11:30.</div></div></div>
+      <div class="dock"><div class="primary">Continue</div></div>`;
+  S.O2 = () => `<div class="scroll" style="padding-top:0;bottom:0">${otop(true)}
+      <div class="step">Last step, check it</div><div class="steps"><i class="on"></i><i class="on"></i></div>
+      <div class="review"><div class="rph"><img src="${U(P.club, 700)}"></div><div class="b">
+        <div style="font:600 12px var(--text);color:var(--s-club)">Club night</div><div style="font:700 22px var(--display);margin:4px 0 10px">Afro Nation Lagos: Friday</div>
+        <div class="kv"><span>Where</span><b>Escape Nightclub, VI</b></div><div class="kv"><span>Doors</span><b>Fri 19 Dec, 10 PM</b></div><div class="kv"><span>Likely peak</span><b style="color:var(--peak)">1:30 AM, about 90</b></div></div></div>
+      <div class="note">After the night you get your room's report: its real curve against the forecast, the peak, and how many came back.</div></div>
+      <div class="dock"><div class="primary">Send for review</div></div>`;
+
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-screen]').forEach((el) => { el.innerHTML = S[el.dataset.screen](); });
   });

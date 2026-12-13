@@ -45,3 +45,16 @@ Cova, House 70, Night Shift Rave).
 - Toggle: one floating pill component, `ViewTogglePill`, shared by Home and Trending.
 - Organiser: `app/submit/event.tsx` step 1 becomes picture tiles; a "+" tab shows only for
   people who have submitted before (organisers), everyone else keeps five tabs.
+
+## Direction B (13 Dec, current)
+
+Founder: "be careful so it is not obvious we look like Jetron; be creative, make it a standard, beat the app."
+Direction A copied the reference's skeleton (greeting and search, category tiles, map pill, picture tiles).
+B is built on what a ticket app cannot show: **time**.
+
+- Home opens on the city's state in words and the city's curve, solid to now, dashed forecast after.
+- A time dial (Now, 1 AM, 2 AM, 3 AM) re-sorts the city for that hour.
+- Rooms sit in lanes by decision: at their peak (go now), filling up (go within the hour), walk in.
+- Every room carries its own curve, not just a score.
+- The map is heat, glow sized by how many inside, with "Replay tonight" and "Where it moves next".
+- Organisers name the night first, then see how it is likely to read before they publish; the report follows the night.

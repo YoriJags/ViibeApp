@@ -131,3 +131,47 @@ body { margin: 0; background: #000; }
 .note { margin: 14px 20px 0; font: 400 13px/1.45 var(--text); color: var(--ink3); }
 
 .area { position: absolute; z-index: 2; font: 600 11px var(--text); letter-spacing: .4px; color: #5E5670; }
+
+/* ===== Direction B: the night as time (13 Dec, after "don't look like Jetron") ===== */
+.bar { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+.bar .city { font-size: 13px; }
+.round { width: 40px; height: 40px; border-radius: 50%; background: var(--s1); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--ink); }
+.state { padding: 0 20px; margin-top: 14px; font: 700 34px/1.05 var(--display); letter-spacing: -1.2px; }
+.state em { font-style: normal; color: var(--ink2); }
+.citycurve { position: relative; margin: 14px 12px 0; height: 118px; }
+.dial { display: flex; gap: 0; margin: 4px 20px 0; height: 40px; border-radius: 999px; background: var(--s1); border: 1px solid var(--line); padding: 4px; }
+.dial span { flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 999px; font: 600 13px var(--text); color: var(--ink3); }
+.dial span.on { background: var(--ink); color: #0A090D; }
+.lane { display: flex; gap: 12px; padding: 12px 20px 0; overflow: hidden; }
+.lc { flex: 0 0 228px; border-radius: 18px; background: var(--s1); border: 1px solid var(--line); overflow: hidden; }
+.lc .ph2 { position: relative; height: 104px; }
+.lc .ph2 img { width: 100%; height: 100%; object-fit: cover; }
+.lc .ph2 .badge { position: absolute; left: 10px; top: 10px; height: 28px; padding: 0 10px; border-radius: 999px; background: rgba(10,9,13,.78);
+  display: flex; align-items: center; gap: 6px; font: 700 14px var(--display); }
+.lc .bd { padding: 10px 12px 12px; }
+.lc .t { font: 700 16px var(--display); }
+.lc .d { font: 400 12px var(--text); color: var(--ink3); margin-top: 2px; }
+.lc .sp { margin-top: 8px; }
+.lh { display: flex; align-items: baseline; gap: 8px; padding: 0 20px; margin-top: 24px; }
+.lh h2 { margin: 0; font: 700 19px var(--display); letter-spacing: -.3px; }
+.lh .why { font: 400 13px var(--text); color: var(--ink3); }
+.heatcard { position: relative; margin: 22px 20px 0; height: 96px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #100E14; }
+.heatcard .lbl { position: absolute; left: 14px; bottom: 12px; font: 700 16px var(--display); }
+.heatcard .lbl span { display: block; font: 400 12px var(--text); color: var(--ink3); margin-top: 2px; }
+.heatcard .go { position: absolute; right: 12px; bottom: 12px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: #0A090D; font: 700 13px/34px var(--text); }
+.lrow { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.lrow .th { width: 48px; height: 48px; flex-basis: 48px; }
+.lrow .mid { flex: 1; min-width: 0; }
+.lrow .t { font: 600 15px var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lrow .d { font: 400 12px var(--text); color: var(--ink3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.glow { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); filter: blur(18px); opacity: .75; }
+.mscore { position: absolute; transform: translate(-50%, -50%); z-index: 2; height: 24px; padding: 0 8px; border-radius: 999px; background: rgba(10,9,13,.85);
+  font: 700 12px/24px var(--display); white-space: nowrap; }
+.timebar { position: absolute; left: 12px; right: 12px; bottom: 96px; z-index: 4; padding: 12px 14px; border-radius: 18px; background: rgba(20,18,24,.96); border: 1px solid var(--line); }
+.timebar .tt { display: flex; justify-content: space-between; font: 500 11px var(--text); color: var(--ink3); margin-top: 8px; }
+.play { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #0A090D; display: flex; align-items: center; justify-content: center; flex: 0 0 36px; }
+.forecast { margin: 16px 20px 0; padding: 16px; border-radius: 18px; background: var(--s1); border: 1px solid var(--line); }
+.forecast .k { font: 600 12px var(--text); color: var(--ink3); }
+.forecast .h { font: 700 18px/1.3 var(--display); margin-top: 6px; }
+.bigin { padding: 0 20px; margin-top: 18px; font: 700 26px/1.15 var(--display); letter-spacing: -.6px; }
+.bigin .cur { display: inline-block; width: 2px; height: 26px; background: var(--ink); vertical-align: -4px; margin-left: 2px; }
