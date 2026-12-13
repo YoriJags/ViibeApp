@@ -64,13 +64,50 @@ def _late_minutes(ts: datetime) -> int:
 
 # ── Attendee ────────────────────────────────────────────────────────────────
 
-async def attendee_wrapped(db, user_id: str, start: datetime, end: datetime) -> dict:
-    if not user_id or str(user_id).startswith(DEMO_PREFIX):
-        return {"empty": True}
+async def _visits(db, user_id: str, start: datetime, end: datetime) -> list[dict]:
+    """
+    Every place this person was inside, one per place per night.
+
+    Check-ins are deleted four hours after they are made (TTL on expires_at),
+    so on their own they can only ever describe tonight. A reading is kept, and
+    a reading is only accepted from inside the venue, so it is proof of a visit
+    too. Both are merged: first seen is the arrival, last seen the departure.
+    """
     rows = await db.checkins.find(
         {"user_id": user_id, "created_at": {"$gte": start, "$lt": end}}, {"_id": 0},
     ).to_list(5000)
-    visits = [c for c in rows if real_visit(c)]
+    seen: dict[tuple[str, str], dict] = {}
+
+    def add(venue_id, came, left):
+        came = _aware(came)
+        key = (night_of(came), venue_id)
+        v = seen.get(key)
+        if v is None:
+            seen[key] = {"venue_id": venue_id, "created_at": came, "left_at": _aware(left) if left else None}
+            return
+        v["created_at"] = min(v["created_at"], came)
+        if left:
+            left = _aware(left)
+            v["left_at"] = left if v["left_at"] is None else max(v["left_at"], left)
+
+    for c in rows:
+        if real_visit(c):
+            add(c["venue_id"], c["created_at"], c.get("left_at"))
+    readings = await db.ratings.find(
+        _real_ratings(user_id=user_id, timestamp={"$gte": start, "$lt": end}),
+        {"_id": 0, "venue_id": 1, "timestamp": 1},
+    ).to_list(20000)
+    for r in readings:
+        if r.get("venue_id") and r.get("timestamp"):
+            add(r["venue_id"], r["timestamp"], None)  # open: the 4-hour visit window applies
+    return list(seen.values())
+
+
+
+async def attendee_wrapped(db, user_id: str, start: datetime, end: datetime) -> dict:
+    if not user_id or str(user_id).startswith(DEMO_PREFIX):
+        return {"empty": True}
+    visits = await _visits(db, user_id, start, end)
     if not visits:
         return {"empty": True, "from": start.isoformat(), "to": end.isoformat()}
 

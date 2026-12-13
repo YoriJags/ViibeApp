@@ -60,6 +60,24 @@ def test_attendee_year_counts_real_visits_once_per_place_per_night():
     assert w["scouting"] == {"readings": 1, "places": 1}
 
 
+def test_attendee_year_survives_expired_checkins_through_readings():
+    # Check-ins are deleted after four hours. A year with none left must still
+    # count the nights this person rated from inside, once per place per night.
+    db = fresh_db()
+    seed_venues(db)
+    run(db.ratings.insert_many([
+        {"venue_id": "club", "user_id": "ada", "vibe_score": 70, "timestamp": FRI},
+        {"venue_id": "club", "user_id": "ada", "vibe_score": 80, "timestamp": FRI + timedelta(hours=2)},  # same night
+        {"venue_id": "rave", "user_id": "ada", "vibe_score": 88, "timestamp": SAT + timedelta(hours=3)},
+        {"venue_id": "rave", "user_id": "tunde", "vibe_score": 93, "timestamp": SAT + timedelta(hours=4)},
+    ]))
+    w = run(wr.attendee_wrapped(db, "ada", *wr.year_bounds(2026)))
+    assert w["empty"] is False
+    assert w["nights_out"] == 2 and w["places"] == 2
+    assert w["biggest_night"]["name"] == "Night Shift" and w["biggest_night"]["peak"] == 93
+    assert w["latest_arrival"]["at"] == "2:00 AM"
+
+
 def test_a_night_with_nothing_real_says_empty():
     db = fresh_db()
     seed_venues(db)
