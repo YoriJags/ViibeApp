@@ -54,6 +54,7 @@ from app.routes.city_energy import router as city_energy_router
 from app.routes.presence import router as presence_router
 from app.routes.events import router as events_router
 from app.routes.afterglow import router as afterglow_router
+from app.routes.rhythm import router as rhythm_router
 from app.routes.places import router as places_router
 from app.routes.certification import router as business_certification_router
 from app.routes.partners import router as partners_router
@@ -185,6 +186,7 @@ api_router.include_router(venue_seeder_router)
 # ── NDPR compliance (consent, data export, right to erasure) ─────────────────
 api_router.include_router(privacy_router)
 api_router.include_router(afterglow_router)
+api_router.include_router(rhythm_router)
 
 # Include the API router in the main app
 app.include_router(api_router)

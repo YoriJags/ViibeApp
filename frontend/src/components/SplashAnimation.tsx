@@ -333,6 +333,9 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#B0B0B0',
     letterSpacing: 2,
+    // Android sizes text without its letter spacing and clips the last word.
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
   dotsContainer: {
     position: 'absolute',

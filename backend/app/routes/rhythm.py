@@ -1,0 +1,145 @@
+"""
+Your rhythm (R1) and the morning after (R3).
+
+Built only from the person's own readings (db.ratings, which are kept; check-ins
+expire). Times are Lagos time, and a "night" runs 6 AM to 6 AM, so 1 AM on
+Saturday belongs to Friday night.
+
+R1  GET /me/rhythm           when you usually go out, how long, which nights
+R3  GET /me/night-tomorrow   last night's rooms: your reading against how the
+                             room actually peaked (from vibe_snapshots)
+
+Nothing is estimated here. If there are too few nights, the endpoint says so
+and the app shows an invitation instead of a guess.
+"""
+from datetime import datetime, timedelta, timezone
+from statistics import median
+
+from fastapi import APIRouter, Depends
+
+from app.config import db
+from app.services.auth import require_auth
+
+router = APIRouter(tags=["rhythm"])
+
+LAGOS = timedelta(hours=1)          # WAT, no daylight saving
+MIN_NIGHTS = 3                       # below this, no pattern is claimed
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+def _lagos(ts: datetime) -> datetime:
+    if ts.tzinfo is None:
+        ts = ts.replace(tzinfo=timezone.utc)
+    return ts.astimezone(timezone.utc) + LAGOS
+
+
+def _night_key(ts: datetime) -> str:
+    return (_lagos(ts) - timedelta(hours=6)).date().isoformat()
+
+
+def _night_hour(ts: datetime) -> float:
+    """Hours after 6 PM Lagos, so 1:30 AM is 7.5."""
+    t = _lagos(ts)
+    return ((t.hour + t.minute / 60 - 18) % 24)
+
+
+@router.get("/me/rhythm")
+async def get_my_rhythm(user: dict = Depends(require_auth)):
+    since = datetime.now(timezone.utc) - timedelta(days=120)
+    rows = await db.ratings.find(
+        {"user_id": user["id"], "timestamp": {"$gte": since}},
+        {"_id": 0, "venue_id": 1, "timestamp": 1, "vibe_score": 1},
+    ).to_list(5000)
+
+    nights: dict[str, dict] = {}
+    for r in rows:
+        ts = r.get("timestamp")
+        if not isinstance(ts, datetime):
+            continue
+        h = _night_hour(ts)
+        if h > 12:          # daytime readings are not part of a night out
+            continue
+        k = _night_key(ts)
+        n = nights.setdefault(k, {"night": k, "first": h, "last": h, "venues": set(), "readings": 0})
+        n["first"] = min(n["first"], h)
+        n["last"] = max(n["last"], h)
+        n["venues"].add(r.get("venue_id"))
+        n["readings"] += 1
+
+    count = len(nights)
+    venue_ids = {v for n in nights.values() for v in n["venues"] if v}
+    types: dict[str, int] = {}
+    if venue_ids:
+        async for v in db.venues.find({"id": {"$in": list(venue_ids)}}, {"_id": 0, "venue_type": 1}):
+            t = v.get("venue_type")
+            if t:
+                types[t] = types.get(t, 0) + 1
+
+    weekdays: dict[str, int] = {}
+    for k in nights:
+        d = DAYS[datetime.fromisoformat(k).weekday()]
+        weekdays[d] = weekdays.get(d, 0) + 1
+
+    recent = sorted(nights.values(), key=lambda n: n["night"], reverse=True)[:8]
+    out = {
+        "ready": count >= MIN_NIGHTS,
+        "nights": count,
+        "nights_needed": max(0, MIN_NIGHTS - count),
+        "recent": [
+            {"night": n["night"], "first_hour": round(n["first"], 2), "last_hour": round(n["last"], 2),
+             "rooms": len(n["venues"]), "readings": n["readings"]}
+            for n in recent
+        ],
+        "usual_out_hour": None, "usual_home_hour": None, "top_night": None, "top_types": [],
+    }
+    if count >= MIN_NIGHTS:
+        out["usual_out_hour"] = round(median(n["first"] for n in nights.values()), 2)
+        out["usual_home_hour"] = round(median(n["last"] for n in nights.values()), 2)
+        out["top_night"] = max(weekdays, key=weekdays.get)
+        out["top_types"] = [t for t, _ in sorted(types.items(), key=lambda x: -x[1])[:3]]
+    return out
+
+
+@router.get("/me/night-tomorrow")
+async def get_night_tomorrow(user: dict = Depends(require_auth)):
+    """Last night's rooms, your reading next to how each room really peaked."""
+    now = datetime.now(timezone.utc)
+    rows = await db.ratings.find(
+        {"user_id": user["id"], "timestamp": {"$gte": now - timedelta(hours=36)}},
+        {"_id": 0, "venue_id": 1, "timestamp": 1, "vibe_score": 1},
+    ).sort("timestamp", 1).to_list(500)
+    rows = [r for r in rows if isinstance(r.get("timestamp"), datetime) and _night_hour(r["timestamp"]) <= 12]
+    if not rows:
+        return {"night": None, "rooms": []}
+
+    last_night = _night_key(rows[-1]["timestamp"])
+    rows = [r for r in rows if _night_key(r["timestamp"]) == last_night]
+
+    start_local = datetime.fromisoformat(last_night).replace(hour=18, tzinfo=timezone.utc)
+    win_start = start_local - LAGOS
+    win_end = win_start + timedelta(hours=12)
+
+    mine: dict[str, dict] = {}
+    for r in rows:
+        m = mine.setdefault(r["venue_id"], {"venue_id": r["venue_id"], "your_first_hour": _night_hour(r["timestamp"]),
+                                            "your_score": r.get("vibe_score")})
+        m["your_last_score"] = r.get("vibe_score")
+
+    rooms = []
+    for vid, m in mine.items():
+        v = await db.venues.find_one({"id": vid}, {"_id": 0, "name": 1, "venue_type": 1, "area": 1})
+        snaps = await db.vibe_snapshots.find(
+            {"venue_id": vid, "timestamp": {"$gte": win_start, "$lt": win_end}},
+            {"_id": 0, "vibe_score": 1, "timestamp": 1},
+        ).sort("vibe_score", -1).to_list(1)
+        peak = snaps[0] if snaps else None
+        rooms.append({
+            **m,
+            "your_first_hour": round(m["your_first_hour"], 2),
+            "name": (v or {}).get("name", ""),
+            "venue_type": (v or {}).get("venue_type"),
+            "area": (v or {}).get("area"),
+            "peak_score": peak.get("vibe_score") if peak else None,
+            "peak_hour": round(_night_hour(peak["timestamp"]), 2) if peak else None,
+        })
+    return {"night": last_night, "rooms": rooms}

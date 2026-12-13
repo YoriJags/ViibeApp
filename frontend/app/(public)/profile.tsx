@@ -26,6 +26,7 @@ import AutoPresenceToggle from '../../src/components/AutoPresenceToggle';
 import VibeTapCard from '../../src/components/VibeTapCard';
 import VibePassport from '../../src/components/VibePassport';
 import AfterHours from '../../src/components/AfterHours';
+import { YourRhythm } from '../../src/components/rhythm/Rhythm';
 import AvatarBuilder from '../../src/components/AvatarBuilder';
 import AvatarDisplay from '../../src/components/AvatarDisplay';
 import AchievementBadge, { Badge } from '../../src/components/AchievementBadge';
@@ -470,6 +471,9 @@ export default function ProfileScreen() {
           status={status}
           streak={isDemoMode ? DEMO_STREAK.current_streak : ((user as any)?.current_streak ?? (user as any)?.streak_days ?? 0)}
         />
+
+        {/* R1: when this person goes out, from their own readings */}
+        <YourRhythm />
 
         {/* Tonight's heat */}
         <ScoutHeatCard isDemoMode={isDemoMode} />

@@ -65,6 +65,7 @@ import {
   SCENES, CityReading,
 } from '../../src/components/home/HomeSections';
 import { TonightCurve, RoomLanes, DialStep } from '../../src/components/home/TonightCurve';
+import { RhythmNudge, MorningAfter } from '../../src/components/rhythm/Rhythm';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // [CityWelcomeCard, WeekendCard, InsiderFeed extracted to src/components/]
@@ -786,6 +787,11 @@ export default function MapScreen() {
                 else if (step === 'crew') router.push('/(public)/crew');
               }}
             />
+          </ErrorBoundary>
+
+          <ErrorBoundary label="Rhythm">
+            <MorningAfter rooms={venues} onPress={(v) => setSpotlightVenue(v)} />
+            <RhythmNudge rooms={filteredVenues} onPress={(v) => setSpotlightVenue(v)} />
           </ErrorBoundary>
 
           <ErrorBoundary label="Tonight curve">

@@ -33,14 +33,14 @@ const levelOf = (n: number): EnergyState =>
   n >= 85 ? 'peak' : n >= 65 ? 'lit' : n >= 50 ? 'charged' : n >= 35 ? 'warming' : n >= 20 ? 'chill' : 'quiet';
 
 /** Hours since 6 PM Lagos time, wrapping after midnight. */
-function nightHour(d = new Date()): number {
+export function nightHour(d = new Date()): number {
   const lagos = new Date(d.toLocaleString('en-US', { timeZone: 'Africa/Lagos' }));
   let h = lagos.getHours() + lagos.getMinutes() / 60 - 18;
   if (h < -6) h += 24;
   return Math.max(0, Math.min(12, h));
 }
 
-function peakFor(v: any): number {
+export function peakFor(v: any): number {
   const base = PEAK_AT[String(v?.venue_type || '').toLowerCase()] ?? 6;
   const vel = v?.vibe_velocity;
   return base + (vel === 'heating_up' ? 0.5 : vel === 'cooling_down' ? -0.5 : 0);
@@ -65,7 +65,7 @@ function laneOf(v: any, now: number, at: number): Lane {
   return 'walk';
 }
 
-const fmtHour = (h: number) => {
+export const fmtHour = (h: number) => {
   const t = (18 + h) % 24;
   const hr = Math.floor(t), min = Math.round((t - hr) * 60);
   const h12 = hr % 12 === 0 ? 12 : hr % 12;

@@ -539,6 +539,15 @@ VIIBE today = scene-discovery app with AI features. **VIIBE as agent product** =
 - Parallelizable with P8 (retention). 9.2 *helps* retention — pre-emptive nudges = higher session frequency
 - 9.4 directly feeds Series A revenue narrative ("merchants pay for the agent that grows their venue")
 
+## R. Retention from their own inputs (founder go, 13 Dec 2026: build all six)
+
+- [ ] R1 Your night curve: personal record from readings and check-ins; learns usual go-out hour; nudge on rooms rising then
+- [ ] R2 Called it: credit when an early reading precedes the room's peak; shown on profile
+- [ ] R3 Night tomorrow: morning-after card, forecast vs actual for your rooms, then next best match
+- [ ] R4 Crew memory: private shared recap built from the crew's readings after a night together
+- [ ] R5 Your city's rhythm: monthly personal insights from own data only
+- [ ] R6 Asks that pay back: after a reading, show what it changed for others
+
 ## Phase 10 — Creator Layer (the H3 Bloomberg play) — **FROZEN until 10/10 milestone**
 
 > **Hard gate:** Do NOT build P10.1+ features until both (a) the 10/10 milestone is hit AND (b) P5 has ≥3 months of real Lagos pulse data. Building creator analytics on lying energy data poisons the most valuable user segment forever. **Only P10.0 (schema readiness, ~30min during P2) ships pre-10/10.**
