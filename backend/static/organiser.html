@@ -96,6 +96,7 @@
     <h1 id="name">Loading your event</h1>
     <p class="when" id="when"></p>
     <span class="phase" id="phase"></span>
+    <p class="when" id="ended-note" hidden>Arrival counts are kept for 4 hours after each check-in, so this page shows the most during the night. Open it while your event is on for the full picture.</p>
   </div>
 
   <p class="notice" id="notice" role="alert" hidden></p>
@@ -219,6 +220,9 @@
     }
     $('phase').textContent = PHASE[ev.phase] || '';
     $('phase').dataset.phase = ev.phase || '';
+    // Check-ins expire after 4 hours (TTL); until visits are stored for good
+    // (PLAN.md section V), say so instead of showing an empty room unexplained.
+    $('ended-note').hidden = ev.phase !== 'ended';
 
     $('present').textContent = d.present_now ?? 0;
     $('arrivals').textContent = d.flow?.arrivals ?? 0;
