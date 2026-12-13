@@ -143,3 +143,65 @@ async def get_night_tomorrow(user: dict = Depends(require_auth)):
             "peak_hour": round(_night_hour(peak["timestamp"]), 2) if peak else None,
         })
     return {"night": last_night, "rooms": rooms}
+
+
+# ── R2 Called it ─────────────────────────────────────────────────────────────
+# A reading "called it" when the scout saw the room before the crowd did:
+#   * the room read CALL_GAP or more below them at that moment (latest snapshot
+#     in the 30 minutes before), and
+#   * within CALL_HORIZON the room rose to within CALL_MATCH of their reading
+#     (or past it), and that rise reached at least Lit.
+# Graded from recorded snapshots only. A reading with no snapshot before or
+# after is not graded, never counted as a hit.
+CALL_GAP = 15
+CALL_MATCH = 8
+CALL_MIN_PEAK = 65
+CALL_HORIZON = timedelta(hours=3)
+
+
+@router.get("/me/called-it")
+async def get_called_it(user: dict = Depends(require_auth)):
+    now = datetime.now(timezone.utc)
+    rows = await db.ratings.find(
+        {"user_id": user["id"], "timestamp": {"$gte": now - timedelta(days=60)},
+         "vibe_score": {"$gte": CALL_MIN_PEAK - CALL_MATCH}},
+        {"_id": 0, "venue_id": 1, "timestamp": 1, "vibe_score": 1},
+    ).sort("timestamp", -1).to_list(300)
+
+    hits, graded = [], 0
+    for r in rows:
+        ts, mine = r.get("timestamp"), r.get("vibe_score")
+        if not isinstance(ts, datetime) or mine is None:
+            continue
+        if ts.tzinfo is None:
+            ts = ts.replace(tzinfo=timezone.utc)
+        if now - ts < CALL_HORIZON:
+            continue  # too soon to judge
+        before = await db.vibe_snapshots.find_one(
+            {"venue_id": r["venue_id"], "timestamp": {"$gte": ts - timedelta(minutes=30), "$lte": ts}},
+            {"_id": 0, "vibe_score": 1}, sort=[("timestamp", -1)])
+        after = await db.vibe_snapshots.find_one(
+            {"venue_id": r["venue_id"], "timestamp": {"$gt": ts, "$lte": ts + CALL_HORIZON}},
+            {"_id": 0, "vibe_score": 1, "timestamp": 1}, sort=[("vibe_score", -1)])
+        if not before or not after:
+            continue
+        graded += 1
+        room_then, room_peak = before["vibe_score"], after["vibe_score"]
+        if (mine - room_then >= CALL_GAP and room_peak >= CALL_MIN_PEAK
+                and room_peak >= mine - CALL_MATCH):
+            lead = after["timestamp"]
+            if lead.tzinfo is None:
+                lead = lead.replace(tzinfo=timezone.utc)
+            hits.append({"venue_id": r["venue_id"], "night": _night_key(ts),
+                         "your_score": round(mine), "room_then": round(room_then),
+                         "room_peak": round(room_peak),
+                         "minutes_ahead": int((lead - ts).total_seconds() // 60)})
+
+    names = {}
+    ids = list({h["venue_id"] for h in hits})
+    if ids:
+        async for v in db.venues.find({"id": {"$in": ids}}, {"_id": 0, "id": 1, "name": 1}):
+            names[v["id"]] = v.get("name", "")
+    for h in hits:
+        h["name"] = names.get(h["venue_id"], "")
+    return {"count": len(hits), "graded": graded, "recent": hits[:5]}

@@ -542,7 +542,7 @@ VIIBE today = scene-discovery app with AI features. **VIIBE as agent product** =
 ## R. Retention from their own inputs (founder go, 13 Dec 2026: build all six)
 
 - [x] R1 Your night curve: personal record from readings and check-ins; learns usual go-out hour; nudge on rooms rising then
-- [ ] R2 Called it: credit when an early reading precedes the room's peak; shown on profile
+- [x] R2 Called it: credit when an early reading precedes the room's peak; shown on profile
 - [x] R3 Night tomorrow: morning-after card, forecast vs actual for your rooms, then next best match
 - [ ] R4 Crew memory: private shared recap built from the crew's readings after a night together
 - [ ] R5 Your city's rhythm: monthly personal insights from own data only

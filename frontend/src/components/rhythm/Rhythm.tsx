@@ -194,7 +194,51 @@ export function MorningAfter({ rooms, onPress }: { rooms: any[]; onPress: (v: an
   );
 }
 
+// ── R2 Called it ───────────────────────────────────────────────────────────
+
+interface CalledIt {
+  count: number; graded: number;
+  recent: { venue_id: string; name: string; your_score: number; room_then: number; room_peak: number; minutes_ahead: number }[];
+}
+const DEMO_CALLED: CalledIt = {
+  count: 4, graded: 11,
+  recent: [
+    { venue_id: 'demo_venue_escape', name: 'Escape Nightclub', your_score: 86, room_then: 61, room_peak: 92, minutes_ahead: 70 },
+    { venue_id: 'demo_venue_quilox', name: 'Quilox Nightclub', your_score: 80, room_then: 58, room_peak: 84, minutes_ahead: 45 },
+  ],
+};
+
+const ahead = (m: number) => (m >= 90 ? `${Math.round(m / 60 * 2) / 2} hours` : `${m} minutes`);
+
+/** Profile: rooms this person read high before the crowd caught up. */
+export function CalledItCard() {
+  const d = useMe<CalledIt>('/me/called-it', DEMO_CALLED);
+  if (!d) return null;
+  return (
+    <View style={s.card} accessibilityLabel={`Called it ${d.count} times`}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
+        <Text style={s.big}>{d.count}</Text>
+        <Text style={s.kicker}>Called it</Text>
+      </View>
+      {d.count ? (
+        <>
+          <Text style={s.sub}>Rooms you read high before the crowd caught up.</Text>
+          {d.recent.slice(0, 3).map((h, i) => (
+            <View key={h.venue_id + i} style={s.night}>
+              <Text style={s.rowName}>{h.name}</Text>
+              <Text style={s.sub}>You said {h.your_score} when it read {h.room_then}. It hit {h.room_peak}, {ahead(h.minutes_ahead)} later.</Text>
+            </View>
+          ))}
+        </>
+      ) : (
+        <Text style={s.sub}>Rate a room high before it fills. When the crowd gets there, VIIBE credits you.</Text>
+      )}
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  big: { fontSize: 36, fontWeight: '800', color: energy.peak.fill },
   card: { marginHorizontal: 20, marginTop: 20, padding: 16, borderRadius: edRadius.md, backgroundColor: ed.raised },
   kicker: { ...edType.caption, color: ed.inkSoft },
   title: { ...edType.title, color: ed.ink, fontSize: 18, lineHeight: 24, marginTop: 4 },
