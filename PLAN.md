@@ -548,6 +548,39 @@ VIIBE today = scene-discovery app with AI features. **VIIBE as agent product** =
 - [x] R5 Your city's rhythm: monthly personal insights from own data only
 - [x] R6 Asks that pay back: after a reading, show what it changed for others
 
+## V. Durable visits (13 Dec 2026)
+
+Problem: check-ins are deleted 4 hours after they are made (TTL on expires_at), but
+afterglow, the organiser's event report, city Wrapped and insider read them as history.
+After 4 hours those surfaces see an empty room. Attendee Wrapped was patched to also
+count readings (1e550a0); this fixes the cause for everything else.
+
+Design: a second, permanent record of each visit, written next to the check-in. The
+check-in keeps its job (who is here right now, and it still expires); the visit keeps
+the history. Nothing that reads "right now" changes.
+
+- [ ] V1 `services/visits.py`: `record_visit(checkin)` and `close_visit(...)`. One doc per
+      check-in in `db.visits`: user_id, venue_id, source, verified, pass_through,
+      created_at, left_at, checkin_id. Indexes (user_id, created_at), (venue_id, created_at)
+- [ ] V2 Call it at all 7 write sites: routes/checkins.py (insert, upgrade, checkout x2)
+      and routes/presence.py (auto insert, verify, leave)
+- [ ] V3 Move history readers to db.visits: afterglow (3 reads), wrapped event + city
+      (+ attendee merge), insider count, intelligence arrivals before/after
+- [ ] V4 Live readers stay on db.checkins: present_now, crew radar, surge, tap gate,
+      prompt cadence, momentum, venue_live, crew battles
+- [ ] V5 Privacy: data export includes visits; account deletion deletes them
+- [ ] V6 Retention: TTL on visits.created_at (decision D-V1 below)
+- [ ] V7 Tests: a visit outlives its check-in; organiser report 6 hours after doors is
+      not empty; deletion removes visits; disproving test fails on the old code
+
+Decision needed:
+- D-V1 How long to keep visits. Recommend 13 months: covers a full year's Wrapped
+  plus a month, then they go. Forever is simpler but is location history kept
+  indefinitely, which the privacy page would then have to say.
+
+Not recoverable: visits before this ships are already gone. Readings still cover
+attendee Wrapped for that period.
+
 ## Phase 10 — Creator Layer (the H3 Bloomberg play) — **FROZEN until 10/10 milestone**
 
 > **Hard gate:** Do NOT build P10.1+ features until both (a) the 10/10 milestone is hit AND (b) P5 has ≥3 months of real Lagos pulse data. Building creator analytics on lying energy data poisons the most valuable user segment forever. **Only P10.0 (schema readiness, ~30min during P2) ships pre-10/10.**
