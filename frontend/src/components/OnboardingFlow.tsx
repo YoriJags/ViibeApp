@@ -48,7 +48,7 @@ const pages: OnboardingPage[] = [
   {
     id: '1',
     icon: 'map-outline',
-    headline: 'Every night has a rhythm. Catch it.',
+    headline: 'Every room has a viibe. Find yours.',
     glow: true,
     body: "Every room rises, peaks and fades. VIIBE reads it live, so you know when it's on, not just where.\n\nClubs, lounges, concerts, restaurants: anywhere people gather.",
   },
