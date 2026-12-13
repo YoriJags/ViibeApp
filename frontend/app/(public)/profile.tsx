@@ -26,7 +26,7 @@ import AutoPresenceToggle from '../../src/components/AutoPresenceToggle';
 import VibeTapCard from '../../src/components/VibeTapCard';
 import VibePassport from '../../src/components/VibePassport';
 import AfterHours from '../../src/components/AfterHours';
-import { YourRhythm, CalledItCard } from '../../src/components/rhythm/Rhythm';
+import { YourRhythm, CalledItCard, MonthCard } from '../../src/components/rhythm/Rhythm';
 import AvatarBuilder from '../../src/components/AvatarBuilder';
 import AvatarDisplay from '../../src/components/AvatarDisplay';
 import AchievementBadge, { Badge } from '../../src/components/AchievementBadge';
@@ -476,6 +476,8 @@ export default function ProfileScreen() {
         <YourRhythm />
         {/* R2: credit for reading a room before the crowd */}
         <CalledItCard />
+        {/* R5: this month, from your own readings */}
+        <MonthCard />
 
         {/* Tonight's heat */}
         <ScoutHeatCard isDemoMode={isDemoMode} />

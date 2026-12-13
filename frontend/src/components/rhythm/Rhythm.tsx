@@ -286,6 +286,55 @@ export function CrewNightCard({ onVenue }: { onVenue: (id: string) => void }) {
   );
 }
 
+// ── R5 Your month ──────────────────────────────────────────────────────────
+
+interface Month {
+  month: string; ready: boolean; nights: number; rooms?: number; readings?: number;
+  top_night?: string | null; top_area?: string | null;
+  favourite?: { venue_id: string; name: string; nights: number } | null;
+  usual_out_hour?: number; latest?: { hour: number; night: string };
+  highest?: { name: string; score: number } | null;
+}
+const DEMO_MONTH: Month = {
+  month: 'December 2026', ready: true, nights: 7, rooms: 5, readings: 31,
+  top_night: 'Friday', top_area: 'Victoria Island',
+  favourite: { venue_id: 'demo_venue_escape', name: 'Escape Nightclub', nights: 4 },
+  usual_out_hour: 4.75, latest: { hour: 10.5, night: '2026-12-05' },
+  highest: { name: 'Quilox Nightclub', score: 94 },
+};
+
+const weekday = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
+
+/** Profile: this month, in a few lines, from your own readings only. */
+export function MonthCard() {
+  const d = useMe<Month>('/me/month', DEMO_MONTH);
+  if (!d) return null;
+  if (!d.ready) {
+    return (
+      <View style={s.card}>
+        <Text style={s.kicker}>Your {d.month.split(' ')[0]}</Text>
+        <Text style={s.sub}>Two nights out this month and VIIBE shows you how your {d.month.split(' ')[0]} went.</Text>
+      </View>
+    );
+  }
+  const lines = [
+    d.top_night && d.top_area ? `${d.top_night}s in ${d.top_area} were your thing.` : d.top_night ? `${d.top_night}s were your night.` : null,
+    d.favourite && d.favourite.nights > 1 ? `${d.favourite.name} had you ${d.favourite.nights} nights.` : null,
+    d.usual_out_hour != null ? `You were usually out by ${fmtHour(d.usual_out_hour)}${d.latest ? `. Latest: ${fmtHour(d.latest.hour)} on a ${weekday(d.latest.night)} night.` : '.'}` : null,
+    d.highest ? `The highest you read was ${d.highest.name}, at ${d.highest.score}.` : null,
+  ].filter(Boolean) as string[];
+  return (
+    <View style={s.card} accessibilityLabel={`Your ${d.month}`}>
+      <Text style={s.kicker}>Your {d.month}</Text>
+      <Text style={s.title}>{d.nights} nights out, {d.rooms} {d.rooms === 1 ? 'room' : 'rooms'}.</Text>
+      <View style={{ marginTop: 8, gap: 6 }}>
+        {lines.map((l) => <Text key={l} style={[edType.body, { color: ed.ink }]}>{l}</Text>)}
+      </View>
+      <Text style={[s.sub, { marginTop: 10, opacity: 0.7 }]}>From your {d.readings} readings this month.</Text>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
   big: { fontSize: 36, fontWeight: '800', color: energy.peak.fill },
   stop: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },

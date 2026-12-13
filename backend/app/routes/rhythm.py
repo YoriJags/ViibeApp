@@ -273,3 +273,65 @@ async def get_crew_last_night(user: dict = Depends(require_auth)):
         "first_hour": round(first, 2), "last_hour": round(last, 2),
         "readings": len(rows), "rooms": rooms,
     }
+
+
+# ── R5 Your city's rhythm (monthly) ──────────────────────────────────────────
+# A month of the person's own nights, as a few plain sentences' worth of facts.
+# Every field is counted from their readings; anything without data is null and
+# the app leaves that line out. Under two nights, nothing is claimed.
+
+@router.get("/me/month")
+async def get_my_month(month: str | None = None, user: dict = Depends(require_auth)):
+    now_l = datetime.now(timezone.utc) + LAGOS
+    try:
+        y, m = (int(x) for x in month.split("-")) if month else (now_l.year, now_l.month)
+        start_l = datetime(y, m, 1, 6, tzinfo=timezone.utc)
+    except (ValueError, AttributeError):
+        start_l = datetime(now_l.year, now_l.month, 1, 6, tzinfo=timezone.utc)
+    end_l = (start_l.replace(day=28) + timedelta(days=4)).replace(day=1, hour=6)
+    start, end = start_l - LAGOS, end_l - LAGOS
+
+    rows = await db.ratings.find(
+        {"user_id": user["id"], "timestamp": {"$gte": start, "$lt": end}},
+        {"_id": 0, "venue_id": 1, "timestamp": 1, "vibe_score": 1},
+    ).to_list(5000)
+    rows = [r for r in rows if isinstance(r.get("timestamp"), datetime) and _night_hour(r["timestamp"]) <= 12]
+
+    nights: dict[str, list] = {}
+    for r in rows:
+        nights.setdefault(_night_key(r["timestamp"]), []).append(r)
+    label = start_l.strftime("%B %Y")
+    if len(nights) < 2:
+        return {"month": label, "ready": False, "nights": len(nights)}
+
+    ids = list({r["venue_id"] for r in rows})
+    venues = {}
+    async for v in db.venues.find({"id": {"$in": ids}}, {"_id": 0, "id": 1, "name": 1, "area": 1, "venue_type": 1}):
+        venues[v["id"]] = v
+
+    def top(counter: dict):
+        return max(counter, key=counter.get) if counter else None
+
+    areas, kinds, rooms, days = {}, {}, {}, {}
+    for k, rs in nights.items():
+        d = DAYS[datetime.fromisoformat(k).weekday()]
+        days[d] = days.get(d, 0) + 1
+        for vid in {r["venue_id"] for r in rs}:
+            v = venues.get(vid, {})
+            if v.get("area"):
+                areas[v["area"]] = areas.get(v["area"], 0) + 1
+            if v.get("venue_type"):
+                kinds[v["venue_type"]] = kinds.get(v["venue_type"], 0) + 1
+            rooms[vid] = rooms.get(vid, 0) + 1
+
+    best = max((r for r in rows if r.get("vibe_score") is not None), key=lambda r: r["vibe_score"], default=None)
+    latest = max(rows, key=lambda r: _night_hour(r["timestamp"]))
+    fav = top(rooms)
+    return {
+        "month": label, "ready": True, "nights": len(nights), "rooms": len(rooms), "readings": len(rows),
+        "top_night": top(days), "top_area": top(areas), "top_kind": top(kinds),
+        "favourite": {"venue_id": fav, "name": venues.get(fav, {}).get("name", ""), "nights": rooms[fav]} if fav else None,
+        "usual_out_hour": round(median(min(_night_hour(r["timestamp"]) for r in rs) for rs in nights.values()), 2),
+        "latest": {"hour": round(_night_hour(latest["timestamp"]), 2), "night": _night_key(latest["timestamp"])},
+        "highest": {"name": venues.get(best["venue_id"], {}).get("name", ""), "score": round(best["vibe_score"])} if best else None,
+    }

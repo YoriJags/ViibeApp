@@ -545,7 +545,7 @@ VIIBE today = scene-discovery app with AI features. **VIIBE as agent product** =
 - [x] R2 Called it: credit when an early reading precedes the room's peak; shown on profile
 - [x] R3 Night tomorrow: morning-after card, forecast vs actual for your rooms, then next best match
 - [x] R4 Crew memory: private shared recap built from the crew's readings after a night together
-- [ ] R5 Your city's rhythm: monthly personal insights from own data only
+- [x] R5 Your city's rhythm: monthly personal insights from own data only
 - [ ] R6 Asks that pay back: after a reading, show what it changed for others
 
 ## Phase 10 — Creator Layer (the H3 Bloomberg play) — **FROZEN until 10/10 milestone**
