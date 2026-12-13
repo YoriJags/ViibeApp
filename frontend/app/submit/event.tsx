@@ -27,6 +27,9 @@ const TYPES: { type: EventType; icon: keyof typeof Ionicons.glyphMap; body: stri
   { type: 'block_party', icon: 'people-outline', body: 'A street or compound party, open to the area.' },
 ];
 
+/** Usual hours from doors to peak, by kind. A typical shape, not a promise. */
+const PEAK_AFTER_DOORS: Record<string, number> = { concert: 2, festival: 5, rave: 4, block_party: 3 };
+
 const STEPS = ['What', 'Where', 'When', 'Make it yours', 'Details'];
 const TITLES = ['What is on?', 'Where is it?', 'When is it?', 'Make it yours', 'Last details'];
 
@@ -289,6 +292,20 @@ export default function AddEventScreen() {
               />
               <ReviewRow label="Your touches" value={touches || 'None added'} onEdit={() => setStep(3)} last />
             </View>
+            {type && when ? (() => {
+              const after = Math.min(PEAK_AFTER_DOORS[type] ?? 3, Math.max(1, when.hours - 0.5));
+              return (
+                <View style={styles.forecast} accessibilityLabel="How it is likely to read">
+                  <Text style={[edType.caption, { color: ed.inkSoft }]}>How it is likely to read</Text>
+                  <Text style={[edType.body, { color: ed.ink, fontWeight: '700', marginTop: 4 }]}>
+                    {`Nights like this usually peak about ${after} hours after doors, near ${formatLagos(when.startMs + after * 3600_000)}.`}
+                  </Text>
+                  <Text style={[edType.caption, { color: ed.inkSoft, marginTop: 6 }]}>
+                    After the night you get the real curve from guests' readings, so you can plan the next one.
+                  </Text>
+                </View>
+              );
+            })() : null}
           </>
         )}
 
@@ -345,6 +362,7 @@ function Sent({ name }: { name: string }) {
 }
 
 const styles = StyleSheet.create({
+  forecast: { marginTop: 14, padding: 14, borderRadius: 16, backgroundColor: ed.raised },
   root: { flex: 1, backgroundColor: ed.bg },
   content: { paddingHorizontal: edSpace.gutter, paddingBottom: edSpace.shelf },
   row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },

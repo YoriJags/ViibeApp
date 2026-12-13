@@ -64,6 +64,7 @@ import {
   HomeHero, SceneChips, ArcRow, SectionHeader, VenueShelf, MatchCard, SceneTiles, CrewRow, MoreTonight,
   SCENES, CityReading,
 } from '../../src/components/home/HomeSections';
+import { TonightCurve, RoomLanes, DialStep } from '../../src/components/home/TonightCurve';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // [CityWelcomeCard, WeekendCard, InsiderFeed extracted to src/components/]
@@ -523,6 +524,7 @@ export default function MapScreen() {
       scouts: p.active_scouts, readings: p.readings_tonight, hotVenues: p.hot_venues, sparkline: p.sparkline,
     };
   }, [isDemoMode, cityEnergy]);
+  const [timeDial, setTimeDial] = useState<DialStep>(0);
   const aliveVenues = useMemo(() => [...filteredVenues].filter(hasReading)
     .sort((a: any, b: any) => (b.current_vibe_score ?? 0) - (a.current_vibe_score ?? 0)).slice(0, 10),
   [filteredVenues, hasReading]);
@@ -784,6 +786,11 @@ export default function MapScreen() {
                 else if (step === 'crew') router.push('/(public)/crew');
               }}
             />
+          </ErrorBoundary>
+
+          <ErrorBoundary label="Tonight curve">
+            <TonightCurve rooms={filteredVenues} dial={timeDial} onDial={setTimeDial} cityName={cityName} />
+            <RoomLanes rooms={filteredVenues} dial={timeDial} onPress={(v) => setSpotlightVenue(v)} />
           </ErrorBoundary>
 
           {aliveVenues.length > 0 ? (
