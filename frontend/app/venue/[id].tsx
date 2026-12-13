@@ -209,6 +209,7 @@ export default function VenueDetailScreen() {
   const [showGeofenceTooltip, setShowGeofenceTooltip] = useState(false);
   const [showRateModal, setShowRateModal] = useState(false);
   const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
+  const [lastPayback, setLastPayback] = useState<any>(null);
   const [lastCloutEarned, setLastCloutEarned] = useState(10);
   const [lastHadPhoto, setLastHadPhoto] = useState(false);
   const [inLobby, setInLobby] = useState(false);
@@ -605,6 +606,7 @@ export default function VenueDetailScreen() {
 
     try {
       let cloutEarned = 10;
+      let payback: any = null;
 
       if (isDemoMode) {
         // Use store's submitRating so demo cooldown is tracked
@@ -616,6 +618,10 @@ export default function VenueDetailScreen() {
           data.staked,
         );
         cloutEarned = result.clout_earned || 15;
+        // Demo: the same shape as live, from the store's own before and after.
+        const after = useVibeStore.getState().venues.find((v: any) => v.id === venue.id);
+        payback = { score_before: venue.current_vibe_score, score_after: after?.current_vibe_score,
+          level_before: venue.energy_level, level_after: after?.energy_level, watching: null };
       } else {
         // A reading needs a real position. Sending 0,0 in its place claimed a
         // location the phone never had.
@@ -643,6 +649,7 @@ export default function VenueDetailScreen() {
         }
         const result = await response.json();
         cloutEarned = result.clout_earned || 10;
+        payback = result.payback ?? null;
       }
 
       const hasPhoto = !!data.photoBase64;
@@ -651,6 +658,7 @@ export default function VenueDetailScreen() {
       setLastCloutEarned(cloutEarned);
       setLastHadPhoto(hasPhoto);
       setShowRateModal(false);
+      setLastPayback(payback);
       setShowSuccessAnimation(true);
       setSessionBoltCount(prev => prev + 1);
       // Persona identity reinforcement
@@ -1607,6 +1615,7 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
         cloutEarned={lastCloutEarned}
         hasPhoto={lastHadPhoto}
         venueName={venue?.name || ''}
+        payback={lastPayback}
         onComplete={handleSuccessAnimationComplete}
       />
 

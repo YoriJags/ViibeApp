@@ -368,6 +368,28 @@ async def create_rating(rating_data: RatingCreate, user: dict = Depends(require_
         "campaign_multiplier": campaign_multiplier,
         "coins_earned": _coins,
         "pool_bonus": _pool_bonus,
+        "payback": await _payback(venue, rating_data.venue_id, aggregate),
+    }
+
+
+async def _payback(venue: dict, venue_id: str, aggregate: dict) -> dict:
+    """
+    R6: what this reading changed, for the person who gave it. Real counts only:
+    the room's score before and after, whether it crossed a level, and how many
+    people have saved the room or set an alert on it (they see the change).
+    """
+    try:
+        alerts = await db.venue_alerts.distinct("user_id", {"venue_id": venue_id})
+        saved = await db.lobby.distinct("user_id", {"venue_id": venue_id})
+        watching = len(set(alerts) | set(saved))
+    except Exception:
+        watching = None
+    return {
+        "score_before": venue.get("current_vibe_score"),
+        "score_after": aggregate.get("current_vibe_score"),
+        "level_before": venue.get("energy_level"),
+        "level_after": aggregate.get("energy_level"),
+        "watching": watching,
     }
 
 

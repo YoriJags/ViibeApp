@@ -17,6 +17,8 @@ interface VibeSuccessAnimationProps {
   hasPhoto: boolean;
   venueName: string;
   onComplete: () => void;
+  /** R6: what this reading changed. Real numbers only; lines without data are left out. */
+  payback?: { score_before?: number | null; score_after?: number | null; level_before?: string | null; level_after?: string | null; watching?: number | null } | null;
   streakExtended?: boolean;
   streakCount?: number;
   multiplier?: number;
@@ -97,12 +99,33 @@ const ConfettiParticle = ({ delay, startX }: { delay: number; startX: number }) 
   );
 };
 
+const LEVEL: Record<string, string> = { quiet: 'Quiet', chill: 'Chill', warming: 'Warming', charged: 'Charged', lit: 'Lit', peak: 'Peak' };
+
+function paybackLine(venue: string, p?: VibeSuccessAnimationProps['payback']): string {
+  if (!p) return `Your reading is now part of ${venue}'s score.`;
+  const parts: string[] = [];
+  const b = p.score_before, a = p.score_after;
+  if (typeof b === 'number' && typeof a === 'number' && Math.round(a) !== Math.round(b)) {
+    parts.push(`You moved ${venue} from ${Math.round(b)} to ${Math.round(a)}.`);
+  } else {
+    parts.push(`You confirmed ${venue}'s reading.`);
+  }
+  if (p.level_after && p.level_before && p.level_after !== p.level_before && LEVEL[p.level_after]) {
+    parts.push(`It now reads ${LEVEL[p.level_after]}.`);
+  }
+  if (p.watching && p.watching > 0) {
+    parts.push(`${p.watching} ${p.watching === 1 ? 'person who saved it sees' : 'people who saved it see'} the change.`);
+  }
+  return parts.join(' ');
+}
+
 const VibeSuccessAnimation: React.FC<VibeSuccessAnimationProps> = ({
   visible,
   cloutEarned,
   hasPhoto,
   venueName,
   onComplete,
+  payback,
   streakExtended = false,
   streakCount = 0,
   multiplier = 1.0,
@@ -338,9 +361,7 @@ const VibeSuccessAnimation: React.FC<VibeSuccessAnimationProps> = ({
           </Animated.View>
 
           {/* Impact Message */}
-          <Text style={styles.impactText}>
-            Your contribution just updated the city's pulse! 🎉
-          </Text>
+          <Text style={styles.impactText}>{paybackLine(venueName, payback)}</Text>
         </Animated.View>
       </Animated.View>
     </Modal>
@@ -447,8 +468,9 @@ const styles = StyleSheet.create({
     color: '#4CAF50',
   },
   impactText: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: 15,
+    lineHeight: 21,
+    color: '#C9C2D6',
     textAlign: 'center',
   },
 });
