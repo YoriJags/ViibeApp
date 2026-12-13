@@ -32,7 +32,7 @@ const ADVICE_COLOR: Record<string, string> = {
   go_soon: '#FFBE3B',
   no_rush: '#9AA7FF',
   filling: '#FFBE3B',
-  wait: '#FF5A1F',
+  wait: '#F2492E',
   winding_down: '#B3216B',
   no_data: '#8E7FA6',
   upcoming: '#8E7FA6',

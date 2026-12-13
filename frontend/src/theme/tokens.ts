@@ -69,7 +69,7 @@ export const energy: Record<EnergyState, { fill: string; ink: string; label: str
   chill:   { fill: '#5B2A9E', ink: '#A98BE0', label: 'Chill' },   // ink 6.7
   warming: { fill: '#B3216B', ink: '#F05AA0', label: 'Warming' }, // ink 6.0
   charged: { fill: '#E23B4E', ink: '#FF6F7E', label: 'Charged' }, // ink 7.1
-  lit:     { fill: '#FF5A1F', ink: '#FF7A45', label: 'Lit' },     // ink 7.3
+  lit:     { fill: '#F2492E', ink: '#FF6E5A', label: 'Lit' },     // ink 7.3
   peak:    { fill: '#FFBE3B', ink: '#FFD27A', label: 'Peak' },    // ink 13.3
 };
 
@@ -77,7 +77,7 @@ export const energy: Record<EnergyState, { fill: string; ink: string; label: str
 export const noReading = { fill: 'transparent', ring: '#8E7FA6', ink: '#8E7FA6', label: 'No reading yet' };
 
 /** The full scale as gradient stops, cold to white-hot (map heat, scale bars). */
-export const ironbowStops = ['#1B1038', '#3A1566', '#B3216B', '#FF5A1F', '#FFBE3B', '#FFF5DE'] as const;
+export const ironbowStops = ['#1B1038', '#3A1566', '#B3216B', '#F2492E', '#FFBE3B', '#FFF5DE'] as const;
 
 // ─── Type ────────────────────────────────────────────────────────────────────
 // Unbounded for numbers and titles (the brand voice), Archivo for everything

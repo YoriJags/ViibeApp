@@ -23,7 +23,7 @@ const { colors } = publicTheme;
 
 const ENERGY_COLORS: Record<string, string> = {
   chill: '#A98BE0',   // energy ladder inks (theme/tokens.ts)
-  popping: '#FF7A45',
+  popping: '#FF6E5A',
   electric: '#FFD27A',
 };
 
@@ -265,7 +265,7 @@ export default function LobbyScreen() {
 function getVibeColor(score: number): string {
   // The energy ladder inks, so a score reads the same colour here as everywhere else.
   if (score >= 85) return '#FFD27A';
-  if (score >= 65) return '#FF7A45';
+  if (score >= 65) return '#FF6E5A';
   if (score >= 50) return '#FF6F7E';
   if (score >= 35) return '#F05AA0';
   if (score >= 20) return '#A98BE0';

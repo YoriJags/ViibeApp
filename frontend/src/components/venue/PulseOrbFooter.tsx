@@ -40,7 +40,7 @@ type Props = {
 // Gloss bodies per level: light top, the ladder fill, a darker foot.
 const BODY: Record<EnergyState, [string, string, string]> = {
   peak: ['#FFE3A3', '#FFBE3B', '#E59A12'],
-  lit: ['#FFA27A', '#FF5A1F', '#D9420B'],
+  lit: ['#FFA27A', '#F2492E', '#D9420B'],
   charged: ['#FF8A97', '#E23B4E', '#B82536'],
   warming: ['#E268A6', '#B3216B', '#8A1350'],
   chill: ['#9A6CE0', '#5B2A9E', '#431D7A'],

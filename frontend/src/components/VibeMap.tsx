@@ -353,7 +353,7 @@ function buildHTML(
         };
       }
       var cellColor = ['interpolate', ['linear'], ['get', 'score'],
-        0, '#3A1566', 40, '#B3216B', 65, '#FF5A1F', 85, '#FFBE3B', 100, '#FFF5DE'];
+        0, '#3A1566', 40, '#B3216B', 65, '#F2492E', 85, '#FFBE3B', 100, '#FFF5DE'];
       map.addSource('cells', { type: 'geojson', data: cellGeoJSON() });
       map.addLayer({
         id: 'cell-fill', type: 'fill', source: 'cells',

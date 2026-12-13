@@ -22,7 +22,7 @@ import {
   TEXT_LIMIT, Thumb, clock, dayDate, getAfterglow, getMyVerdict, giveVerdict, weekday,
 } from '../../src/services/afterglow';
 
-const TICK: Record<Overall, string> = { unforgettable: '#FFBE3B', great: '#FF5A1F', good: '#E23B4E', meh: '#5B2A9E', bad: '#4A3F66' };
+const TICK: Record<Overall, string> = { unforgettable: '#FFBE3B', great: '#F2492E', good: '#E23B4E', meh: '#5B2A9E', bad: '#4A3F66' };
 const ASPECTS: Aspect[] = ['sound', 'crowd', 'value', 'entry'];
 
 type Step = 'loading' | 'ask' | 'rest' | 'given' | 'closed' | 'failed';

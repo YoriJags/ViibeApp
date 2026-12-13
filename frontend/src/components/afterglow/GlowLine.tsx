@@ -12,10 +12,10 @@ import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as S
 import { ed } from '../../theme/editorial';
 
 // The energy ladder as fills (theme/tokens.ts), Peak at the top.
-const LADDER: [number, string][] = [[100, '#FFBE3B'], [85, '#FFBE3B'], [72, '#FF5A1F'], [55, '#E23B4E'], [40, '#B3216B'], [20, '#5B2A9E'], [0, '#2A2238']];
+const LADDER: [number, string][] = [[100, '#FFBE3B'], [85, '#FFBE3B'], [72, '#F2492E'], [55, '#E23B4E'], [40, '#B3216B'], [20, '#5B2A9E'], [0, '#2A2238']];
 
 export function levelInk(v: number): string {
-  return v >= 85 ? '#FFD27A' : v >= 65 ? '#FF7A45' : v >= 45 ? '#FF6F7E' : '#A98BE0';
+  return v >= 85 ? '#FFD27A' : v >= 65 ? '#FF6E5A' : v >= 45 ? '#FF6F7E' : '#A98BE0';
 }
 
 function smooth(p: [number, number][]): string {

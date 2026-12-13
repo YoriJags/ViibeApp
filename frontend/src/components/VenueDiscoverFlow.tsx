@@ -122,8 +122,8 @@ function VenueCardBody({ venue }: { venue: Venue }) {
       <View style={styles.cardContent}>
         {/* Energy badge, or when the event is */}
         {venue.event ? (
-          <View style={[styles.energyBadge, { borderColor: '#FF5A1F80', backgroundColor: '#FF5A1F22' }]}>
-            <View style={[styles.energyDot, { backgroundColor: '#FF5A1F' }]} />
+          <View style={[styles.energyBadge, { borderColor: '#F2492E80', backgroundColor: '#F2492E22' }]}>
+            <View style={[styles.energyDot, { backgroundColor: '#F2492E' }]} />
             <Text style={[styles.energyLabel, { color: '#FF8A5C' }]}>
               {eventWhen(venue.event).toUpperCase()}
               {venue.event.entry === 'ticketed' ? '  ·  TICKETED' : venue.event.entry === 'door' ? '  ·  DOOR ENTRY' : ''}
