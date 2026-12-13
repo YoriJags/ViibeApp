@@ -205,3 +205,71 @@ async def get_called_it(user: dict = Depends(require_auth)):
     for h in hits:
         h["name"] = names.get(h["venue_id"], "")
     return {"count": len(hits), "graded": graded, "recent": hits[:5]}
+
+
+# ── R4 Crew memory ───────────────────────────────────────────────────────────
+# One shared recap of the crew's last night, made only from members' readings.
+# Visible only to members (the crew is found by the caller's own id). Shown
+# only when at least two members were out the same night; a solo night is not
+# a crew memory.
+
+@router.get("/crews/me/last-night")
+async def get_crew_last_night(user: dict = Depends(require_auth)):
+    crew = await db.crews.find_one({"members": user["id"]}, {"_id": 0, "id": 1, "name": 1, "members": 1})
+    if not crew:
+        return {"crew": None, "night": None}
+    members = crew.get("members", [])
+    now = datetime.now(timezone.utc)
+    rows = await db.ratings.find(
+        {"user_id": {"$in": members}, "timestamp": {"$gte": now - timedelta(hours=36)}},
+        {"_id": 0, "user_id": 1, "venue_id": 1, "timestamp": 1, "vibe_score": 1},
+    ).sort("timestamp", 1).to_list(2000)
+    rows = [r for r in rows if isinstance(r.get("timestamp"), datetime) and _night_hour(r["timestamp"]) <= 12]
+    if not rows:
+        return {"crew": crew["name"], "night": None}
+
+    night = _night_key(rows[-1]["timestamp"])
+    rows = [r for r in rows if _night_key(r["timestamp"]) == night]
+    out_ids = {r["user_id"] for r in rows}
+    if len(out_ids) < 2:
+        return {"crew": crew["name"], "night": None}
+
+    names = {}
+    async for u in db.users.find({"id": {"$in": list(out_ids)}}, {"_id": 0, "id": 1, "username": 1}):
+        names[u["id"]] = u.get("username") or "A member"
+
+    win_start = datetime.fromisoformat(night).replace(hour=18, tzinfo=timezone.utc) - LAGOS
+    win_end = win_start + timedelta(hours=12)
+
+    by_room: dict[str, dict] = {}
+    for r in rows:
+        room = by_room.setdefault(r["venue_id"], {"venue_id": r["venue_id"], "who": set(), "scores": [], "first": None})
+        room["who"].add(r["user_id"])
+        if r.get("vibe_score") is not None:
+            room["scores"].append(r["vibe_score"])
+        h = _night_hour(r["timestamp"])
+        room["first"] = h if room["first"] is None else min(room["first"], h)
+
+    rooms = []
+    for vid, room in by_room.items():
+        v = await db.venues.find_one({"id": vid}, {"_id": 0, "name": 1})
+        peak = await db.vibe_snapshots.find_one(
+            {"venue_id": vid, "timestamp": {"$gte": win_start, "$lt": win_end}},
+            {"_id": 0, "vibe_score": 1}, sort=[("vibe_score", -1)])
+        rooms.append({
+            "venue_id": vid, "name": (v or {}).get("name", ""),
+            "who": sorted(names.get(u, "A member") for u in room["who"]),
+            "together": len(room["who"]) >= 2,
+            "crew_avg": round(sum(room["scores"]) / len(room["scores"])) if room["scores"] else None,
+            "peak_score": round(peak["vibe_score"]) if peak else None,
+            "first_hour": round(room["first"], 2),
+        })
+    rooms.sort(key=lambda x: x["first_hour"])
+    first = min(_night_hour(r["timestamp"]) for r in rows)
+    last = max(_night_hour(r["timestamp"]) for r in rows)
+    return {
+        "crew": crew["name"], "night": night,
+        "out": sorted(names.values()), "members": len(members),
+        "first_hour": round(first, 2), "last_hour": round(last, 2),
+        "readings": len(rows), "rooms": rooms,
+    }

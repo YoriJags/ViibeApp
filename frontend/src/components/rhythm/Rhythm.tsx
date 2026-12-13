@@ -237,8 +237,60 @@ export function CalledItCard() {
   );
 }
 
+// ── R4 Crew memory ─────────────────────────────────────────────────────────
+
+interface CrewNight {
+  crew: string | null; night: string | null; out?: string[]; members?: number;
+  first_hour?: number; last_hour?: number; readings?: number;
+  rooms?: { venue_id: string; name: string; who: string[]; together: boolean;
+    crew_avg: number | null; peak_score: number | null; first_hour: number }[];
+}
+const DEMO_CREW_NIGHT: CrewNight = {
+  crew: 'Lagos Night Owls', night: 'demo', out: ['AdaObi', 'TundeWave', 'VibeDemo'], members: 4,
+  first_hour: 4.25, last_hour: 9.1, readings: 14,
+  rooms: [
+    { venue_id: 'demo_venue_shiro', name: 'Shiro Lagos', who: ['AdaObi', 'VibeDemo'], together: true, crew_avg: 62, peak_score: 66, first_hour: 4.25 },
+    { venue_id: 'demo_venue_escape', name: 'Escape Nightclub', who: ['AdaObi', 'TundeWave', 'VibeDemo'], together: true, crew_avg: 84, peak_score: 92, first_hour: 6.5 },
+    { venue_id: 'demo_venue_quilox', name: 'Quilox Nightclub', who: ['TundeWave'], together: false, crew_avg: 78, peak_score: 87, first_hour: 8.2 },
+  ],
+};
+
+const names = (w: string[]) => (w.length <= 2 ? w.join(' and ') : `${w.slice(0, -1).join(', ')} and ${w[w.length - 1]}`);
+
+/** Crew screen: last night as the crew lived it. Members only, two or more out. */
+export function CrewNightCard({ onVenue }: { onVenue: (id: string) => void }) {
+  const d = useMe<CrewNight>('/crews/me/last-night', DEMO_CREW_NIGHT);
+  if (!d?.night || !d.rooms?.length) return null;
+  const best = [...d.rooms].filter((r) => r.together).sort((a, b) => (b.crew_avg ?? 0) - (a.crew_avg ?? 0))[0];
+  return (
+    <View style={[s.card, { marginHorizontal: 0 }]} accessibilityLabel={`Last night with ${d.crew}`}>
+      <Text style={s.kicker}>Last night, together</Text>
+      <Text style={s.title}>
+        {names(d.out ?? [])} were out from {fmtHour(d.first_hour!)} to {fmtHour(d.last_hour!)}.
+      </Text>
+      {best ? <Text style={s.sub}>The room of the night was {best.name}: the crew read it {best.crew_avg}{best.peak_score != null ? ` and it peaked at ${best.peak_score}` : ''}.</Text> : null}
+      <View style={{ marginTop: 12 }}>
+        {d.rooms.map((r) => (
+          <TouchableOpacity key={r.venue_id} style={s.stop} onPress={() => { haptic.tap(); onVenue(r.venue_id); }} accessibilityRole="button">
+            <Text style={s.stopTime}>{fmtHour(r.first_hour)}</Text>
+            <View style={[s.stopDot, r.together && { backgroundColor: energy.peak.fill }]} />
+            <View style={{ flex: 1 }}>
+              <Text style={s.rowName} numberOfLines={1}>{r.name}</Text>
+              <Text style={s.sub} numberOfLines={2}>{r.together ? names(r.who) : `${r.who[0]} alone`}{r.crew_avg != null ? `, read ${r.crew_avg}` : ''}</Text>
+            </View>
+          </TouchableOpacity>
+        ))}
+      </View>
+      <Text style={[s.sub, { marginTop: 10, opacity: 0.7 }]}>Only your crew can see this. Built from {d.readings} readings.</Text>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
   big: { fontSize: 36, fontWeight: '800', color: energy.peak.fill },
+  stop: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
+  stopTime: { ...edType.caption, color: ed.inkSoft, width: 62 },
+  stopDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: ed.inkSoft },
   card: { marginHorizontal: 20, marginTop: 20, padding: 16, borderRadius: edRadius.md, backgroundColor: ed.raised },
   kicker: { ...edType.caption, color: ed.inkSoft },
   title: { ...edType.title, color: ed.ink, fontSize: 18, lineHeight: 24, marginTop: 4 },

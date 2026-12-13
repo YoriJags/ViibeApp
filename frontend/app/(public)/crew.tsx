@@ -3,6 +3,7 @@
  * First-class tab. G8 Editorial Night: flat surfaces, sentence case, the people first.
  */
 import React, { useEffect, useRef, useState } from 'react';
+import { CrewNightCard } from '../../src/components/rhythm/Rhythm';
 import {
   View,
   Text,
@@ -263,6 +264,11 @@ export default function CrewScreen() {
           members={(crew.member_details ?? []) as any[]}
           onPress={() => scrollRef.current?.scrollTo({ y: radarY.current, animated: true })}
         />
+
+        {/* R4: last night as the crew lived it */}
+        <ErrorBoundary label="Crew night">
+          <CrewNightCard onVenue={(id) => router.push(`/venue/${id}` as any)} />
+        </ErrorBoundary>
 
         {/* Crew battle: cross-venue tap-off */}
         <ErrorBoundary label="Crew Battle">
