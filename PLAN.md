@@ -548,7 +548,7 @@ VIIBE today = scene-discovery app with AI features. **VIIBE as agent product** =
 - [x] R5 Your city's rhythm: monthly personal insights from own data only
 - [x] R6 Asks that pay back: after a reading, show what it changed for others
 
-## V. Durable visits (13 Dec 2026)
+## V. Durable visits (13 Dec 2026) — AFTER LAUNCH (founder, 13 Dec)
 
 Problem: check-ins are deleted 4 hours after they are made (TTL on expires_at), but
 afterglow, the organiser's event report, city Wrapped and insider read them as history.
