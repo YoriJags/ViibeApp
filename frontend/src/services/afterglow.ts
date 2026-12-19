@@ -45,6 +45,8 @@ export interface Afterglow extends Summary {
 export interface MyVerdict {
   eligible: boolean; reason?: string; given?: boolean; closes_at?: string;
   inside_since: string | null; inside_until: string | null; event: EventBrief;
+  /** "readings": known only from their readings, so the stay is at least this long. */
+  stay_basis?: 'visit' | 'readings' | null;
   verdict: { overall: Overall; again: boolean } | null;
 }
 export interface VerdictInput {
@@ -77,19 +79,20 @@ async function detail(res: Response): Promise<string> {
 
 // ── Demo: one night, the same numbers on every screen ──────────────────────
 
-const DEMO_ID = 'demo_venue_rave';
+/** The demo's last rave (demoData.DEMO_PAST_EVENT): over, so it has a verdict. Tonight's is demo_venue_rave. */
+const DEMO_ID = 'demo_event_last_rave';
 const RIDGE = [38, 44, 50, 55, 60, 64, 68, 71, 74, 78, 80, 83, 86, 88, 90, 91, 89, 87, 84, 80, 76, 72, 66, 58, 50];
 
-function lastSaturday(hourLagos: number): Date {
-  const d = new Date();
-  const back = ((d.getUTCDay() + 1) % 7) || 7;           // days since the last Saturday
-  d.setUTCDate(d.getUTCDate() - back);
-  d.setUTCHours(hourLagos - 1, 0, 0, 0);                  // Lagos is UTC+1
-  return d;
+/** The latest night that is already over at 4 AM, so the demo's verdict is always still open. */
+function lastNight(hourLagos: number): Date {
+  const d = new Date(Date.now() + 3600e3);                // Lagos is UTC+1
+  d.setUTCDate(d.getUTCDate() - (d.getUTCHours() >= 5 ? 1 : 2));
+  d.setUTCHours(hourLagos, 0, 0, 0);
+  return new Date(d.getTime() - 3600e3);
 }
 
 function demoEvent(): EventBrief {
-  const start = lastSaturday(22);
+  const start = lastNight(22);
   const end = new Date(start.getTime() + 6 * 3600e3);
   return { id: DEMO_ID, name: 'Night Shift Rave', venue_type: 'rave', area: 'Oniru', city: 'lagos',
     starts_at: start.toISOString(), ends_at: end.toISOString(), cover_url: null,
@@ -107,7 +110,7 @@ function demoAfterglow(): Afterglow {
     aspects: { sound: { up: 92, votes: 34 }, crowd: { up: 88, votes: 36 }, value: { up: 61, votes: 31 }, entry: { up: 44, votes: 29 } },
     afterglow: { delta: 15, label: 'better_in_memory' },
     timeline: RIDGE.map((v, i) => ({ at: new Date(start + i * 900e3).toISOString(), average: v, readings: 8 })),
-    next: { id: DEMO_ID, name: 'Night Shift Rave', starts_at: next.toISOString() },
+    next: { id: 'demo_venue_rave', name: 'Night Shift Rave', starts_at: next.toISOString() },
   };
 }
 
@@ -152,6 +155,14 @@ export async function getTrending(city: string): Promise<{ most_loved: any[]; be
     return { most_loved: [row], best_in_memory: [row] };
   }
   return get(`/afterglow/trending?city=${encodeURIComponent(city)}`);
+}
+
+export interface MyNight { event: EventBrief; overall: Overall | null; can_give_verdict: boolean }
+
+/** The ended events this person was inside, latest first. */
+export async function getMyNights(): Promise<MyNight[]> {
+  if (isDemo()) return [{ event: demoEvent(), overall: demoGiven?.overall ?? null, can_give_verdict: !demoGiven }];
+  return (await get<{ nights: MyNight[] }>('/me/nights', true)).nights;
 }
 
 export async function getMissed(city: string): Promise<MissedItem[]> {

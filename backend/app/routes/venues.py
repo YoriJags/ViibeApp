@@ -11,7 +11,7 @@ from app.config import db, CITIES
 from app.services.promotion import compute_promotion
 from app.services.signal_density import compute_signal_density
 from app.services.reading_confidence import attach_confidence
-from app.services.events import event_summary, is_event, is_listed, public_event
+from app.services.events import event_summary, has_page, is_event, is_listed, public_event
 from app.services.timeutil import as_utc
 
 router = APIRouter(tags=["venues"])
@@ -219,7 +219,7 @@ async def get_venue(venue_id: str, authorization: str = Header(default="")):
     if not venue:
         raise HTTPException(status_code=404, detail="Venue not found")
     if is_event(venue):
-        if not is_listed(venue):
+        if not has_page(venue):
             raise HTTPException(status_code=404, detail="Venue not found")
         venue = {**public_event(venue), "event": event_summary(venue)}
         # Crowd flow from auto check-in: arrivals and departures, never energy.

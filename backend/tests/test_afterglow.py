@@ -222,4 +222,69 @@ def test_stay_runs_from_first_arrival_to_last_departure_inside_the_event():
     s = run(ag.stay(db, "ada", event()))
     assert s["inside_since"] == (START + timedelta(minutes=40)).isoformat()
     assert s["inside_until"] == END.isoformat()
-    assert run(ag.stay(db, "tunde", event())) == {"inside_since": None, "inside_until": None}
+    assert run(ag.stay(db, "tunde", event()))["inside_since"] is None
+
+
+# ── The morning after, once check-ins have expired ──────────────────────────
+
+def reading(user, at, **kw):
+    return {"venue_id": "e1", "user_id": user, "vibe_score": 80, "timestamp": at, **kw}
+
+
+def test_a_reading_from_inside_still_proves_the_visit_after_checkins_are_deleted():
+    """Check-ins go after 4 hours; the prompt is sent at 10am. Readings must carry the proof."""
+    db = fresh_db()
+    run(db.venues.insert_one(event()))
+    run(db.ratings.insert_many([
+        reading("ada", START + timedelta(hours=1)), reading("ada", START + timedelta(hours=3)),
+        reading("bisi", START + timedelta(hours=2)),
+        reading("late", END + timedelta(hours=1)),                        # after it ended
+        reading("bot", START + timedelta(hours=1), synthetic=True),
+        reading("demo-scout-1", START + timedelta(hours=1)),
+    ]))
+    p = Pushes()
+    assert run(ag.afterglow_prompt_pass(db, p.send, p.first_time, NOW)) == 2
+    assert {s[0] for s in p.sent} == {"ada", "bisi"}
+    s = run(ag.stay(db, "ada", event()))
+    assert s["stay_basis"] == "readings" and s["inside_until"] == (START + timedelta(hours=3)).isoformat()
+    assert run(ag.stay(db, "bisi", event()))["inside_until"] is None     # one reading: departure unknown
+
+
+def test_someone_who_took_a_reading_inside_is_not_told_they_missed_it():
+    db = fresh_db()
+    _night_that_went_off(db)
+    run(db.lobby.insert_one({"venue_id": "e1", "user_id": "ada"}))
+    run(db.ratings.insert_one(reading("ada", START + timedelta(hours=1))))
+    p = Pushes()
+    assert run(ag.missed_pass(db, p.send, p.first_time, "2026-12-05", NOW)) == 0
+
+
+def test_nights_lists_only_ended_events_you_were_inside_latest_first():
+    db = fresh_db()
+    old = {"starts_at": START - timedelta(days=30), "ends_at": END - timedelta(days=30)}
+    run(db.venues.insert_many([
+        event(), event("old", name="Old", **old), event("elsewhere"),
+        event("on", starts_at=NOW - timedelta(hours=1), ends_at=NOW + timedelta(hours=3)),
+        {"id": "club", "kind": "venue", "name": "Escape"},
+    ]))
+    run(db.ratings.insert_many([
+        reading("ada", START + timedelta(hours=1)),
+        {**reading("ada", NOW), "venue_id": "on"}, {**reading("ada", START), "venue_id": "club"},
+        {**reading("tunde", START + timedelta(hours=1)), "venue_id": "elsewhere"},
+    ]))
+    run(db.event_verdicts.insert_one({"event_id": "old", "user_id": "ada", "overall": "great"}))
+    nights = run(ag.nights_for(db, "ada", NOW))
+    assert [n["event"]["id"] for n in nights] == ["e1", "old"]
+    assert nights[0]["can_give_verdict"] is True and nights[0]["overall"] is None
+    assert nights[1]["can_give_verdict"] is False and nights[1]["overall"] == "great"
+    assert run(ag.nights_for(db, "demo-scout-1", NOW)) == []
+
+
+def test_an_ended_event_keeps_its_page_but_a_held_or_undated_one_does_not():
+    from app.services.events import has_page, is_listed
+    e = event(ends_at=NOW - timedelta(days=3), starts_at=NOW - timedelta(days=3, hours=6))
+    assert is_listed(e, NOW) is False and has_page(e, NOW) is True
+    assert has_page({**e, "approved": False, "source": "community"}, NOW) is False
+    assert has_page({"kind": "event"}, NOW) is False
+    soon = event(starts_at=NOW + timedelta(days=20), ends_at=NOW + timedelta(days=20, hours=6))
+    assert has_page(soon, NOW) is False

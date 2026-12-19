@@ -255,7 +255,7 @@ export const DEMO_VENUES = [
   },
   {
     id: 'demo_venue_concert',
-    name: 'Burna Boy Live Concert',
+    name: 'Lagoon Nights Live',
     address: 'Eko Energy City, Victoria Island',
     area: 'Victoria Island',
     city: 'lagos',
@@ -799,7 +799,7 @@ export const DEMO_CATEGORY_TRENDING = {
     { rank: 1, name: 'Detty December Block Party', score: 96, trend: 'up' as const },
   ],
   concert: [
-    { rank: 1, name: 'Burna Boy Live Concert', score: 91, trend: 'up' as const },
+    { rank: 1, name: 'Lagoon Nights Live', score: 91, trend: 'up' as const },
   ],
 };
 
@@ -936,7 +936,7 @@ export const DEMO_ORACLE_PREDICTIONS: Record<string, OraclePrediction> = {
   },
   'demo_venue_concert': {
     venue_id: 'demo_venue_concert', confidence: 96,
-    headline: "Burna Boy Live hits peak energy by 8:00pm",
+    headline: "Lagoon Nights Live hits peak energy by 8:00pm",
     peak_window_start: "8:00pm", peak_window_end: "11:00pm",
     best_arrival: "7:15pm", current_trajectory: 'rising',
     signals: [{icon:"🎤", label:"Live Concert", type:"day_of_week"}, {icon:"📈", label:"Selling Out", type:"activity"}, {icon:"🎵", label:"Afrobeats", type:"genre"}],
@@ -1151,4 +1151,12 @@ export const DEMO_EVENTS = {
       status: 'upcoming' as const,
     },
   ],
+};
+
+// The rave's last edition: over, so its page shows how it went and takes the
+// verdict. Not in DEMO_VENUES: like a live event that has ended, it is off the map.
+export const DEMO_PAST_EVENT = {
+  ...(DEMO_VENUES.find((v) => v.id === 'demo_venue_rave') as any),
+  id: 'demo_event_last_rave',
+  event: { phase: 'ended' },
 };

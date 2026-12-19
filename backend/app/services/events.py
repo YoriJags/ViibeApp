@@ -141,6 +141,17 @@ def is_listed(event: dict, now: datetime | None = None) -> bool:
     return start - LISTED_BEFORE <= now <= end + LISTED_AFTER
 
 
+def has_page(event: dict, now: datetime | None = None) -> bool:
+    """
+    Whether the event's own page opens. It leaves the map soon after it ends,
+    but its page stays: that is where "How it went" and the verdict live.
+    """
+    if is_listed(event, now):
+        return True
+    dated = event.get("starts_at") and event.get("ends_at")
+    return bool(dated) and not is_held(event) and event_phase(event, now) == "ended"
+
+
 def is_watchable(event: dict, now: datetime | None = None) -> bool:
     """
     Whether the phone should watch this event's ground for arrivals. Only from

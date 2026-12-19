@@ -5,6 +5,7 @@ Afterglow routes (services/afterglow.py, PLAN.md section H).
   POST /events/{id}/verdict                give one (verified-inside only, once)
   GET  /events/{id}/afterglow              the public summary (counts only, no lines)
   GET  /afterglow/trending?city=           most loved and best in memory, last 7 days
+  GET  /me/nights                          the events you were inside, latest first
   GET  /me/missed?city=                    nights you cared about, missed, that went off
   GET  /organiser/events/{id}/afterglow    the organiser's report, with attendees' lines
 
@@ -26,6 +27,7 @@ from app.services.afterglow import (
     eligibility,
     stay,
     next_date,
+    nights_for,
     missed_for,
     trending,
     validate_verdict,
@@ -99,6 +101,11 @@ def _brief(event: dict) -> dict:
 @router.get("/afterglow/trending")
 async def afterglow_trending(city: str = Query("lagos"), days: int = Query(7, ge=1, le=31)):
     return await trending(db, city, days)
+
+
+@router.get("/me/nights")
+async def my_nights(user: dict = Depends(require_auth)):
+    return {"nights": [{**n, "event": _brief(n["event"])} for n in await nights_for(db, user["id"])]}
 
 
 @router.get("/me/missed")

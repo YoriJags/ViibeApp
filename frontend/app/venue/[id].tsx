@@ -23,6 +23,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useVibeStore } from '../../src/store/vibeStore';
 import WhenToLeaveCard from '../../src/components/WhenToLeaveCard';
 import { usePlacePhoto } from '../../src/services/usePlacePhoto';
+import YourVerdict from '../../src/components/afterglow/YourVerdict';
+import HowItWent from '../../src/components/afterglow/HowItWent';
 import EventDetails, { eventCoverUrl } from '../../src/components/EventDetails';
 import { CertifiedPill, venueIsCertified } from '../../src/components/CertifiedMark';
 import SceneModule from '../../src/components/SceneModule';
@@ -421,8 +423,8 @@ export default function VenueDetailScreen() {
   const loadVenueData = async () => {
     setLoading(true);
     if (isDemoMode) {
-      const { DEMO_VENUES } = require('../../src/data/demoData');
-      const demoVenue = DEMO_VENUES.find((v: any) => v.id === id);
+      const { DEMO_VENUES, DEMO_PAST_EVENT } = require('../../src/data/demoData');
+      const demoVenue = id === DEMO_PAST_EVENT.id ? DEMO_PAST_EVENT : DEMO_VENUES.find((v: any) => v.id === id);
       if (demoVenue) {
         setVenue(demoVenue);
         setLoading(false);
@@ -785,6 +787,9 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
   // A reading backs the number, the crowd, the door and the trend. The demo
   // walks a fully read city; live with no scout reading shows none of them.
   const hasReading = isDemoMode || heroSource !== 'none';
+  // Over: no live reading, no check-in, no orb. The page is how it went.
+  const ended = (venue as any).event?.phase === 'ended';
+  const heroImage = eventCoverUrl((venue as any).cover_image_url) || venue.last_snapshot_url || placePhoto?.url || getPlaceholderImage();
   const scene = edScene[(venue as any).venue_type] ?? edScene[(venue as any).kind] ?? null;
   const velocityWord = venue.vibe_velocity === 'heating_up' ? 'Heating up'
     : venue.vibe_velocity === 'cooling_down' ? 'Cooling down' : 'Steady';
@@ -808,7 +813,7 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
         {/* ====== HERO: photo, scene, name, the reading ====== */}
         <View style={styles.heroContainer}>
           <Image
-            source={{ uri: eventCoverUrl((venue as any).cover_image_url) || venue.last_snapshot_url || placePhoto?.url || getPlaceholderImage() }}
+            source={{ uri: heroImage }}
             style={styles.heroImage}
             resizeMode="cover"
           />
@@ -876,7 +881,9 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
 
           {/* The reading. Only a scouts' reading is the energy; the demo's
               sample says so quietly; no reading says so plainly. */}
-          {hasReading && heroSource !== 'none' ? (
+          {ended ? (
+            <Text style={[edType.body, { marginTop: 10 }]}>This event is over.</Text>
+          ) : hasReading && heroSource !== 'none' ? (
             <View style={styles.scoreRow}>
               <Text style={[styles.scoreNumber, { color: vibeColor }]}>{Math.round(venue.current_vibe_score)}</Text>
               <View style={{ flex: 1, minWidth: 0 }}>
@@ -922,10 +929,10 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
             </View>
           )}
 
-          {snapshotAgo ? <Text style={styles.snapshotText}>{snapshotAgo}</Text> : null}
+          {snapshotAgo && !ended ? <Text style={styles.snapshotText}>{snapshotAgo}</Text> : null}
 
           {/* Pulse drop: a promoted night, marked quietly in gold */}
-          {hasPulseDrop && (
+          {hasPulseDrop && !ended && (
             <View style={styles.pulseDropRow}>
               <Ionicons name="sparkles-outline" size={13} color={ed.gold} />
               <Text style={styles.pulseDropText}>Pulse drop running tonight</Text>
@@ -933,15 +940,20 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
           )}
         </View>
 
-        {/* ====== AFTERGLOW SLOT (reserved, SCREEN_MAP.md problem 5) ======
-            Once an event has ended, "How it went" and "Give verdict" sit here,
-            straight under the hero and above the scene module. Added after the
-            G8 merge; keep this spot free when restyling. */}
+        {/* ====== AFTERGLOW: once an event has ended, the verdict and how it went ====== */}
+        {ended && (
+          <ErrorBoundary label="Afterglow">
+            <YourVerdict eventId={venue.id} />
+            <HowItWent eventId={venue.id} cover={heroImage} />
+          </ErrorBoundary>
+        )}
 
         {/* ====== SCENE MODULE: the set, the service, the crowd (G5) ====== */}
-        <ErrorBoundary label="Scene module">
-          <SceneModule venue={venue} isDemoMode={isDemoMode} hasReading={hasReading} />
-        </ErrorBoundary>
+        {!ended && (
+          <ErrorBoundary label="Scene module">
+            <SceneModule venue={venue} isDemoMode={isDemoMode} hasReading={hasReading} />
+          </ErrorBoundary>
+        )}
 
         {/* ====== EVENT DETAILS (what the host added) ====== */}
         {(venue as any).kind === 'event' && (
@@ -950,6 +962,8 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
           </ErrorBoundary>
         )}
 
+        {/* Everything from here to the footer is about a room that is live. */}
+        {!ended && (<>
         {/* ====== WHEN TO LEAVE (ticketed events) ======
             The ticket holder has already decided to go, so the first thing they
             need is timing. Door-entry events skip this and show the reading. */}
@@ -1456,11 +1470,13 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
           </>
         )}
 
+        </>)}
+
         <View style={{ height: 120 }} />
       </ScrollView>
 
       {/* ═══ GPS ready to rate ═══ */}
-      {(isWithinGeofence || isDemoMode) && (
+      {!ended && (isWithinGeofence || isDemoMode) && (
         <Animated.View style={[styles.readyToRateBanner, {
           opacity: readyBannerAnim,
           transform: [{ translateY: readyBannerAnim.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }],
@@ -1473,7 +1489,7 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
       )}
 
       {/* ═══ Footer: the pulse orb (docs/design/actions, direction C) ═══ */}
-      <PulseOrbFooter
+      {!ended && <PulseOrbFooter
         score={hasReading ? venue.current_vibe_score : null}
         capacity={venue.capacity_level}
         read={
@@ -1493,7 +1509,7 @@ const getVibeColor = (score: number, capacity = 'sparse') =>
           else if (canRateNow) setShowRateModal(true);
         }}
         bottomInset={insets.bottom}
-      />
+      />}
 
       {/* Vibe+ Upgrade Modal */}
       <VibePlusModal
@@ -1696,7 +1712,7 @@ const styles = StyleSheet.create({
     borderRadius: edRadius.pill, backgroundColor: 'rgba(255,245,222,0.08)',
   },
   verifiedText: { fontSize: 12, fontWeight: '600', color: ed.inkSoft },
-  heroVenueName: { ...edType.hero, marginTop: 8 },
+  heroVenueName: { ...edType.hero, lineHeight: 54, marginTop: 4 },
   scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 14 },
   scoreNumber: { fontSize: 56, lineHeight: 58, fontWeight: '700', letterSpacing: -2 },
   statePill: { flexDirection: 'row', alignItems: 'center', gap: 6 },

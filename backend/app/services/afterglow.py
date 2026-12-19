@@ -3,8 +3,8 @@ Afterglow: how an event felt to the people who were there, and what it meant
 to the people who were not (PLAN.md section H).
 
   Verdicts   Only people VIIBE saw inside the event's grounds during it can
-             give one (a manual check-in, or an automatic one with a verified
-             position that outlasted a walk-past). One per person, open from
+             give one (a reading, a manual check-in, or an automatic one with
+             a verified position that outlasted a walk-past). One per person, open from
              the end of the event for 72 hours.
   Score      The verdicts against the live readings scouts took during the
              event: better in memory, held up, or didn't hold up. Shown only
@@ -73,12 +73,24 @@ def counts_as_inside(checkin: dict, start: datetime, end: datetime) -> bool:
     return real_visit(checkin, until=end)
 
 
+def _readings_inside(event: dict, start: datetime, end: datetime) -> dict:
+    """
+    Readings taken at the event while it was on. A reading is only accepted
+    from inside the geofence and is kept, while a check-in is deleted four
+    hours after it is made, so by the next morning readings are the proof left.
+    """
+    return {"venue_id": event["id"], "synthetic": {"$ne": True},
+            "timestamp": {"$gte": start - EARLY_ARRIVAL, "$lte": end}}
+
+
 async def was_inside(db, user_id: str, event: dict) -> bool:
     w = window(event)
     if not w or not user_id or str(user_id).startswith(DEMO_PREFIX):
         return False
     rows = await db.checkins.find({"venue_id": event["id"], "user_id": user_id}).to_list(50)
-    return any(counts_as_inside(c, *w) for c in rows)
+    if any(counts_as_inside(c, *w) for c in rows):
+        return True
+    return await db.ratings.find_one({**_readings_inside(event, *w), "user_id": user_id}) is not None
 
 
 async def eligibility(db, user_id: str, event: dict, now: datetime | None = None) -> dict:
@@ -90,10 +102,11 @@ async def eligibility(db, user_id: str, event: dict, now: datetime | None = None
         return {"eligible": False, "reason": "Verdicts open when the event ends."}
     if now > w[1] + OPEN_FOR:
         return {"eligible": False, "reason": "Verdicts for this event have closed."}
-    if not await was_inside(db, user_id, event):
-        return {"eligible": False, "reason": "Only people who were inside can give a verdict."}
+    # Before was_inside: the check-in behind a given verdict may be gone by now.
     if await db.event_verdicts.find_one({"event_id": event["id"], "user_id": user_id}):
         return {"eligible": False, "reason": "You already gave your verdict.", "given": True}
+    if not await was_inside(db, user_id, event):
+        return {"eligible": False, "reason": "Only people who were inside can give a verdict."}
     return {"eligible": True, "closes_at": (w[1] + OPEN_FOR).isoformat()}
 
 
@@ -166,17 +179,53 @@ async def energy_timeline(db, event: dict, now: datetime | None = None) -> list[
 
 
 async def stay(db, user_id: str, event: dict) -> dict:
-    """When VIIBE first saw this person inside the event and when they left (the end if still in)."""
+    """
+    When VIIBE first saw this person inside the event and when they left (the
+    end if still in). With only readings left the departure is not known:
+    stay_basis "readings" means first to last reading, so "at least", and
+    inside_until is None when there was just one.
+    """
+    nothing = {"inside_since": None, "inside_until": None, "stay_basis": None}
     w = window(event)
     if not w:
-        return {"inside_since": None, "inside_until": None}
+        return nothing
     rows = await db.checkins.find({"venue_id": event["id"], "user_id": user_id}).to_list(50)
     inside = [c for c in rows if counts_as_inside(c, *w)]
-    if not inside:
-        return {"inside_since": None, "inside_until": None}
-    since = min(_aware(c["created_at"]) for c in inside)
-    until = max(min(_aware(c.get("left_at")) or w[1], w[1]) for c in inside)
-    return {"inside_since": since.isoformat(), "inside_until": until.isoformat()}
+    read = [_aware(r["timestamp"]) for r in await db.ratings.find(
+        {**_readings_inside(event, *w), "user_id": user_id}, {"timestamp": 1}).to_list(500)]
+    if inside:
+        since = min([_aware(c["created_at"]) for c in inside] + read)
+        until = max([min(_aware(c.get("left_at")) or w[1], w[1]) for c in inside] + read)
+        return {"inside_since": since.isoformat(), "inside_until": until.isoformat(), "stay_basis": "visit"}
+    if not read:
+        return nothing
+    since, until = min(read), max(read)
+    return {"inside_since": since.isoformat(), "inside_until": until.isoformat() if until > since else None,
+            "stay_basis": "readings"}
+
+
+async def nights_for(db, user_id: str, now: datetime | None = None, limit: int = 30) -> list[dict]:
+    """The ended events this person was inside, latest first, with their verdict if given."""
+    now = now or datetime.now(timezone.utc)
+    if not user_id or str(user_id).startswith(DEMO_PREFIX):
+        return []
+    given = {v["event_id"]: v for v in await db.event_verdicts.find(
+        {"user_id": user_id}, {"_id": 0, "event_id": 1, "overall": 1}).to_list(2000)}
+    ids = set(given) | set(await db.ratings.distinct("venue_id", {"user_id": user_id}))
+    ids |= set(await db.checkins.distinct("venue_id", {"user_id": user_id}))
+    events = await db.venues.find(
+        {"id": {"$in": list(ids)}, "kind": KIND_EVENT, "ends_at": {"$lte": now}}, {"_id": 0},
+    ).sort("ends_at", -1).to_list(500)
+    out = []
+    for e in events:
+        if is_held(e) or not (e["id"] in given or await was_inside(db, user_id, e)):
+            continue
+        mine = given.get(e["id"])
+        out.append({"event": e, "overall": mine["overall"] if mine else None,
+                    "can_give_verdict": not mine and verdict_open(e, now)})
+        if len(out) == limit:
+            break
+    return out
 
 
 def summarise(verdicts: list[dict], live: dict | None) -> dict:
@@ -302,7 +351,11 @@ PROMPT_HOUR, MISSED_HOUR = 10, 11       # Lagos time
 
 async def _attendees(db, event: dict) -> set[str]:
     rows = await db.checkins.find({"venue_id": event["id"]}, {"user_id": 1}).to_list(5000)
-    return {r["user_id"] for r in rows if r.get("user_id") and not str(r["user_id"]).startswith(DEMO_PREFIX)}
+    ids = {r.get("user_id") for r in rows}
+    w = window(event)
+    if w:
+        ids |= set(await db.ratings.distinct("user_id", _readings_inside(event, *w)))
+    return {u for u in ids if u and not str(u).startswith(DEMO_PREFIX)}
 
 
 async def _interested(db, event: dict, since: datetime) -> set[str]:

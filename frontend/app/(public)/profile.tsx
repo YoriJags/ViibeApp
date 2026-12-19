@@ -62,7 +62,6 @@ function computeBadges(user: any): Badge[] {
 }
 
 // The demo night card (src/services/afterglow.ts keeps the same id private).
-const AFTERGLOW_DEMO_ID = 'demo_venue_rave';
 
 const DEMO_DEBRIEF = {
   debrief: "You hit 3 spots tonight and kept the energy electric the whole way through, that's certified scout behaviour right there.",
@@ -501,25 +500,15 @@ export default function ProfileScreen() {
             </View>
             <Ionicons name="chevron-forward" size={18} color={ed.inkFaint} />
           </TouchableOpacity>
-          {isDemoMode ? (
-            <TouchableOpacity style={[p.row, p.rowLine]} onPress={() => router.push({ pathname: '/wrapped/night', params: { id: AFTERGLOW_DEMO_ID } } as any)}
-              accessibilityRole="button" accessibilityLabel="Your nights: Night Shift Rave">
-              <Ionicons name="moon-outline" size={20} color={ed.inkSoft} />
-              <View style={{ flex: 1 }}>
-                <Text style={edType.bodyStrong}>Your nights</Text>
-                <Text style={edType.caption}>Latest: Night Shift Rave</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={ed.inkFaint} />
-            </TouchableOpacity>
-          ) : (
-            <View style={[p.row, p.rowLine]} accessible accessibilityLabel="Your nights. Your night card appears the morning after an event.">
-              <Ionicons name="moon-outline" size={20} color={ed.inkFaint} />
-              <View style={{ flex: 1 }}>
-                <Text style={[edType.bodyStrong, { color: ed.inkSoft }]}>Your nights</Text>
-                <Text style={edType.caption}>Your night card appears the morning after an event.</Text>
-              </View>
+          <TouchableOpacity style={[p.row, p.rowLine]} onPress={() => router.push('/wrapped/nights' as any)}
+            accessibilityRole="button" accessibilityLabel="Your nights">
+            <Ionicons name="moon-outline" size={20} color={ed.inkSoft} />
+            <View style={{ flex: 1 }}>
+              <Text style={edType.bodyStrong}>Your nights</Text>
+              <Text style={edType.caption}>A card for every event you were inside</Text>
             </View>
-          )}
+            <Ionicons name="chevron-forward" size={18} color={ed.inkFaint} />
+          </TouchableOpacity>
         </View>
 
         {/* Put it on the map: events and places, reviewed before they go live */}

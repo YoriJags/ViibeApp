@@ -228,7 +228,7 @@ Agreed, to build:
       one tap, scored against what follows). Precedent check, strategy test, then a small beta build
 - [ ] I10 Motion pass: a short named vocabulary (press, reveal, confirm, warn, arrive) respecting
       reduce motion; cut endless loops; signature moments; moving previews before code
-- [ ] I11 Wire afterglow ways in: How it went + Give verdict on the event page (spot reserved),
+- [x] I11 Wire afterglow ways in: How it went + Give verdict on the event page (spot reserved),
       Most loved on Tonight, Your year / Your nights already on Profile
 - [ ] I12 F1 Organiser report page (static/organiser.html after the event)
 - [x] I13 Migrate the remaining direct expo-haptics calls to utils/haptics
@@ -236,11 +236,17 @@ Agreed, to build:
 Found, not fixed:
 - [x] I14 Profile "Elite" level ring still pink
 - [x] I15 Crew header "4 of 8 members" while 4 are listed
-- [ ] I16 "Your nights" cannot open live: no list-my-nights endpoint
+- [x] I16 "Your nights" cannot open live: GET /me/nights and a list screen (wrapped/nights)
+- [x] I22 (19 Dec) Verdicts could not be given live: the 10am prompt needs a check-in, and
+      check-ins are deleted after 4 hours. A reading taken inside now proves it too. Someone
+      who only checked in and never took a reading is still missed until V1 (durable visits)
+- [x] I23 (19 Dec) An event's page returned 404 two hours after it ended, so "How it went"
+      had nowhere to show. The page now stays; it is still off the map
+- [ ] I24 (19 Dec) Rate sheet and success card are still the old style (pink, emoji, confetti)
 - [x] I17 AppTutorial (onboarding "01/04 Energy") not restyled
 - [x] I18 RollingDeepBanner compares the initiator's username with a user id (never matches)
 - [x] I19 CrewRadarMap "I'm here" still a gradient
-- [ ] I20 Demo naming: demo_venue_concert is "Burna Boy Live Concert" (a real artist)
+- [x] I20 Demo naming: demo_venue_concert was "Burna Boy Live Concert" (a real artist), now "Lagoon Nights Live"
 - [ ] I21 Positioning line: test "What did you open VIIBE to find out?" in the closed beta (F3)
 
 Open from before: G6 scene hub, F2 live end-to-end, F3 closed beta, F4 SMS, F5 social agent.

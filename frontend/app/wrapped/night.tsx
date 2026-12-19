@@ -53,7 +53,8 @@ export default function NightCard() {
   const tl = glow.timeline;
   const values = tl.map((p) => p.average);
   const band: [number, number] | undefined = me.inside_since && tl.length
-    ? [indexAt(tl, me.inside_since), indexAt(tl, me.inside_until || ev.ends_at!)] : undefined;
+    ? [indexAt(tl, me.inside_since), indexAt(tl, me.inside_until || me.inside_since)] : undefined;
+  const atLeast = me.stay_basis === 'readings';   // first to last reading: they may have stayed longer
 
   // The highest real reading while you were inside.
   const inBand = band ? tl.slice(band[0], band[1] + 1).filter((p) => p.average != null) : [];
@@ -64,7 +65,7 @@ export default function NightCard() {
 
   const facts: [string, string][] = [];
   if (best) facts.push(thereForPeak ? ['I was there for', `The peak, ${Math.round(best.v)}`] : ['Highest while I was in', `${Math.round(best.v)} at ${clock(best.at)}`]);
-  if (me.inside_since) facts.push(['Time inside', duration(me.inside_since, me.inside_until || ev.ends_at!)]);
+  if (me.inside_since && me.inside_until) facts.push([atLeast ? 'Time inside, at least' : 'Time inside', duration(me.inside_since, me.inside_until)]);
   if (me.verdict) facts.push(['My verdict', OVERALL_LABEL[me.verdict.overall]]);
 
   const shareText = `My night at ${ev.name}${me.verdict ? `: ${OVERALL_LABEL[me.verdict.overall]}` : ''}. On VIIBE.`;
@@ -81,7 +82,7 @@ export default function NightCard() {
             </View>
             <Text style={[edType.hero, { marginTop: 36 }]}>My night at{'\n'}{ev.name}</Text>
             {me.inside_since && (
-              <Text style={[edType.body, { marginTop: 10 }]}>{ev.area ? `${ev.area}, ` : ''}inside from {clock(me.inside_since)} to {clock(me.inside_until || ev.ends_at!)}</Text>
+              <Text style={[edType.body, { marginTop: 10 }]}>{ev.area ? `${ev.area}, ` : ''}{me.inside_until ? `inside from ${clock(me.inside_since)} to ${clock(me.inside_until)}` : `inside at ${clock(me.inside_since)}`}</Text>
             )}
           </View>
           <View style={{ marginTop: 34, marginHorizontal: edSpace.gutter }}>

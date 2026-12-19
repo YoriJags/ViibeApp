@@ -18,6 +18,7 @@ import { useRouter } from 'expo-router';
 import { useVibeStore } from '../../src/store/vibeStore';
 import EnergyLevelGuide from '../../src/components/EnergyLevelGuide';
 import VibeMarket, { VibeMarketVenue } from '../../src/components/VibeMarket';
+import TrendingShelves from '../../src/components/afterglow/TrendingShelves';
 import { ed, edType, edRadius } from '../../src/theme/editorial';
 import { ENERGY_COLORS, ENERGY_LABELS, ENERGY_ORDER, energyStateFor, asEnergyState } from '../../src/theme/energy';
 
@@ -191,6 +192,9 @@ export default function TonightScreen() {
             </Text>
           </View>
         )}
+
+        {/* Last week's events, by the verdicts of people who were inside. Nothing when there are none. */}
+        <TrendingShelves city={selectedCity} />
 
         {/* Sponsored */}
         {sponsored.length > 0 ? (

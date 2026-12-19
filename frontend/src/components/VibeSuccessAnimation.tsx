@@ -6,6 +6,7 @@ import {
   Animated,
   Dimensions,
   Modal,
+  Pressable,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -143,8 +144,23 @@ const VibeSuccessAnimation: React.FC<VibeSuccessAnimationProps> = ({
   const ringScale = useRef(new Animated.Value(0)).current;
   const ringOpacity = useRef(new Animated.Value(0.8)).current;
 
+  // Once per showing, whether the timer or a tap gets there first.
+  const closing = useRef(false);
+  const dismiss = () => {
+    if (closing.current) return;
+    closing.current = true;
+    Animated.parallel([
+      Animated.timing(overlayOpacity, { toValue: 0, duration: 300, useNativeDriver: true }),
+      Animated.timing(cardScale, { toValue: 0.8, duration: 300, useNativeDriver: true }),
+    ]).start(() => {
+      setShowContent(false);
+      onComplete();
+    });
+  };
+
   useEffect(() => {
     if (visible) {
+      closing.current = false;
       setShowContent(true);
       
       // Reset animations
@@ -232,24 +248,9 @@ const VibeSuccessAnimation: React.FC<VibeSuccessAnimationProps> = ({
         ])
       ).start();
 
-      // Auto dismiss after 2.5 seconds
-      const timer = setTimeout(() => {
-        Animated.parallel([
-          Animated.timing(overlayOpacity, {
-            toValue: 0,
-            duration: 300,
-            useNativeDriver: true,
-          }),
-          Animated.timing(cardScale, {
-            toValue: 0.8,
-            duration: 300,
-            useNativeDriver: true,
-          }),
-        ]).start(() => {
-          setShowContent(false);
-          onComplete();
-        });
-      }, 2500);
+      // The last element lands near 2 seconds; leave time to read what the
+      // reading changed. A tap closes it sooner.
+      const timer = setTimeout(dismiss, 5000);
 
       return () => clearTimeout(timer);
     }
@@ -280,11 +281,13 @@ const VibeSuccessAnimation: React.FC<VibeSuccessAnimationProps> = ({
   return (
     <Modal transparent visible={visible || showContent} animationType="none">
       <Animated.View style={[styles.overlay, { opacity: overlayOpacity }]}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={dismiss} accessibilityRole="button" accessibilityLabel="Continue" />
         {/* Confetti */}
         {confettiParticles}
 
         {/* Success Card */}
         <Animated.View
+          pointerEvents="none"
           style={[
             styles.card,
             {
